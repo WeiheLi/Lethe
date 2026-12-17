@@ -48,12 +48,13 @@ int main(int argc, char** argv) {
     }
     Stream s; s.open(argv[1]);
     int W = atoi(argv[2]); const int L = atoi(argv[3]), g = atoi(argv[4]);
-    std::string out = argv[5], bounds;
+    std::string out = argv[5], bounds, silfile;
     uint64_t limit = 0;
     for (int i = 6; i < argc; i++) {
         std::string a = argv[i];
         if (a == "--bounds") bounds = argv[++i];
         else if (a == "--limit") limit = strtoull(argv[++i], 0, 10);
+        else if (a == "--silences") silfile = argv[++i];
     }
     s.truncate(limit);
     if (!bounds.empty()) s.time_windows(bounds); else s.count_windows(W);
@@ -61,6 +62,9 @@ int main(int argc, char** argv) {
 
     ItemTable it; it.init(1u << 22);
     std::vector<GtEvent> ev;
+    // silences of established items: windows without an arrival between two arrivals
+    // (index = length), and those cut off by the end of the stream
+    std::vector<uint64_t> sil(W + 1, 0), silcut(W + 1, 0);
     int c = 0; uint64_t next = s.bounds[1];
     for (uint64_t q = 0; q < s.n; q++) {
         while (q == next) { c++; next = s.bounds[c + 1]; }
@@ -71,6 +75,7 @@ int main(int argc, char** argv) {
             if (it.n * 2 > it.cap) { it.grow(); i = it.slot(key); }
         }
         if (it.last[i] == c) continue;
+        if (it.last[i] >= 0 && it.P[i] >= (uint32_t)L && c - it.last[i] > 1) sil[c - it.last[i] - 1]++;
         if (it.last[i] >= 0 && c - it.last[i] > g) {
             if (it.P[i] >= (uint32_t)L) {
                 ev.push_back(GtEvent{s.keys[q], it.last[i], (int32_t)it.P[i], (uint8_t)(it.run[i] >= (uint32_t)L),
@@ -86,6 +91,7 @@ int main(int argc, char** argv) {
         if (!it.k[i]) continue;
         if (it.P[i] >= (uint32_t)L) {
             established++;
+            if (it.last[i] < W - 1) silcut[W - 1 - it.last[i]]++;
             if (it.last[i] <= W - 1 - g)
                 ev.push_back(GtEvent{it.k[i] == 0xFFFFFFFFFFFFFFFFULL ? 0 : it.k[i], it.last[i], (int32_t)it.P[i],
                                      (uint8_t)(it.run[i] >= (uint32_t)L), (uint8_t)(it.nev[i] == 0), 0, 0, -1});
@@ -94,6 +100,12 @@ int main(int argc, char** argv) {
     std::sort(ev.begin(), ev.end(), [](const GtEvent& a, const GtEvent& b) {
         return a.key != b.key ? a.key < b.key : a.tlast < b.tlast;
     });
+    if (!silfile.empty()) {
+        FILE* sf = fopen(silfile.c_str(), "w");
+        fprintf(sf, "length completed cut\n");
+        for (int l = 1; l <= W; l++) if (sil[l] || silcut[l]) fprintf(sf, "%d %llu %llu\n", l, (unsigned long long)sil[l], (unsigned long long)silcut[l]);
+        fclose(sf);
+    }
     FILE* f = fopen(out.c_str(), "wb");
     fwrite(ev.data(), sizeof(GtEvent), ev.size(), f); fclose(f);
     uint64_t steady = 0, first = 0, ret = 0;

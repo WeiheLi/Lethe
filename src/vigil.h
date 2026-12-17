@@ -79,9 +79,19 @@ struct PackedStore {
     static constexpr bool packed = true;
 };
 
-template <class Store>
+// Hooks for instrumentation (vigil_stats); the default does nothing.
+struct NoHooks {
+    VG_INLINE void hit(uint32_t, uint64_t, int, bool /*was ghost*/) {}
+    VG_INLINE void install(uint32_t, uint64_t /*new*/, const VBucket& /*old*/, int) {}
+    VG_INLINE void drain(uint32_t, const VBucket&, int) {}
+    VG_INLINE void miss(uint64_t, int, const VBucket*, const uint32_t* /*silences*/, int /*d*/, double /*rank of y*/) {}
+    VG_INLINE void report(uint32_t, const VBucket&, int) {}
+};
+
+template <class Store, class Hooks = NoHooks>
 class VigilT {
 public:
+    Hooks hk;
     VigilOpt o;
     Store st;
     uint32_t M = 0, R = 0;
@@ -140,7 +150,8 @@ public:
         return dormant(b, s);
     }
 
-    VG_INLINE void install(uint32_t i, uint64_t key, int c) {
+    VG_INLINE void install(uint32_t i, uint64_t key, int c, const VBucket& old) {
+        hk.install(i, key, old, c);
         st.put(i, VBucket{key, 1, (uint32_t)c & st.tmask, 0}); installs++;
     }
 
@@ -154,6 +165,7 @@ public:
                 const uint32_t s = sil(x, c);
                 if (!x.r && x.P >= (uint32_t)o.L && s > (uint32_t)o.g)
                     out(x.id, c - (int)s + o.g, (int)x.P);   // 1a (never under a scan at every close)
+                hk.hit(idx[i], key, c, x.r);
                 x.r = 0;                                     // 1b
                 if (s != 0) { x.P++; x.tau = (uint32_t)c & st.tmask; }   // 1c
                 st.put(idx[i], x);
@@ -161,19 +173,20 @@ public:
             }
         }
         // table miss: the candidate of least rank, ties to the longer silence (empty: longest)
-        int y = 0; double ry = 0; uint64_t sy = 0;
+        int y = 0; double ry = 0; uint64_t sy = 0; uint32_t sl[16];
         for (int i = 0; i < o.d; i++) {
-            const uint32_t s = sil(b[i], c);
+            const uint32_t s = sil(b[i], c); sl[i] = s;
             const double r = rank(b[i], s);
             const uint64_t ss = b[i].P ? s : (1ull << 40);
             if (i == 0 || r < ry || (r == ry && ss > sy)) { y = i; ry = r; sy = ss; }
         }
+        hk.miss(key, c, b, sl, o.d, ry);
         VBucket& v = b[y];
         const uint32_t s = sil(v, c);
-        if (ry == 0) { install(idx[y], key, c); return; }                 // 2
+        if (ry == 0) { install(idx[y], key, c, v); return; }              // 2
         if (drainable(v, s)) {                                            // 3b (3a: never for a protected entry)
-            drains++;
-            if (--v.P == 0) install(idx[y], key, c); else st.put(idx[y], v);
+            drains++; hk.drain(idx[y], v, c);
+            if (--v.P == 0) install(idx[y], key, c, v); else st.put(idx[y], v);
             return;
         }
         skips++;
@@ -186,7 +199,7 @@ public:
             uint32_t s = sil(b, c);
             bool w = false;
             if (!b.r && b.P >= (uint32_t)o.L && s >= (uint32_t)o.g) {
-                out(b.id, c, (int)b.P);
+                out(b.id, c, (int)b.P); hk.report(i, b, c);
                 if (o.no_identity) { b = VBucket{0, 0, 0, 0}; st.put(i, b); continue; }
                 b.r = 1; w = true;
             } else if (o.decay_scan && !b.r && b.P < (uint32_t)o.L && s >= 1 && rng.one_in(b.P)) {

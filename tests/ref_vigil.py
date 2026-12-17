@@ -13,7 +13,7 @@ import tempfile
 
 MASK = (1 << 64) - 1
 HERE = os.path.dirname(os.path.abspath(__file__))
-BIN = os.path.join(HERE, "..", "bin")
+BIN = os.environ.get("VGBIN", os.path.join(HERE, "..", "bin"))
 
 
 def mix64(x):

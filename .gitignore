@@ -1,4 +1,5 @@
 bin/
+bin-dev/
 *.keys
 *.events
 __pycache__/

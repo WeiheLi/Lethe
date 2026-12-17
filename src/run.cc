@@ -120,13 +120,13 @@ int main(int argc, char** argv) {
         by[ev[i].key] = {i, j}; i = j;
     }
     std::vector<uint8_t> used(ev.size(), 0);
-    uint64_t tp = 0; double aae = 0;
+    uint64_t tp = 0, early = 0; double aae = 0;
     for (const Report& r : out.r) {
         auto it = by.find(r.key); if (it == by.end()) continue;
         for (uint32_t i = it->second.first; i < it->second.second; i++) {
             const GtEvent& e = ev[i];
             if (!used[i] && e.tlast < r.td && r.td <= e.tlast + a.g) {
-                used[i] = 1; tp++; aae += std::abs((double)r.phat - e.P); break;
+                used[i] = 1; tp++; early += r.td < e.tlast + a.g; aae += std::abs((double)r.phat - e.P); break;
             }
         }
     }
@@ -141,11 +141,11 @@ int main(int argc, char** argv) {
     auto ratio = [](uint64_t x, uint64_t y) { return y ? (double)x / y : 0.0; };
     printf("method=%s mem=%llu seed=%llu W=%d L=%d g=%d d=%d rho=%g reports=%zu events=%zu tp=%llu "
            "precision=%.6f recall=%.6f f1=%.6f aae=%.4f recall_steady=%.6f recall_sparse=%.6f "
-           "recall_first=%.6f recall_repeat=%.6f buckets=%llu bucket_bytes=%g mops=%.3f secs=%.3f extra=%llu\n",
+           "recall_first=%.6f recall_repeat=%.6f early=%.6f buckets=%llu bucket_bytes=%g mops=%.3f secs=%.3f extra=%llu\n",
            m.c_str(), (unsigned long long)a.mem, (unsigned long long)a.seed, a.W, a.L, a.g, a.d, a.rho,
            out.r.size(), ev.size(), (unsigned long long)tp, P, R, F, tp ? aae / tp : 0.0,
            ratio(m_st, n_st), ratio(tp - m_st, ev.size() - n_st), ratio(m_first, n_first),
-           ratio(tp - m_first, ev.size() - n_first), (unsigned long long)buckets, bb,
+           ratio(tp - m_first, ev.size() - n_first), ratio(early, tp), (unsigned long long)buckets, bb,
            s.n / secs / 1e6, secs, (unsigned long long)extra);
     if (!a.matches.empty()) { FILE* f = fopen(a.matches.c_str(), "wb"); fwrite(used.data(), 1, used.size(), f); fclose(f); }
     if (!a.reports.empty()) { FILE* f = fopen(a.reports.c_str(), "wb"); fwrite(out.r.data(), sizeof(Report), out.r.size(), f); fclose(f); }

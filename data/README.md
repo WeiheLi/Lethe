@@ -31,11 +31,12 @@ Disk for the outputs: about 30 GB.
 | file | purpose |
 |---|---|
 | `common.sh` | shared helpers: build, `fetch_conv` (download+convert with retry, 404 detection), `finish` (stats, `.info`, `STATUS.txt`) |
-| `pcap2keys.cc` | classic pcap (either byte order, us/ns) on stdin → IPv4 `(src<<32)\|dst` keys; link types 1 (Ethernet, any number of 802.1Q/802.1ad tags), 0, 12, 14, 101, 113, 228 |
+| `pcap2keys.cc` | classic pcap (either byte order, us/ns) on stdin → IPv4 `(src<<32)\|dst` keys (optionally also per-key timestamps); link types 1 (Ethernet, any number of 802.1Q/802.1ad tags), 0, 12, 14, 101, 113, 228 |
 | `pairs2keys.cc` | legacy `.pairs` (two LE uint32 holding the raw network-order address bytes) → the same keys as `pcap2keys` |
 | `ints2keys.cc` | whitespace-separated decimal integers (FIMI format) → keys in file order |
 | `ghactor.cc` | GH Archive JSON lines → `actor.id` keys; `ghactor_ref.py` is the reference implementation with Python's `json` module |
 | `gfilter.cc`, `gbuild.cc` | Google trace: filter part files to the time range, then sort, hash, window bounds and event list |
+| `tbounds.cc` | per-arrival timestamps → arrival index at the start of each fixed-width time window (`caida19.tbounds`) |
 | `keystat.cc` | arrivals and exact distinct count of a `.keys` file |
 
 ## Streams
@@ -62,6 +63,17 @@ The files are raw IP (pcap link type 101). Item: one IPv4 packet; key =
 `(src << 32) | dst`, addresses as host-order `uint32` of the anonymized
 addresses (`ntohl` of the header fields). Non-IPv4 packets are skipped
 (their count per file is in `.info`). Order: file order, then packet order.
+
+**caida19.tbounds** (caida19 only): little-endian `uint64` array giving the
+arrival index at which each 1.5-second window begins, followed by the total
+arrival count, so its length is the number of windows + 1. Windows are
+measured from the pcap timestamp of the first arrival (the first IPv4 packet
+of 13:00): window `w = floor((ts - ts0) / 1.5 s)` and `bounds[0] = 0`. A
+window with no arrivals repeats the next index. A timestamp earlier than one
+already seen counts in the running-maximum window, which keeps the bounds
+monotone; `caida19.info` gives the number of such timestamps. The array is
+built in the same pass as the keys: `pcap2keys TSFILE` writes one timestamp
+(ns) per emitted key, and `tbounds` turns those into the bounds.
 
 caida15 and caida16 were produced from previously converted `.pairs` files
 (`PAIRS_DIR=/home/user/exp/data ./caida.sh caida15 caida16`). The output is
