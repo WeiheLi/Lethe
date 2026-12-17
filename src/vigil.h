@@ -1,0 +1,203 @@
+// Vigil (Algorithm 1 of the paper) and Vigil-B (the same rule on bit-packed
+// buckets), with the ablation variants of Sec. 6.4 behind options.
+#pragma once
+#include <cmath>
+#include "common.h"
+
+struct VigilOpt {
+    int d = 4;
+    double rho = 2.0;
+    int L = 80, g = 8, W = 400;
+    // --- ablation and robustness variants (all off by default) ---
+    bool no_ladder = false;     // an established, unreported entry silent for s >= 1 windows ranks and drains like a climber
+    bool aging = false;         // ... ranks as a climber of count ceil(P/(1+s)) and drains once s >= 1
+    int  grace = 0;             // >0: a climber is dormant when s > grace (fixed grace G)
+    bool decay_scan = false;    // the scan also drains each silent climber with probability 1/(P+1)
+    bool release_now = false;   // a ghost is free at once (rank 0), keeping its key until taken
+    bool no_identity = false;   // a report empties the bucket
+    int  hold = 0;              // >0: a ghost is held for a fixed `hold` windows (dormant when s > hold)
+    bool cap = false;           // a ghost's patience is capped at rho*L windows
+    bool drain_any = false;     // a table miss prefers dormant climbers over non-dormant ones
+    uint64_t seed = 1;
+};
+
+struct VBucket { uint64_t id; uint32_t P; uint32_t tau; uint8_t r; };
+
+// 13-byte buckets: 64-bit key, 16-bit count and window, 8-bit flag.
+struct PlainStore {
+    struct __attribute__((packed)) B { uint64_t id; uint16_t P; uint16_t tau; uint8_t r; };
+    static_assert(sizeof(B) == 13, "13-byte bucket");
+    std::vector<B> t;
+    uint32_t tmask = 0xFFFF;
+    static int bytes_for(const VigilOpt&) { return 13; }
+    void init(uint32_t M, const VigilOpt&) { t.assign(M, B{0, 0, 0, 0}); }
+    VG_INLINE VBucket get(uint32_t i) const { const B& b = t[i]; return VBucket{b.id, b.P, b.tau, b.r}; }
+    VG_INLINE void put(uint32_t i, const VBucket& v) { t[i] = B{v.id, (uint16_t)v.P, (uint16_t)v.tau, v.r}; }
+    VG_INLINE const void* addr(uint32_t i) const { return &t[i]; }
+    static constexpr bool packed = false;
+};
+
+// Vigil-B: the key in full, the count in lP = ceil(log2(W+1)) bits, the window
+// modulo 2^lT with lT = lP + ceil(log2 rho) (rho >= 1), and the flag; the
+// bucket takes ceil((64 + lP + lT + 1) / 8) bytes.
+struct PackedStore {
+    std::vector<uint8_t> m;
+    int lP = 9, lT = 10, stride = 11;
+    uint32_t tmask = 0;
+    static int lp_of(const VigilOpt& o) { int l = 0; while ((1ull << l) < (uint64_t)o.W + 1) l++; return l; }
+    static int lt_of(const VigilOpt& o) {
+        int e = 0; while ((double)(1ull << e) < o.rho) e++;
+        return lp_of(o) + e;
+    }
+    static int bytes_for(const VigilOpt& o) { return (64 + lp_of(o) + lt_of(o) + 1 + 7) / 8; }
+    void init(uint32_t M, const VigilOpt& o) {
+        lP = lp_of(o); lT = lt_of(o); stride = bytes_for(o);
+        tmask = (uint32_t)((1ull << lT) - 1);
+        m.assign((size_t)M * stride + 16, 0);
+    }
+    VG_INLINE VBucket get(uint32_t i) const {
+        const uint8_t* p = m.data() + (size_t)i * stride;
+        uint64_t id, hi; memcpy(&id, p, 8); memcpy(&hi, p + 8, 8);
+        VBucket b;
+        b.id = id;
+        b.P = (uint32_t)(hi & ((1ull << lP) - 1));
+        b.tau = (uint32_t)((hi >> lP) & tmask);
+        b.r = (uint8_t)((hi >> (lP + lT)) & 1);
+        return b;
+    }
+    VG_INLINE void put(uint32_t i, const VBucket& b) {
+        uint8_t* p = m.data() + (size_t)i * stride;
+        memcpy(p, &b.id, 8);
+        const int tail = lP + lT + 1;
+        const uint64_t tm = (1ull << tail) - 1;
+        uint64_t hi; memcpy(&hi, p + 8, 8);
+        hi = (hi & ~tm) | ((uint64_t)b.P & ((1ull << lP) - 1)) | (((uint64_t)b.tau & tmask) << lP)
+             | ((uint64_t)(b.r & 1) << (lP + lT));
+        memcpy(p + 8, &hi, 8);
+    }
+    VG_INLINE const void* addr(uint32_t i) const { return m.data() + (size_t)i * stride; }
+    static constexpr bool packed = true;
+};
+
+template <class Store>
+class VigilT {
+public:
+    VigilOpt o;
+    Store st;
+    uint32_t M = 0, R = 0;
+    uint64_t hs[16];
+    Rng rng;
+    int Sclamp = 0;               // Vigil-B: the scan keeps silences at most Sclamp (+1 by the next close)
+    uint64_t installs = 0, drains = 0, skips = 0;
+
+    VigilT(uint64_t mem_bytes, const VigilOpt& opt) : o(opt), rng(opt.seed ^ 0xABCDEF) {
+        const int bb = Store::bytes_for(o);
+        M = (uint32_t)(mem_bytes / bb);
+        if (M < (uint32_t)o.d) M = o.d;
+        M -= M % o.d; R = M / o.d;
+        st.init(M, o);
+        for (int i = 0; i < o.d; i++) hs[i] = hseed(o.seed, 0x5649474C, i);
+        if (Store::packed) Sclamp = (int)st.tmask - 1;   // 2^lT - 2
+    }
+    uint32_t buckets() const { return M; }
+    double bucket_bytes() const { return Store::bytes_for(o); }
+
+    VG_INLINE void prefetch(uint64_t key) const {
+        for (int i = 0; i < o.d; i++) __builtin_prefetch(st.addr((uint32_t)i * R + hidx(key, hs[i], R)), 1);
+    }
+
+    VG_INLINE uint32_t sil(const VBucket& b, int c) const { return ((uint32_t)c - b.tau) & st.tmask; }
+
+    // patience of an entry: rho * count, or the variants
+    VG_INLINE bool dormant(const VBucket& b, uint32_t s) const {
+        if (b.r) {
+            if (o.hold > 0) return s > (uint32_t)o.hold;
+            const double P = o.cap ? std::min<double>(b.P, o.L) : (double)b.P;
+            return (double)s > o.rho * P;
+        }
+        if (b.P < (uint32_t)o.L && o.grace > 0) return s > (uint32_t)o.grace;
+        return (double)s > o.rho * (double)b.P;
+    }
+    // Rank of a candidate on a table miss (lowest taken first).
+    // 0: empty or a free ghost; P: a climber; W+1: protected.
+    VG_INLINE double rank(const VBucket& b, uint32_t s) const {
+        if (b.P == 0) return 0;
+        if (b.r) {
+            if (o.release_now) return 0;
+            return dormant(b, s) ? 0 : (double)o.W + 1;
+        }
+        if (b.P >= (uint32_t)o.L) {
+            if (o.no_ladder && s >= 1) return (double)b.P;
+            if (o.aging && s >= 1) return std::ceil((double)b.P / (1.0 + s));
+            return (double)o.W + 1;
+        }
+        if (o.drain_any && !dormant(b, s)) return (double)o.L + b.P;
+        return (double)b.P;
+    }
+    VG_INLINE bool drainable(const VBucket& b, uint32_t s) const {
+        if (b.r) return false;   // a ghost is taken (rank 0) or kept, never drained
+        if (b.P >= (uint32_t)o.L) return (o.no_ladder || o.aging) && s >= 1;
+        return dormant(b, s);
+    }
+
+    VG_INLINE void install(uint32_t i, uint64_t key, int c) {
+        st.put(i, VBucket{key, 1, (uint32_t)c & st.tmask, 0}); installs++;
+    }
+
+    VG_INLINE void arrive(uint64_t key, int c, Sink& out) {
+        uint32_t idx[16]; VBucket b[16];
+        for (int i = 0; i < o.d; i++) {
+            idx[i] = (uint32_t)i * R + hidx(key, hs[i], R);
+            b[i] = st.get(idx[i]);
+            if (b[i].P && b[i].id == key) {                 // hit
+                VBucket& x = b[i];
+                const uint32_t s = sil(x, c);
+                if (!x.r && x.P >= (uint32_t)o.L && s > (uint32_t)o.g)
+                    out(x.id, c - (int)s + o.g, (int)x.P);   // 1a (never under a scan at every close)
+                x.r = 0;                                     // 1b
+                if (s != 0) { x.P++; x.tau = (uint32_t)c & st.tmask; }   // 1c
+                st.put(idx[i], x);
+                return;
+            }
+        }
+        // table miss: the candidate of least rank, ties to the longer silence (empty: longest)
+        int y = 0; double ry = 0; uint64_t sy = 0;
+        for (int i = 0; i < o.d; i++) {
+            const uint32_t s = sil(b[i], c);
+            const double r = rank(b[i], s);
+            const uint64_t ss = b[i].P ? s : (1ull << 40);
+            if (i == 0 || r < ry || (r == ry && ss > sy)) { y = i; ry = r; sy = ss; }
+        }
+        VBucket& v = b[y];
+        const uint32_t s = sil(v, c);
+        if (ry == 0) { install(idx[y], key, c); return; }                 // 2
+        if (drainable(v, s)) {                                            // 3b (3a: never for a protected entry)
+            drains++;
+            if (--v.P == 0) install(idx[y], key, c); else st.put(idx[y], v);
+            return;
+        }
+        skips++;
+    }
+
+    void close(int c, Sink& out) {
+        for (uint32_t i = 0; i < M; i++) {
+            VBucket b = st.get(i);
+            if (!b.P) continue;
+            uint32_t s = sil(b, c);
+            bool w = false;
+            if (!b.r && b.P >= (uint32_t)o.L && s >= (uint32_t)o.g) {
+                out(b.id, c, (int)b.P);
+                if (o.no_identity) { b = VBucket{0, 0, 0, 0}; st.put(i, b); continue; }
+                b.r = 1; w = true;
+            } else if (o.decay_scan && !b.r && b.P < (uint32_t)o.L && s >= 1 && rng.one_in(b.P)) {
+                if (--b.P == 0) b = VBucket{0, 0, 0, 0};
+                w = true;
+            }
+            if (Store::packed && b.P && (int)s >= Sclamp) { b.tau = ((uint32_t)c - (uint32_t)Sclamp) & st.tmask; w = true; }
+            if (w) st.put(i, b);
+        }
+    }
+};
+
+using Vigil = VigilT<PlainStore>;
+using VigilB = VigilT<PackedStore>;
