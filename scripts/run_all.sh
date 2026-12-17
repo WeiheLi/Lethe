@@ -45,7 +45,7 @@ python3 sweep.py --out "$RES/ablation_hold.txt" --streams $BASE --mems $AB --see
 # Fig. 8(b), (d): rows d and the constant rho
 step sensitivity
 python3 sweep.py --out "$RES/sens_d.txt" --streams $BASE --mems $AB --jobs $J --methods vigil:--d=1,vigil:--d=2,vigil:--d=8
-python3 sweep.py --out "$RES/sens_rho.txt" --streams $BASE --mems $MEMS --jobs $J \
+python3 sweep.py --out "$RES/sens_rho.txt" --streams $BASE --mems $AB --jobs $J \
   --methods vigil:--rho=0.5,vigil:--rho=1,vigil:--rho=1.5,vigil:--rho=3,vigil:--rho=4,vigil:--rho=8
 
 # Fig. 9(a)-(d): the threshold L and the silence g, every scheme, 256 KB
@@ -60,6 +60,10 @@ python3 sweep.py --out "$RES/timewin.txt" --streams caida19 --mems $MEMS --metho
 
 # Fig. 9(e)-(i): controlled streams; Zipf streams; items that leave for good
 step robustness
+S=${STREAMS:-/home/user/exp/streams}
+[ -f $S/ctl_e.keys ] || python3 -I gen_streams.py controlled
+[ -f $S/zipf06.keys ] || python3 -I gen_streams.py zipf
+[ -f $S/caida_years.keys ] || python3 -I gen_streams.py years
 python3 controlled.py "$RES/controlled" --jobs $J
 python3 sweep.py --out "$RES/zipf.txt" --streams zipf06,zipf09,zipf12,zipf15 --mems $MEMS --methods $METHODS --jobs $J
 python3 sweep.py --out "$RES/years.txt" --streams caida_years --W 1600 --mems 262144,1048576 --jobs $J \
