@@ -1,0 +1,5 @@
+hwmodel score github W=400 L=80 g=8 buckets=16384 TS16/P16: f1=0.468909 reports=20609
+hwmodel score github W=400 L=80 g=8 buckets=16384 TS10/P9/clamp1021: f1=0.468909
+software vigil d=2 16384 buckets seeds 1-3: f1=0.468543 0.469831 0.475378
+RTL vs model, caida15 first 3M arrivals, W=400, 4096 buckets: 1529 reports identical at both widths (120 by returning arrivals)
+Vigil-T emulation vs rule, caida15 first 3M, 4096/row: W64 L20 g4 1228 identical; W128 L40 g8 438 identical

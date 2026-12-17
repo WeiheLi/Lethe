@@ -1,0 +1,22 @@
+# Results of the runs behind the paper
+
+One line per run, `key=value` fields as printed by `bin/run` (prefixed with the
+sweep's configuration). `scripts/report.py results` and
+`scripts/figures.py results OUTDIR` turn them into the paper's numbers and
+figures. Produced on one machine (4 cores of a 2.1 GHz Xeon) on 2026-12-17.
+
+| file | experiment |
+|---|---|
+| `gt_*_W400.txt`, `silences_*` | Table 1, Observations 1-2, Fig. 2 |
+| `acc.txt`, `acc_mawi_years.txt` | Fig. 7, Tables 2 and 4 |
+| `google/summary.txt` | Table 3 |
+| `ablation*.txt`, `sens_*.txt`, `timewin.txt` | Fig. 8, Sec. 6.4-6.5, Fig. 9(a)-(d) |
+| `controlled/summary.txt`, `zipf.txt`, `years.txt`, `ghosts_years_*` | Fig. 9(e)-(i), Sec. 6.6 |
+| `internals_*`, `first_*`, `survival_*` | Sec. 4.3, Fig. 5, Sec. 6.4 |
+| `vigilt.txt`, `hw_github.txt` | Fig. 10, Sec. 5 and 6.8 |
+| `speed.txt`, `exact.txt` | Sec. 6.7, Table 5 |
+| `clear.txt`, `filter_sweep.txt`, `aae_common.txt` | checks of Sec. 6.1-6.2 |
+
+`speed.txt` was measured with a build of `src/vigil.h` that computed the rank
+in floating point; the current integer version reports exactly the same
+results and runs a few percent faster.

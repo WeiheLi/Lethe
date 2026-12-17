@@ -1,6 +1,6 @@
 """Synthetic and derived streams of Sec. 6.6, written as NAME.keys (uint64 LE).
 
-controlled  five streams, W = 400 equal-count windows: 3,000,000 background
+controlled  five streams, W = 400 windows (NAME.bounds): 3,000,000 background
             items, each arrival of which picks one uniformly (60,000 arrivals per
             window: about 8 windows per item, never established at L = 80), and
             cohorts whose items arrive twice in every window they are active:
@@ -47,6 +47,7 @@ def controlled():
     }
     for name, cohorts in sched.items():
         rng = np.random.default_rng(12345)
+        bounds = [0]
         with open(os.path.join(OUT, name + ".keys"), "wb") as fh:
             for c in range(W):
                 parts = [rng.integers(1, BG_ITEMS + 1, BG_PER_WINDOW, dtype=np.uint64)]
@@ -57,6 +58,9 @@ def controlled():
                 arr = np.concatenate(parts)
                 rng.shuffle(arr)
                 fh.write(arr.astype("<u8").tobytes())
+                bounds.append(bounds[-1] + len(arr))
+        # the generator's windows, so that each cohort starts and stops where scheduled
+        np.array(bounds, dtype="<u8").tofile(os.path.join(OUT, name + ".bounds"))
         print(name, "done")
 
 

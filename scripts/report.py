@@ -49,6 +49,8 @@ def scheme_table(rows, metric="f1"):
     out, f1 = {}, {}
     for (s, m, v), rs in by.items():
         sch = v.split(":")[0]
+        if ":" in v and sch not in ("timeout", "filter"):
+            continue                       # variants of Vigil are not Vigil
         mf1 = sum(float(r["f1"]) for r in rs) / len(rs)
         val = sum(float(r[metric]) for r in rs) / len(rs)
         if sch not in f1.get((s, m), {}) or mf1 > f1[(s, m)][sch]:
@@ -225,12 +227,13 @@ def ablation():
     for var in ["vigil:--no-ladder", "vigil:--aging", "vigil:--decay-scan", "vigil:--release-now",
                 "vigil:--no-identity", "vigil:--cap", "vigil:--drain-any"]:
         print("%-22s" % var, " ".join("%+.1f%%" % (change(rows, var, ref, m) or 0) for m in (65536, 262144, 1048576)))
+    ref1 = [r for r in ref if r["seed"] == "1"]          # the grace and hold sweeps use seed 1
     g = load("ablation_grace.txt")
     for G in (1, 2, 4, 8, 16, 32, 64):
-        print("grace %2d" % G, " ".join("%+.1f%%" % (change(g, "vigil:--grace=%d" % G, ref, m) or 0) for m in (65536, 262144, 1048576)))
+        print("grace %2d" % G, " ".join("%+.1f%%" % (change(g, "vigil:--grace=%d" % G, ref1, m) or 0) for m in (65536, 262144, 1048576)))
     h = load("ablation_hold.txt")
     for H in (16, 32, 64, 128, 256):
-        print("hold %3d" % H, " ".join("%+.1f%%" % (change(h, "vigil:--hold=%d" % H, ref, m) or 0) for m in (65536, 262144, 1048576)))
+        print("hold %3d" % H, " ".join("%+.1f%%" % (change(h, "vigil:--hold=%d" % H, ref1, m) or 0) for m in (65536, 262144, 1048576)))
     # drain-any per stream
     for m in (65536, 262144, 1048576):
         a = per_stream(rows, "vigil:--drain-any", m); b = per_stream(ref, "vigil", m)
@@ -285,7 +288,7 @@ def sensitivity():
 
 
 def robustness():
-    p = os.path.join(RES, "controlled", "summary.txt")
+    p = os.path.join(RES, "controlled_w", "summary.txt")
     if os.path.exists(p):
         print(open(p).read())
     z = load("zipf.txt")

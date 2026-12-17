@@ -1,0 +1,2 @@
+D returns found kappa=7.4281
+38 1 0

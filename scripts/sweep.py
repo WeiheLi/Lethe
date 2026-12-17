@@ -7,7 +7,7 @@ usage: python3 sweep.py --out RESULTS --streams a,b --mems 16384,... --seeds 1,2
 Streams are read from $STREAMS (default /home/user/exp/streams) as NAME.keys,
 ground truth from $EVENTS (default /home/user/exp/events) as
 NAME_W{W}_L{L}_g{g}.events (built with bin/gt when missing). A method may carry
-options after a colon, e.g. timeout:--hold=1.
+options after a colon, joined by '+', e.g. filter:--split=0.3+--thr=20.
 """
 import argparse
 import os
@@ -24,7 +24,8 @@ EVENTS = os.environ.get("EVENTS", "/home/user/exp/events")
 
 def events_for(stream, W, L, g, bounds=None, limit=0):
     os.makedirs(EVENTS, exist_ok=True)
-    tag = "%s_W%d_L%d_g%d%s" % (stream, W, L, g, ("_n%d" % limit) if limit else "")
+    tag = "%s_W%d_L%d_g%d%s%s" % (stream, W, L, g, ("_n%d" % limit) if limit else "",
+                                  ("_" + os.path.basename(bounds).replace(".", "_")) if bounds else "")
     ep = os.path.join(EVENTS, tag + ".events")
     if not os.path.exists(ep):
         cmd = [os.path.join(BIN, "gt"), os.path.join(STREAMS, stream + ".keys"), str(W), str(L), str(g), ep]
@@ -78,7 +79,7 @@ def main():
             for seed in a.seeds.split(","):
                 for meth in a.methods.split(","):
                     name, _, opts = meth.partition(":")
-                    mopts = [o.replace("=", " ", 1) for o in opts.split(",") if o]
+                    mopts = [o.replace("=", " ", 1) for o in opts.split("+") if o]
                     cfg = "|".join([a.tag, st, mem, seed, meth, a.extra, str(a.W), str(a.L), str(a.g), str(a.limit)])
                     cfg = cfg.replace(" ", "_")
                     if cfg in done:

@@ -9,10 +9,12 @@ struct VigilOpt {
     double rho = 2.0;
     int L = 80, g = 8, W = 400;
     // --- ablation and robustness variants (all off by default) ---
-    bool no_ladder = false;     // an established, unreported entry silent for s >= 1 windows ranks and drains like a climber
-    bool aging = false;         // ... ranks as a climber of count ceil(P/(1+s)) and drains once s >= 1
+    bool no_ladder = false;     // an established, unreported entry silent for s >= 1 windows ranks as a climber
+                                // of count L and is replaced with probability 1/(L+1), as in existing sketches
+    bool aging = false;         // an established, unreported entry ranks as L^2/P and is replaced with
+                                // probability 1/(1 + L^2/P): its protection weakens as it ages
     int  grace = 0;             // >0: a climber is dormant when s > grace (fixed grace G)
-    bool decay_scan = false;    // the scan also drains each silent climber with probability 1/(P+1)
+    bool decay_scan = false;    // the scan also drains a climber silent for g windows with probability min(1, (g+1)/(2P))
     bool release_now = false;   // a ghost is free at once (rank 0), keeping its key until taken
     bool no_identity = false;   // a report empties the bucket
     int  hold = 0;              // >0: a ghost is held for a fixed `hold` windows (dormant when s > hold)
@@ -100,7 +102,10 @@ public:
     int Sclamp = 0;               // Vigil-B: the scan keeps silences at most Sclamp (+1 by the next close)
     uint64_t installs = 0, drains = 0, skips = 0;
 
+    uint64_t rnum = 2, rden = 1;  // rho as a fraction, so that the dormancy test is integer
     VigilT(uint64_t mem_bytes, const VigilOpt& opt) : o(opt), rng(opt.seed ^ 0xABCDEF) {
+        rden = 1000; rnum = (uint64_t)llround(o.rho * 1000.0);
+        while (rden > 1 && rnum % 10 == 0 && rden % 10 == 0) { rnum /= 10; rden /= 10; }
         const int bb = Store::bytes_for(o);
         M = (uint32_t)(mem_bytes / bb);
         if (M < (uint32_t)o.d) M = o.d;
@@ -122,31 +127,31 @@ public:
     VG_INLINE bool dormant(const VBucket& b, uint32_t s) const {
         if (b.r) {
             if (o.hold > 0) return s > (uint32_t)o.hold;
-            const double P = o.cap ? std::min<double>(b.P, o.L) : (double)b.P;
-            return (double)s > o.rho * P;
+            const uint64_t P = o.cap ? std::min<uint32_t>(b.P, o.L) : b.P;
+            return (uint64_t)s * rden > rnum * P;
         }
         if (b.P < (uint32_t)o.L && o.grace > 0) return s > (uint32_t)o.grace;
-        return (double)s > o.rho * (double)b.P;
+        return (uint64_t)s * rden > rnum * (uint64_t)b.P;
     }
     // Rank of a candidate on a table miss (lowest taken first).
     // 0: empty or a free ghost; P: a climber; W+1: protected.
-    VG_INLINE double rank(const VBucket& b, uint32_t s) const {
+    VG_INLINE uint32_t rank(const VBucket& b, uint32_t s) const {
         if (b.P == 0) return 0;
         if (b.r) {
             if (o.release_now) return 0;
-            return dormant(b, s) ? 0 : (double)o.W + 1;
+            return dormant(b, s) ? 0 : (uint32_t)o.W + 1;
         }
         if (b.P >= (uint32_t)o.L) {
-            if (o.no_ladder && s >= 1) return (double)b.P;
-            if (o.aging && s >= 1) return std::ceil((double)b.P / (1.0 + s));
-            return (double)o.W + 1;
+            if (o.no_ladder && s >= 1) return (uint32_t)o.L;
+            if (o.aging) return std::max<uint32_t>(1, (uint32_t)o.L * o.L / b.P);
+            return (uint32_t)o.W + 1;
         }
-        if (o.drain_any && !dormant(b, s)) return (double)o.L + b.P;
-        return (double)b.P;
+        if (o.drain_any && !dormant(b, s)) return (uint32_t)o.L + b.P;
+        return b.P;
     }
     VG_INLINE bool drainable(const VBucket& b, uint32_t s) const {
         if (b.r) return false;   // a ghost is taken (rank 0) or kept, never drained
-        if (b.P >= (uint32_t)o.L) return (o.no_ladder || o.aging) && s >= 1;
+        if (b.P >= (uint32_t)o.L) return false;
         return dormant(b, s);
     }
 
@@ -173,17 +178,23 @@ public:
             }
         }
         // table miss: the candidate of least rank, ties to the longer silence (empty: longest)
-        int y = 0; double ry = 0; uint64_t sy = 0; uint32_t sl[16];
+        // one key per candidate: rank in the high half, the complement of the silence in the low
+        int y = 0; uint64_t ky = ~0ull; uint32_t sl[16];
         for (int i = 0; i < o.d; i++) {
             const uint32_t s = sil(b[i], c); sl[i] = s;
-            const double r = rank(b[i], s);
-            const uint64_t ss = b[i].P ? s : (1ull << 40);
-            if (i == 0 || r < ry || (r == ry && ss > sy)) { y = i; ry = r; sy = ss; }
+            const uint64_t k = ((uint64_t)rank(b[i], s) << 32) | (b[i].P ? (uint64_t)(0xFFFFFFFFu - s) : 0);
+            if (k < ky) { y = i; ky = k; }
         }
+        const uint32_t ry = (uint32_t)(ky >> 32);
         hk.miss(key, c, b, sl, o.d, ry);
         VBucket& v = b[y];
         const uint32_t s = sil(v, c);
         if (ry == 0) { install(idx[y], key, c, v); return; }              // 2
+        if (v.P >= (uint32_t)o.L && !v.r && ((o.no_ladder && s >= 1) || o.aging)) {   // ablation variants
+            const double R = o.no_ladder ? (double)o.L : (double)o.L * o.L / (double)v.P;
+            if (rng.unit() < 1.0 / (1.0 + R)) install(idx[y], key, c, v); else skips++;
+            return;
+        }
         if (drainable(v, s)) {                                            // 3b (3a: never for a protected entry)
             drains++; hk.drain(idx[y], v, c);
             if (--v.P == 0) install(idx[y], key, c, v); else st.put(idx[y], v);
@@ -202,7 +213,8 @@ public:
                 out(b.id, c, (int)b.P); hk.report(i, b, c);
                 if (o.no_identity) { b = VBucket{0, 0, 0, 0}; st.put(i, b); continue; }
                 b.r = 1; w = true;
-            } else if (o.decay_scan && !b.r && b.P < (uint32_t)o.L && s >= 1 && rng.one_in(b.P)) {
+            } else if (o.decay_scan && !b.r && b.P < (uint32_t)o.L && s >= (uint32_t)o.g &&
+                       rng.unit() * 2.0 * b.P < (double)(o.g + 1)) {
                 if (--b.P == 0) b = VBucket{0, 0, 0, 0};
                 w = true;
             }

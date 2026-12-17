@@ -44,9 +44,10 @@ def main():
     jobs, masks = [], {}
     for name in ("ctl_e", "ctl_f", "ctl_g", "ctl_h", "ctl_i"):
         keys = os.path.join(STREAMS, name + ".keys")
-        ep = os.path.join(EVENTS, name + "_W400_L80_g8.events")
+        bounds = os.path.join(STREAMS, name + ".bounds")
+        ep = os.path.join(EVENTS, name + "_W400_L80_g8_bounds.events")
         if not os.path.exists(ep):
-            subprocess.run([os.path.join(BIN, "gt"), keys, "400", "80", "8", ep], check=True, capture_output=True)
+            subprocess.run([os.path.join(BIN, "gt"), keys, "400", "80", "8", ep, "--bounds", bounds], check=True, capture_output=True)
         data = open(ep, "rb").read()
         masks[name] = [scored(name, *struct.unpack_from("<Qi", data, i)) for i in range(0, len(data), 24)]
         for mem in a.mems.split(","):
@@ -54,7 +55,7 @@ def main():
                 for meth in METHODS:
                     nm, _, opt = meth.partition(":")
                     mp = os.path.join(a.out, "%s_%s_%s_%s.bin" % (name, meth.replace(":", "").replace("-", "").replace("=", ""), mem, seed))
-                    cmd = [os.path.join(BIN, "run"), "--stream", keys, "--events", ep, "--method", nm,
+                    cmd = [os.path.join(BIN, "run"), "--stream", keys, "--bounds", bounds, "--events", ep, "--method", nm,
                            "--mem", mem, "--seed", seed, "--matches", mp] + (opt.replace("=", " ").split() if opt else [])
                     jobs.append((name, meth, mem, seed, mp, cmd))
 

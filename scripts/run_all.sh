@@ -36,7 +36,7 @@ python3 google.py "$RES/google" --jobs $J
 step ablation
 AB=65536,262144,1048576
 python3 sweep.py --out "$RES/ablation.txt" --streams $BASE --mems $AB --jobs $J \
-  --methods vigil,vigil:--no-ladder,vigil:--aging,vigil:--decay-scan,vigil:--release-now,vigil:--no-identity,vigil:--cap,vigil:--drain-any
+  --methods vigil:--no-ladder,vigil:--aging,vigil:--decay-scan,vigil:--release-now,vigil:--no-identity,vigil:--cap,vigil:--drain-any
 python3 sweep.py --out "$RES/ablation_grace.txt" --streams $BASE --mems $AB --seeds 1 --jobs $J \
   --methods vigil:--grace=1,vigil:--grace=2,vigil:--grace=4,vigil:--grace=8,vigil:--grace=16,vigil:--grace=32,vigil:--grace=64
 python3 sweep.py --out "$RES/ablation_hold.txt" --streams $BASE --mems $AB --seeds 1 --jobs $J \
@@ -61,10 +61,10 @@ python3 sweep.py --out "$RES/timewin.txt" --streams caida19 --mems $MEMS --metho
 # Fig. 9(e)-(i): controlled streams; Zipf streams; items that leave for good
 step robustness
 S=${STREAMS:-/home/user/exp/streams}
-[ -f $S/ctl_e.keys ] || python3 -I gen_streams.py controlled
+[ -f $S/ctl_e.bounds ] || python3 -I gen_streams.py controlled
 [ -f $S/zipf06.keys ] || python3 -I gen_streams.py zipf
 [ -f $S/caida_years.keys ] || python3 -I gen_streams.py years
-python3 controlled.py "$RES/controlled" --jobs $J
+python3 controlled.py "$RES/controlled_w" --jobs $J
 python3 sweep.py --out "$RES/zipf.txt" --streams zipf06,zipf09,zipf12,zipf15 --mems $MEMS --methods $METHODS --jobs $J
 python3 sweep.py --out "$RES/years.txt" --streams caida_years --W 1600 --mems 262144,1048576 --jobs $J \
   --methods $METHODS,vigil:--cap,vigil:--hold=64,vigil:--hold=128,vigil:--hold=256
@@ -87,7 +87,6 @@ for m in 262144 1048576 4194304; do
   f="$RES/first_caida15_${m}.txt"; [ -f "$f" ] || ../bin/vigil_stats --stream /home/user/exp/streams/caida15.keys \
     --events /home/user/exp/events/caida15_W400_L80_g8.events --mem $m --first > "$f"
 done
-python3 sweep.py --out "$RES/years_internals.txt" --streams caida_years --W 1600 --mems 262144 --seeds 1 --methods vigil --jobs 1
 
 # Fig. 10: the switch variant's accuracy and resubmissions
 step tofino
