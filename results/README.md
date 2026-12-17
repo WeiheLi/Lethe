@@ -20,3 +20,5 @@ figures. Produced on one machine (4 cores of a 2.1 GHz Xeon) on 2026-12-17.
 `speed.txt` was measured with a build of `src/vigil.h` that computed the rank
 in floating point; the current integer version reports exactly the same
 results and runs a few percent faster.
+The ablation rows of Aging protection come from that build too; the integer
+version rounds its rank L^2/P down, which can change the order of ties.
