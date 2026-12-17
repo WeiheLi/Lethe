@@ -30,6 +30,7 @@ public:
     uint64_t hs[ROWS];
     std::vector<B> t;
     Rng rng;
+    bool clear = false;         // release a reported entry at once (a check of the default)
     PandoraScan(uint64_t mem, int L_, int g_, uint64_t seed, double share = 1.0)
         : L(L_), g(g_), rng(seed ^ 0x50414E44) {
         width = (uint32_t)((double)mem * share / (BYTES * ROWS)); if (width < 1) width = 1;
@@ -72,7 +73,7 @@ public:
             if (!b.count) { b.status = 0; continue; }
             if (b.status == 0) { if (b.cold < 65535) b.cold++; } else if (b.cold) b.cold--;
             const int s = (uint16_t)((uint16_t)c - b.tau);
-            if (b.count >= L && !b.rep && s >= g) { out(b.id, c, b.count); b.rep = 1; }
+            if (b.count >= L && !b.rep && s >= g) { out(b.id, c, b.count); b.rep = 1; if (clear) b = B{0, 0, 0, 0, 0, 0}; }
             b.status = 0;
         }
     }
@@ -89,6 +90,7 @@ public:
     uint64_t hs[ROWS];
     std::vector<B> t;
     Rng rng;
+    bool clear = false;
     StableScan(uint64_t mem, int L_, int g_, uint64_t seed) : L(L_), g(g_), rng(seed ^ 0x53544142) {
         width = (uint32_t)((double)mem / (BYTES * ROWS)); if (width < 1) width = 1;
         M = width * ROWS;
@@ -138,7 +140,7 @@ public:
         for (auto& b : t) {
             if (b.count) {
                 const int s = (uint16_t)((uint16_t)c - b.tau);
-                if (b.count >= L && !b.rep && s >= g) { out(b.id, c, b.count); b.rep = 1; }
+                if (b.count >= L && !b.rep && s >= g) { out(b.id, c, b.count); b.rep = 1; if (clear) b = B{0, 0, 0, 0, 0, 0}; }
             }
             b.status = 0;
         }
@@ -165,6 +167,7 @@ public:
     std::vector<uint64_t> cache;
     std::vector<E> hot;
     int cur = 0;
+    bool clear = false;
     HyperScan(uint64_t mem, int L_, int g_, uint64_t seed) : L(L_), g(g_) {
         l1t = std::max(1, std::min(255, L - L1_GAP)); l2t = L2_THRES; base = l1t + l2t;
         const double filt = (double)mem * FILTER_RATIO;
@@ -240,7 +243,7 @@ public:
             if (e.count) {
                 const int s = (uint16_t)((uint16_t)c - e.tau);
                 const int ph = base + e.count;
-                if (ph >= L && !e.rep && s >= g) { out(e.id, c, ph); e.rep = 1; }
+                if (ph >= L && !e.rep && s >= g) { out(e.id, c, ph); e.rep = 1; if (clear) e = E{0, 0, 0, 0, 0}; }
             }
             e.seen = 0;
         }
@@ -287,7 +290,7 @@ public:
             if (b.count >= pan.L && !b.rep && s == g) {   // only at exactly g: a later report could not match
                 bool alive = false;
                 for (int w = std::max(0, c - g + 1); w <= c && !alive; w++) alive = seen(w, b.id);
-                if (!alive) { out(b.id, c, b.count); b.rep = 1; }
+                if (!alive) { out(b.id, c, b.count); b.rep = 1; if (pan.clear) b = PandoraScan::B{0, 0, 0, 0, 0, 0}; }
             }
             b.status = 0;
         }
@@ -343,7 +346,7 @@ public:
             if (!b.P) continue;
             const int s = (uint16_t)((uint16_t)c - b.tau);
             if (b.P < L) { if (climbers_expire && s >= g) b = B{0, 0, 0, 0}; continue; }
-            if (!b.r) { if (s >= g) { out(b.id, c, b.P); b.r = 1; } continue; }
+            if (!b.r) { if (s >= g) { out(b.id, c, b.P); b.r = 1; if (hold <= 0) b = B{0, 0, 0, 0}; } continue; }
             if ((double)s > hold * b.P) b = B{0, 0, 0, 0};
         }
     }

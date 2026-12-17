@@ -1,0 +1,363 @@
+"""Figures of the paper from the result files (see report.py).
+
+usage: python3 figures.py [RESULTS_DIR] OUTDIR [fig ...]
+figs: obs model acc abl robust tofino
+"""
+import os
+import statistics as st
+import struct
+import sys
+from collections import defaultdict
+
+import matplotlib
+matplotlib.use("pdf")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, NullLocator
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import report as R
+
+args = [a for a in sys.argv[1:]]
+RES = args.pop(0) if args and os.path.isdir(args[0]) and len(args) > 1 and os.path.isdir(args[1]) else R.RES
+OUT = args.pop(0) if args else "."
+FIGS = args or ["obs", "model", "acc", "abl", "robust", "tofino"]
+os.makedirs(OUT, exist_ok=True)
+R.RES = RES
+
+plt.rcParams.update({
+    "font.family": "Liberation Sans", "font.size": 7, "axes.labelsize": 7, "axes.titlesize": 7,
+    "xtick.labelsize": 6.5, "ytick.labelsize": 6.5, "legend.fontsize": 6.5, "axes.linewidth": 0.6,
+    "xtick.major.width": 0.5, "ytick.major.width": 0.5, "xtick.major.size": 2, "ytick.major.size": 2,
+    "lines.linewidth": 1.0, "lines.markersize": 3.2, "pdf.fonttype": 42, "axes.grid": True,
+    "grid.color": "#dddddd", "grid.linewidth": 0.4, "axes.axisbelow": True,
+})
+PT = 1 / 72
+STY = {
+    "vigil":   dict(color="#e8762c", lw=2.0, ls="-", marker="D", ms=3.2, label="Vigil", zorder=5),
+    "vigilb":  dict(color="#b5520c", lw=1.8, ls=(0, (4, 1.5)), marker="s", ms=3.0, label="Vigil-B", zorder=6),
+    "stable":  dict(color="#2a9d8f", ls="-.", marker="^", mfc="none", label="Stable+scan"),
+    "hyper":   dict(color="#d96bc0", ls=(0, (3, 2)), marker="x", label="Hypersistent+scan"),
+    "pandora": dict(color="#1f6fb4", ls="-", marker="s", mfc="none", label="Pandora+scan"),
+    "bloom":   dict(color="#e0b000", ls=":", marker="D", mfc="none", label="Persistent+Bloom"),
+    "timeout": dict(color="#222222", ls=":", marker="x", label="Timeout table"),
+    "filter":  dict(color="#56a8e0", ls="-.", marker="o", mfc="none", label="Filter+table"),
+    "vigilt":  dict(color="#8a3b00", lw=1.6, ls="-", marker="s", ms=3.0, label="Vigil-T", zorder=6),
+}
+ORDER = ["vigil", "vigilb", "stable", "hyper", "pandora", "bloom", "timeout", "filter"]
+MEMS = R.MEMS
+KB = {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"}
+
+
+def memaxis(ax, mems=MEMS, labels=KB):
+    ax.set_xscale("log", base=2)
+    ax.xaxis.set_major_locator(FixedLocator([m for m in mems if m in labels]))
+    ax.set_xticklabels([labels[m] for m in mems if m in labels])
+    ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xlim(mems[0] / 1.25, mems[-1] * 1.25)
+
+
+def chosen_rows(rows):
+    """rows of each scheme, with the timeout table and filter+table at their better hold per point."""
+    by = defaultdict(list)
+    for r in rows:
+        by[(r["stream"], int(r["mem"]), r["variant"])].append(r)
+    best = {}
+    for (s, m, v), rs in by.items():
+        sch = v.split(":")[0]
+        f = sum(float(r["f1"]) for r in rs) / len(rs)
+        if (s, m, sch) not in best or f > best[(s, m, sch)][0]:
+            best[(s, m, sch)] = (f, rs)
+    return {k: v[1] for k, v in best.items()}
+
+
+def fig_acc():
+    rows = R.load("acc.txt")
+    ch = chosen_rows(rows)
+    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 162 * PT))
+    panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
+              ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
+              ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
+    for ax, (_, ss, title) in zip(axs[0], panels):
+        for sch in ORDER:
+            xs, ys, es = [], [], []
+            for m in MEMS:
+                v = [float(r["f1"]) for s in ss for r in ch.get((s, m, sch), [])]
+                if v:
+                    xs.append(m); ys.append(st.mean(v)); es.append(st.pstdev(v))
+            if len(ss) > 1:
+                ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **STY[sch])
+            else:
+                ax.plot(xs, ys, **STY[sch])
+        memaxis(ax); ax.set_ylim(-0.03, 1.03); ax.set_xlabel(title)
+    axs[0][0].set_ylabel("$F_1$ score")
+    mets = [("recall_steady", "(e) Recall, steady events"), ("recall_sparse", "(f) Recall, sparse events"),
+            ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
+    for ax, (met, title) in zip(axs[1], mets):
+        for sch in ORDER:
+            xs, ys = [], []
+            for m in MEMS:
+                v = [st.mean(float(r[met]) for r in ch[(s, m, sch)]) for s in R.ALL if (s, m, sch) in ch]
+                if met == "aae":
+                    v = [st.mean(float(r[met]) for r in ch[(s, m, sch)] if float(r["tp"]) > 0) for s in R.ALL
+                         if (s, m, sch) in ch and any(float(r["tp"]) > 0 for r in ch[(s, m, sch)])]
+                if v:
+                    xs.append(m); ys.append(st.mean(v))
+            ax.plot(xs, ys, **STY[sch])
+        memaxis(ax); ax.set_xlabel(title)
+        if met == "aae":
+            ax.set_yscale("log")
+        else:
+            ax.set_ylim(-0.03, 1.03)
+    axs[1][0].set_ylabel("Recall")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.02), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
+    fig.tight_layout(pad=0.2, h_pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.92))
+    fig.savefig(os.path.join(OUT, "fig8.pdf"))
+
+
+def fig_obs():
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 120 * PT))
+    names = {"webdocs": "WebDocs", "github": "GitHub", "caida15": "CAIDA-15", "caida16": "CAIDA-16",
+             "caida18": "CAIDA-18", "caida19": "CAIDA-19", "mawi19": "MAWI-19"}
+    cols = {"webdocs": "#e8762c", "github": "#444444", "caida15": "#2a9d8f", "caida16": "#1f6fb4",
+            "caida18": "#d96bc0", "caida19": "#e0b000", "mawi19": "#56a8e0"}
+    lss = {"webdocs": "-", "github": "-.", "caida15": ":", "caida16": "--", "caida18": (0, (4, 1, 1, 1)),
+           "caida19": (0, (1, 1)), "mawi19": "-"}
+    for ax, W, title in ((axs[0], 400, "(a) Silence, $W$=400"), (axs[1], 1600, "(b) Silence, $W$=1600")):
+        for s in R.BASE:
+            p = os.path.join(RES, "silences_%s_W%d.txt" % (s, W))
+            if not os.path.exists(p):
+                continue
+            rows = [list(map(int, l.split())) for l in open(p).readlines()[1:]]
+            tot = sum(a + b for _, a, b in rows); acc = 0; xs, ys = [], []
+            for l, a, b in rows:
+                acc += a + b; xs.append(l); ys.append(acc / tot)
+            ax.step(xs, ys, where="post", color=cols[s], ls=lss[s], lw=0.9, label=names[s])
+        ax.axvline(8, color="#e0a000", lw=0.7, ls=":"); ax.text(9, 0.12, "$g$", color="#e0a000", fontsize=7)
+        ax.set_xscale("log"); ax.set_xlim(1, 100); ax.set_ylim(0.3, 1.01); ax.set_xlabel(title)
+        ax.set_xticks([1, 10, 100]); ax.set_xticklabels(["1", "10", "100"])
+    axs[0].set_ylabel("Fraction $\\leq x$")
+    EV = os.environ.get("EVENTS", "/home/user/exp/events")
+    for s in R.BASE:
+        p = os.path.join(EV, "%s_W400_L80_g8.events" % s)
+        if not os.path.exists(p):
+            continue
+        ev = R.read_events(p)
+        r = sorted(e[7] / e[2] for e in ev if e[5])
+        if r:
+            axs[2].plot(r, [(i + 1) / len(r) for i in range(len(r))], color=cols[s], ls=lss[s], lw=0.9)
+    for x, t in ((1, "1×"), (2, "2×")):
+        axs[2].axvline(x, color="#e0a000", lw=0.7, ls=":"); axs[2].text(x * (0.42 if x == 1 else 1.08), 0.15, t, color="#888888", fontsize=6)
+    axs[2].set_xscale("log"); axs[2].set_xlim(0.01, 3); axs[2].set_ylim(0, 1.01); axs[2].set_xlabel("(c) Return gap / $P_f$")
+    h = [plt.Line2D([], [], color=cols[s], ls=lss[s], lw=1.3) for s in R.BASE]
+    l = [names[s] for s in R.BASE]
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), handlelength=2.4, columnspacing=0.9)
+    fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.78))
+    fig.savefig(os.path.join(OUT, "fig2.pdf"))
+
+
+def fig_abl():
+    acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
+    ref = acc + abl
+    fig = plt.figure(figsize=(242 * PT, 152 * PT))
+    ax = fig.add_axes([0.12, 0.56, 0.86, 0.38])
+    vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
+             ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Decaying\nscan"),
+             ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity")]
+    mems = (65536, 262144, 1048576); cols = ("#f4b183", "#e8762c", "#8a3b00")
+    # the best fixed grace: highest mean change over the three budgets
+    bestG, bestv = None, None
+    for G in (1, 2, 4, 8, 16, 32, 64):
+        v = [R.change(grace, "vigil:--grace=%d" % G, ref, m) for m in mems]
+        if None not in v and (bestv is None or sum(v) > bestv):
+            bestG, bestv = G, sum(v)
+    for i, (var, lab) in enumerate(vars_):
+        for j, m in enumerate(mems):
+            v = R.change(grace, "vigil:--grace=%d" % bestG, ref, m) if var == "best-grace" else R.change(abl, var, ref, m)
+            ax.bar(i + (j - 1) * 0.27, v or 0, width=0.27, color=cols[j], edgecolor="none",
+                   label=("%s" % {65536: "64 KB", 262144: "256 KB", 1048576: "1 MB"}[m]) if i == 0 else None)
+    ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 5.5, color="#fdf0e2", zorder=0)
+    ax.text(1.5, 2, "Protective Ladder", ha="center", va="bottom", color="#1f6fb4", fontsize=6.5)
+    ax.text(4.5, 2, "Ghost Release", ha="center", va="bottom", color="#e8762c", fontsize=6.5)
+    ax.set_xticks(range(len(vars_))); ax.set_xticklabels([v[1] for v in vars_], fontsize=6)
+    ax.set_xlim(-0.5, 5.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
+    ax.set_title("(a) Design choice", y=-0.55, fontsize=7)
+    ax.legend(loc="upper center", ncol=3, frameon=True, bbox_to_anchor=(0.5, 1.28), fontsize=6)
+    # (b), (c), (d)
+    sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed.txt")
+    axb = fig.add_axes([0.12, 0.13, 0.25, 0.25]); axc = fig.add_axes([0.45, 0.13, 0.22, 0.25]); axd = fig.add_axes([0.75, 0.13, 0.23, 0.25])
+    ds = (1, 2, 4, 8)
+    for j, m in enumerate(mems):
+        v = [R.mean_over(acc if d == 4 else sd, "vigil" if d == 4 else "vigil:--d=%d" % d, m) or 0 for d in ds]
+        axb.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
+    axb.set_xticks(range(4)); axb.set_xticklabels([str(d) for d in ds]); axb.set_ylabel("$F_1$ score"); axb.set_title("(b) $F_1$ score vs. $d$", y=-0.62, fontsize=7)
+    if speed:
+        g = defaultdict(list)
+        for r in speed:
+            g[(r["variant"], int(r["mem"]))].append(float(r["mops"]))
+        for j, m in enumerate(mems):
+            v = []
+            for d in ds:
+                key = "vigil" if d == 4 else "vigil:--d=%d" % d
+                xs = [x for (vv, mm), arr in g.items() if vv == key and mm == m for x in arr]
+                v.append(st.mean(xs) if xs else 0)
+            axc.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
+    axc.set_xticks(range(4)); axc.set_xticklabels([str(d) for d in ds]); axc.set_ylabel("Speed (Mops)"); axc.set_title("(c) Speed vs. $d$", y=-0.62, fontsize=7)
+    rhos = ("0.5", "1", "2", "4", "8")
+    for j, m in enumerate(mems):
+        v = [R.mean_over(acc if r == "2" else sr, "vigil" if r == "2" else "vigil:--rho=%s" % r, m) or 0 for r in rhos]
+        axd.bar([k + (j - 1) * 0.27 for k in range(len(rhos))], v, width=0.27, color=cols[j])
+    axd.set_xticks(range(len(rhos))); axd.set_xticklabels(rhos); axd.set_title("(d) $F_1$ score vs. $\\rho$", y=-0.62, fontsize=7)
+    for a in (axb, axc, axd):
+        a.grid(axis="x", visible=False)
+    fig.savefig(os.path.join(OUT, "fig9.pdf"))
+    print("best fixed grace:", bestG)
+
+
+def fig_robust():
+    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 149 * PT))
+    axs[0][4].remove()
+    sl, sg = R.load("sens_L.txt"), R.load("sens_g.txt")
+    acc = R.load("acc.txt")
+    def series(rows, name, stream, default):
+        ch = defaultdict(lambda: defaultdict(list))
+        for r in rows + [x for x in acc if x["stream"] == stream and int(x["mem"]) == 262144]:
+            if r["stream"] != stream or int(r["mem"]) != 262144:
+                continue
+            key = int(r[name])
+            ch[r["variant"]][key].append(float(r["f1"]))
+        out = {}
+        for var, d in ch.items():
+            sch = var.split(":")[0]
+            for k, v in d.items():
+                f = st.mean(v)
+                if (sch, k) not in out or f > out[(sch, k)]:
+                    out[(sch, k)] = f
+        return out
+    panels = [(sl, "L", "webdocs", "(a) Threshold $L$, WebDocs", [40, 60, 80, 100, 120]),
+              (sg, "g", "webdocs", "(b) Silence $g$, WebDocs", [4, 6, 8, 12, 16]),
+              (sl, "L", "caida19", "(c) Threshold $L$, CAIDA-19", [40, 60, 80, 100, 120]),
+              (sg, "g", "caida19", "(d) Silence $g$, CAIDA-19", [4, 6, 8, 12, 16])]
+    for ax, (rows, name, s, title, xs) in zip(axs[0][:4], panels):
+        d = series(rows, name, s, None)
+        for sch in ORDER:
+            pts = [(x, d[(sch, x)]) for x in xs if (sch, x) in d]
+            if pts:
+                ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
+        ax.set_xticks(xs); ax.set_xlabel(title); ax.set_ylim(bottom=0)
+    axs[0][0].set_ylabel("$F_1$ at 256 KB")
+    p = os.path.join(RES, "controlled", "summary.txt")
+    ctl = defaultdict(dict)
+    if os.path.exists(p):
+        for l in open(p):
+            d = dict(kv.split("=") for kv in l.split())
+            sch = d["method"].split(":")[0]
+            m = int(d["mem"]); rc = float(d["recall"])
+            ctl[(d["stream"], sch)][m] = max(rc, ctl[(d["stream"], sch)].get(m, -1))
+    titles = [("ctl_e", "(e) Stop together"), ("ctl_f", "(f) Return after 20"), ("ctl_g", "(g) Return after 120"),
+              ("ctl_h", "(h) Newcomers"), ("ctl_i", "(i) Churn")]
+    cm = [65536, 131072, 262144]
+    for ax, (s, title) in zip(axs[1], titles):
+        for sch in ORDER:
+            d = ctl.get((s, sch), {})
+            pts = [(m, d[m]) for m in cm if m in d]
+            if pts:
+                ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
+        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.03, 1.03); ax.set_xlabel(title)
+    axs[1][0].set_ylabel("Recall")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.02), handlelength=2.6, columnspacing=1.2)
+    fig.tight_layout(pad=0.2, h_pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.9))
+    fig.savefig(os.path.join(OUT, "fig10.pdf"))
+
+
+def fig_tofino():
+    acc = R.load("acc.txt"); vt = R.load("vigilt.txt")
+    ch = chosen_rows(acc)
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 106 * PT))
+    def mean_sch(sch, m):
+        if sch == "vigilt":
+            v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]
+        else:
+            v = [float(r["f1"]) for s in R.BASE for r in ch.get((s, m, sch), [])]
+        return st.mean(v) if v else None
+    for ax, mems, labels, title in ((axs[0], [16384, 32768, 65536, 131072, 262144], {16384: "16", 65536: "64", 262144: "256"}, "(a) Memory (KB)"),
+                                    (axs[1], [524288, 1048576, 2097152, 4194304], {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}, "(b) Memory (MB)")):
+        for sch in ("vigil", "vigilt", "stable", "pandora"):
+            pts = [(m, mean_sch(sch, m)) for m in mems if mean_sch(sch, m) is not None]
+            if pts:
+                ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
+        memaxis(ax, mems, labels); ax.set_xlabel(title)
+    axs[0].set_ylabel("$F_1$ score")
+    arr = {"webdocs": 299887139, "github": 51535518, "caida15": 198573703, "caida16": 295518918,
+           "caida18": 267394628, "caida19": 371720739, "mawi19": 116581772}
+    g = defaultdict(list)
+    for r in vt:
+        g[int(r["mem"])].append(100 * int(r["extra"]) / arr[r["stream"]])
+    ms = sorted(g)
+    if ms:
+        axs[2].fill_between(ms, [min(g[m]) for m in ms], [max(g[m]) for m in ms], color="#e8a06a", alpha=0.35, lw=0)
+        axs[2].plot(ms, [st.mean(g[m]) for m in ms], color="#8a3b00", marker="s", ms=2.8)
+        memaxis(axs[2], ms, {m: KB[m] for m in ms if m in KB})
+    axs[2].set_xlabel("(c) Resubmitted (%)")
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), handlelength=2.4, columnspacing=0.9)
+    fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.84))
+    fig.savefig(os.path.join(OUT, "fig12.pdf"))
+
+
+def fig_model():
+    import glob
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 118 * PT))
+    mk = {4: "o", 2: "s", 1: "^"}
+    cols = {65536: "#1f6fb4", 262144: "#2a9d8f", 1048576: "#d96bc0", 4194304: "#e0a000", 16777216: "#e8762c"}
+    labs = {65536: "64KB", 262144: "256KB", 1048576: "1MB", 4194304: "4MB", 16777216: "16MB"}
+    for f in glob.glob(os.path.join(RES, "internals_*.txt")):
+        base = os.path.basename(f)[len("internals_"):-4]
+        if base.endswith("_surv"):
+            continue
+        parts = base.split("_"); m = int(parts[1]); d = int(parts[2][1:]) if len(parts) > 2 else 4
+        dd = dict(kv.split("=", 1) for kv in open(f).read().split() if "=" in kv)
+        if "model_meas" not in dd:
+            continue
+        axs[0].plot(float(dd["model_meas"]), float(dd["model_pred"]), marker=mk[d], color=cols[m], ls="none")
+        if int(dd.get("model_late_n", 0)) >= 50:
+            axs[0].plot(float(dd["model_late_meas"]), float(dd["model_late_pred"]), marker=mk[d], color=cols[m], mfc="none", ls="none")
+    axs[0].plot([0, 1], [0, 1], color="#999999", lw=0.6, ls="--")
+    axs[0].set_xlim(0, 1); axs[0].set_ylim(0, 1); axs[0].set_xlabel("(a) Measured miss rate"); axs[0].set_ylabel("Model")
+    bins = [(1, 1, "1"), (2, 2, "2"), (3, 5, "3–5"), (6, 20, "6–20"), (21, 63, ">20")]
+    import math
+    for m in (262144, 1048576, 4194304, 16777216):
+        p = os.path.join(RES, "survival_github_%d.txt" % m)
+        if not os.path.exists(p):
+            continue
+        lines = open(p).read().split("\n")
+        kappa = float(lines[0].split("kappa=")[1])
+        rows = [list(map(int, l.split())) for l in lines[1:] if l.strip()]
+        xs, ys, ms_ = [], [], []
+        for i, (lo, hi, _) in enumerate(bins):
+            n = sum(r[1] for r in rows if lo <= r[0] <= hi); fnd = sum(r[2] for r in rows if lo <= r[0] <= hi)
+            if n >= 20:
+                xs.append(i); ys.append(fnd / n)
+                Ds = [r[0] for r in rows if lo <= r[0] <= hi for _ in range(r[1])]
+                ms_.append(st.mean(math.exp(-kappa * (D - 1 + 0.5)) for D in Ds))
+        axs[1].plot(xs, ys, marker="o", ls="none", color=cols[m], label=labs[m])
+        axs[1].plot(xs, ms_, ls="-", color=cols[m], lw=0.8)
+    axs[1].set_xticks(range(len(bins))); axs[1].set_xticklabels([b[2] for b in bins])
+    axs[1].set_ylim(-0.03, 1.03); axs[1].set_xlabel("(b) Dormant windows"); axs[1].set_ylabel("Found")
+    h, l = [], []
+    for m in (65536, 262144, 1048576, 4194304, 16777216):
+        h.append(plt.Line2D([], [], color=cols[m], marker="o", ls="-")); l.append(labs[m])
+    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
+    fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.88))
+    fig.savefig(os.path.join(OUT, "fig7.pdf"))
+
+
+if __name__ == "__main__":
+    fns = {"obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "tofino": fig_tofino}
+    for f in FIGS:
+        try:
+            fns[f]()
+            print("done", f)
+        except Exception as e:  # report and go on: some results may not exist yet
+            print("skip", f, type(e).__name__, e)

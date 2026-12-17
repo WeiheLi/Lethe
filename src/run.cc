@@ -25,7 +25,7 @@ struct Args {
     uint64_t mem = 262144, seed = 1, limit = 0, distinct = 0;
     int W = 400, L = 80, g = 8, d = 4, thr = -1, frows = 2;
     double rho = 2.0, hold = 0, split = 0.4;
-    bool passtimes = false;
+    bool passtimes = false, clear = false;
     VigilOpt vo;
 };
 
@@ -54,6 +54,7 @@ static Args parse(int argc, char** argv) {
         else if (k == "--hold") a.hold = atof(nx());
         else if (k == "--split") a.split = atof(nx());
         else if (k == "--passtimes") a.passtimes = true;
+        else if (k == "--clear") a.clear = true;
         else if (k == "--no-ladder") a.vo.no_ladder = true;
         else if (k == "--aging") a.vo.aging = true;
         else if (k == "--grace") a.vo.grace = atoi(nx());
@@ -108,12 +109,12 @@ int main(int argc, char** argv) {
     else if (m == "vigilb") { VigilB x(a.mem, vo); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.installs; }
     else if (m == "vigilt") { VigilTofino x(a.mem, a.L, a.g, a.W, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.taken; }
     else if (m == "vigilcl") { VigilCL x(a.mem, a.L, a.g, a.W, a.rho, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "hyper") { HyperScan x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "bloom") { PersistentBloom x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "timeout") { TimeoutTable x(a.mem, a.d, a.L, a.g, a.hold > 0 ? a.hold : 2.0, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
-    else if (m == "filter") { FilterTable x(a.mem, a.d, a.L, a.g, a.hold > 0 ? a.hold : 2.0, a.seed, a.split, a.thr, a.frows); secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
+    else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "hyper") { HyperScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "bloom") { PersistentBloom x(a.mem, a.L, a.g, a.seed); x.pan.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "timeout") { TimeoutTable x(a.mem, a.d, a.L, a.g, a.clear ? 0.0 : (a.hold > 0 ? a.hold : 2.0), a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
+    else if (m == "filter") { FilterTable x(a.mem, a.d, a.L, a.g, a.clear ? 0.0 : (a.hold > 0 ? a.hold : 2.0), a.seed, a.split, a.thr, a.frows); secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
     else if (m == "exact" || m == "exactwheel") {
         const uint64_t dist = a.distinct ? a.distinct : count_distinct(s);
         ExactTable x(dist, a.L, a.g, m == "exactwheel", a.seed);

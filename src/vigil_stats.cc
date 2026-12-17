@@ -85,7 +85,7 @@ void Hooks::report(uint32_t, const VBucket& b, int) {
 }
 
 int main(int argc, char** argv) {
-    std::string stream, events, bounds, modelf, survf;
+    std::string stream, events, bounds, modelf, survf, ghostf;
     uint64_t mem = 262144, seed = 1;
     int W = 400, L = 80, g = 8, d = 4; double rho = 2.0; bool first = false;
     for (int i = 1; i < argc; i++) {
@@ -95,6 +95,7 @@ int main(int argc, char** argv) {
         else if (k == "--bounds") bounds = argv[++i];
         else if (k == "--model") modelf = argv[++i];
         else if (k == "--survival") survf = argv[++i];
+        else if (k == "--ghosts") ghostf = argv[++i];
         else if (k == "--mem") mem = strtoull(argv[++i], 0, 10);
         else if (k == "--seed") seed = strtoull(argv[++i], 0, 10);
         else if (k == "--W") W = atoi(argv[++i]);
@@ -127,6 +128,7 @@ int main(int argc, char** argv) {
     // 4 holds nothing otherwise (drained or lost)
     std::vector<uint8_t> state(ev.size(), 0);
     double ghost_frac = 0, ghost_never = 0;
+    std::vector<double> ghost_w;
     Sink out;
     std::vector<int> cur_win_alpha;
     auto close = [&](int c) {
@@ -163,7 +165,7 @@ int main(int argc, char** argv) {
                     if ((uint32_t)e->tlast == b.tau) { ghn += !e->returns; break; }
             }
         }
-        ghost_frac += (double)gh / v.M; ghost_never += (double)ghn / v.M;
+        ghost_frac += (double)gh / v.M; ghost_never += (double)ghn / v.M; ghost_w.push_back((double)gh / v.M);
     };
     int c = 0; uint64_t next = s.bounds[1];
     for (uint64_t q = 0; q < s.n; q++) {
@@ -231,6 +233,7 @@ int main(int argc, char** argv) {
     std::vector<double> nu = S.nu_t; std::sort(nu.begin(), nu.end());
     const double nu_med = nu.empty() ? 0 : nu[nu.size() / 2];
     const double kappa = d * nu_med / v.M;
+    if (!ghostf.empty()) { FILE* gf = fopen(ghostf.c_str(), "w"); for (size_t w = 0; w < ghost_w.size(); w++) fprintf(gf, "%zu %.5f\n", w, ghost_w[w]); fclose(gf); }
     if (!survf.empty()) {
         FILE* sf = fopen(survf.c_str(), "w");
         fprintf(sf, "D returns found kappa=%.4f\n", kappa);
