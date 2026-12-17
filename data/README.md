@@ -39,6 +39,24 @@ Disk for the outputs: about 30 GB.
 | `tbounds.cc` | per-arrival timestamps → arrival index at the start of each fixed-width time window (`caida19.tbounds`) |
 | `keystat.cc` | arrivals and exact distinct count of a `.keys` file |
 
+## Resulting streams (built 2026-12-17)
+
+| stream | arrivals | distinct keys | source |
+|---|---:|---:|---|
+| caida15 | 198,573,703 | 3,055,416 | equinix-chicago 2015-02-19 13:00–13:09 dirA |
+| caida16 | 295,518,918 | 4,715,468 | equinix-chicago 2016-02-18 13:00–13:09 dirA |
+| caida18 | 267,394,628 | 5,390,182 | equinix-nyc 2018-03-15 13:00–13:09 dirA |
+| caida19 | 371,720,739 | 13,015,282 | equinix-nyc 2019-01-17 13:00–13:09 dirA (+ `caida19.tbounds`, 400 windows) |
+| mawi15 | 130,851,014 | 21,740,696 | samplepoint-F 2015-04-09 14:00 (`.dump.gz`) |
+| mawi17 | 75,415,202 | 23,321,798 | samplepoint-F 2017-04-09 14:00 |
+| mawi19 | 116,581,772 | 26,750,514 | samplepoint-F 2019-04-09 14:00 |
+| mawi21 | 92,559,982 | 7,204,929 | samplepoint-F 2021-04-09 14:00 |
+| mawi23 | 50,268,497 | 8,623,654 | samplepoint-F 2023-04-09 14:00 |
+| mawi25 | 204,085,890 | 41,846,254 | samplepoint-F 2025-04-09 14:00 |
+| webdocs | 299,887,139 | 5,267,656 | FIMI webdocs.dat.gz |
+| github | 51,535,518 | 1,863,269 | GH Archive 2015-01-01 .. 2015-04-10, all 2,400 hours present |
+| google | 98,126,758 | 2,013,857 | clusterdata-2011-2 task_usage, first 48 h; 6,137,709 event rows |
+
 ## Streams
 
 ### caida15, caida16, caida18, caida19 (`caida.sh`)

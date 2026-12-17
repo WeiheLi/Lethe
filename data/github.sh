@@ -34,7 +34,7 @@ fi
 
 if [ "${1:-}" = --check ]; then
     n=${2:-10}; mkdir -p "$TMP/ghcheck"
-    for hs in $(hours | awk -v n="$n" 'NR % int(2400 / n) == 1'); do
+    for hs in $(hours | awk -v n="$n" 'NR % (int(2400 / n) + 1) == 1'); do
         curl -s --fail --retry 3 "$GH/$hs.json.gz" > "$TMP/ghcheck/x.gz" || { echo "$hs: download failed"; continue; }
         gunzip -c "$TMP/ghcheck/x.gz" | "$BIN/ghactor" > "$TMP/ghcheck/a.keys" 2> "$TMP/ghcheck/a.log"
         gunzip -c "$TMP/ghcheck/x.gz" | python3 -I "$DATA_DIR/ghactor_ref.py" > "$TMP/ghcheck/b.keys" 2> "$TMP/ghcheck/b.log"
