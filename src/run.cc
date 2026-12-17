@@ -18,12 +18,14 @@
 #include "common.h"
 #include "gt_event.h"
 #include "vigil.h"
+#include "variants.h"
 
 struct Args {
     std::string stream, events, method = "vigil", bounds, matches, reports;
     uint64_t mem = 262144, seed = 1, limit = 0, distinct = 0;
     int W = 400, L = 80, g = 8, d = 4, thr = -1, frows = 2;
     double rho = 2.0, hold = 0, split = 0.4;
+    bool passtimes = false;
     VigilOpt vo;
 };
 
@@ -51,6 +53,7 @@ static Args parse(int argc, char** argv) {
         else if (k == "--rho") a.rho = atof(nx());
         else if (k == "--hold") a.hold = atof(nx());
         else if (k == "--split") a.split = atof(nx());
+        else if (k == "--passtimes") a.passtimes = true;
         else if (k == "--no-ladder") a.vo.no_ladder = true;
         else if (k == "--aging") a.vo.aging = true;
         else if (k == "--grace") a.vo.grace = atoi(nx());
@@ -65,10 +68,11 @@ static Args parse(int argc, char** argv) {
     return a;
 }
 
+static std::vector<double>* g_pass = nullptr;
 template <class M>
 static double timed(M& m, const Stream& s, Sink& out) {
     auto t0 = std::chrono::steady_clock::now();
-    drive(m, s, out);
+    drive(m, s, out, g_pass);
     auto t1 = std::chrono::steady_clock::now();
     return std::chrono::duration<double>(t1 - t0).count();
 }
@@ -96,10 +100,14 @@ int main(int argc, char** argv) {
     VigilOpt vo = a.vo; vo.d = a.d; vo.rho = a.rho; vo.L = a.L; vo.g = a.g; vo.W = a.W; vo.seed = a.seed;
     if (a.method == "vigil" || a.method == "vigilb") vo.hold = (int)a.hold;
     Sink out; out.r.reserve(1 << 16);
+    std::vector<double> pass;
+    if (a.passtimes) { g_pass = &pass; out.timing = true; }
     double secs = 0, bb = 0; uint64_t buckets = 0, extra = 0;
     const std::string& m = a.method;
     if (m == "vigil") { Vigil x(a.mem, vo); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.installs; }
     else if (m == "vigilb") { VigilB x(a.mem, vo); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.installs; }
+    else if (m == "vigilt") { VigilTofino x(a.mem, a.L, a.g, a.W, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.taken; }
+    else if (m == "vigilcl") { VigilCL x(a.mem, a.L, a.g, a.W, a.rho, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "hyper") { HyperScan x(a.mem, a.L, a.g, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
@@ -147,6 +155,10 @@ int main(int argc, char** argv) {
            ratio(m_st, n_st), ratio(tp - m_st, ev.size() - n_st), ratio(m_first, n_first),
            ratio(tp - m_first, ev.size() - n_first), ratio(early, tp), (unsigned long long)buckets, bb,
            s.n / secs / 1e6, secs, (unsigned long long)extra);
+    if (a.passtimes) {
+        auto med = [](std::vector<double> v) { if (v.empty()) return 0.0; std::sort(v.begin(), v.end()); return v[v.size() / 2]; };
+        printf("pass_median_us=%.2f report_latency_median_us=%.2f\n", med(pass), med(out.lat));
+    }
     if (!a.matches.empty()) { FILE* f = fopen(a.matches.c_str(), "wb"); fwrite(used.data(), 1, used.size(), f); fclose(f); }
     if (!a.reports.empty()) { FILE* f = fopen(a.reports.c_str(), "wb"); fwrite(out.r.data(), sizeof(Report), out.r.size(), f); fclose(f); }
     return 0;

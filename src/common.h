@@ -11,6 +11,7 @@
 #include <sys/mman.h>
 #include <sys/stat.h>
 #include <unistd.h>
+#include <time.h>
 
 #define VG_INLINE inline __attribute__((always_inline))
 
@@ -44,9 +45,20 @@ struct Rng {
 
 struct Report { uint64_t key; int32_t td; int32_t phat; };
 
+static inline double now_us() {
+    struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);
+    return t.tv_sec * 1e6 + t.tv_nsec * 1e-3;
+}
+
 struct Sink {
     std::vector<Report> r;
-    VG_INLINE void operator()(uint64_t key, int td, int phat) { r.push_back(Report{key, td, phat}); }
+    bool timing = false;          // record, for each report of a window-end pass, the time since the pass began
+    double pass_start = 0;
+    std::vector<double> lat;
+    VG_INLINE void operator()(uint64_t key, int td, int phat) {
+        r.push_back(Report{key, td, phat});
+        if (__builtin_expect(timing, 0)) lat.push_back(now_us() - pass_start);
+    }
 };
 
 // A stream: keys in arrival order, and W+1 window bounds (arrival index at
@@ -91,15 +103,23 @@ struct Stream {
 //   void arrive(uint64_t key, int c, Sink&)
 //   void close(int c, Sink&)
 template <class M>
-void drive(M& m, const Stream& s, Sink& out, int ahead = 8) {
+VG_INLINE void close_timed(M& m, int c, Sink& out, std::vector<double>* pass) {
+    if (!pass) { m.close(c, out); return; }
+    const double t0 = now_us(); out.pass_start = t0;
+    m.close(c, out);
+    pass->push_back(now_us() - t0);
+}
+
+template <class M>
+void drive(M& m, const Stream& s, Sink& out, std::vector<double>* pass = nullptr, int ahead = 8) {
     const uint64_t* k = s.keys;
     int c = 0;
     uint64_t next = s.bounds[1];
     const uint64_t n = s.n;
     for (uint64_t q = 0; q < n; q++) {
-        while (q == next) { m.close(c, out); c++; next = s.bounds[c + 1]; }
+        while (q == next) { close_timed(m, c, out, pass); c++; next = s.bounds[c + 1]; }
         if (q + ahead < n) m.prefetch(k[q + ahead]);
         m.arrive(k[q], c, out);
     }
-    for (; c < s.W; c++) m.close(c, out);
+    for (; c < s.W; c++) close_timed(m, c, out, pass);
 }
