@@ -56,7 +56,7 @@ def memaxis(ax, mems=MEMS, labels=KB):
     ax.xaxis.set_major_locator(FixedLocator([m for m in mems if m in labels]))
     ax.set_xticklabels([labels[m] for m in mems if m in labels])
     ax.xaxis.set_minor_locator(NullLocator())
-    ax.set_xlim(mems[0] / 1.25, mems[-1] * 1.25)
+    ax.set_xlim(mems[0] / 1.45, mems[-1] * 1.45)
 
 
 def chosen_rows(rows):
@@ -93,7 +93,7 @@ def fig_acc():
                 ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **STY[sch])
             else:
                 ax.plot(xs, ys, **STY[sch])
-        memaxis(ax); ax.set_ylim(-0.04, 1.08)
+        memaxis(ax); ax.set_ylim(-0.07, 1.1)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
@@ -116,7 +116,7 @@ def fig_acc():
             ys = [y for l in ax.get_lines() for y in l.get_ydata() if y > 0]
             ax.set_ylim(min(ys) / 1.6, max(ys) * 1.6)
         else:
-            ax.set_ylim(-0.04, 1.08)
+            ax.set_ylim(-0.07, 1.1)
     axs[1][0].set_ylabel("Recall")
     # (e) gain in F1 over the best baseline at each point (grey: each stream; points where every scheme
     # scores below 0.01 left out)
@@ -298,7 +298,7 @@ def fig_robust():
             if v:
                 pts.append((m, st.mean(v)))
         ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
-    memaxis(ax, MEMS, {16384: "16K", 262144: "256K", 4194304: "4M"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1])
+    memaxis(ax, MEMS, {16384: "16K", 262144: "256K", 4194304: "4M"}); ax.set_ylim(-0.07, 1.1); ax.set_yticks([0, 0.5, 1])
     ax.annotate("(e) Vigil-T, $F_1$", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     p = os.path.join(RES, "controlled_w", "summary.txt")
     ctl = defaultdict(dict)
@@ -317,7 +317,7 @@ def fig_robust():
             pts = [(m, d[m]) for m in cm if m in d]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
-        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1])
+        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.07, 1.1); ax.set_yticks([0, 0.5, 1])
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
@@ -340,8 +340,8 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 172 * PT))
-    ax = fig.add_axes([0.31, 0.575, 0.64, 0.415])
+    fig = plt.figure(figsize=(242 * PT, 162 * PT))
+    ax = fig.add_axes([0.31, 0.585, 0.64, 0.405])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
     ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
@@ -357,7 +357,7 @@ def fig_tput():
             ex.append(d); last = d
         elif last is not None:
             last.update(d)
-    names = [("webdocs", "WebD."), ("github", "GitH."), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
+    names = [("webdocs", "WebD."), ("github", "GitHub"), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
              ("caida19", "C-19"), ("mawi19", "M-19")]
     kinds = [("exact", "Exact (scan)", "#9aa3ad"), ("exactwheel", "Exact (wheel)", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
     axb = fig.add_axes([0.10, 0.16, 0.37, 0.19]); axc = fig.add_axes([0.61, 0.16, 0.37, 0.19])
@@ -409,7 +409,7 @@ def draw_long(ax, which, data, title):
             ax.plot([q[0] for q in pts], [q[1] for q in pts], **(CAPSTY if sch == "vigil:--cap" else STY[sch]))
     mems = sorted(set(k[1] for k in ch)) if which == "caida" else sorted(set(m for v in gw.values() for m in v))
     memaxis(ax, mems, {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"})
-    ax.set_ylim(-0.04, 1.08)
+    ax.set_ylim(-0.07, 1.1)
     ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
 
 
