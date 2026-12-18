@@ -18,6 +18,7 @@
 #include "common.h"
 #include "gt_event.h"
 #include "vigil.h"
+#include "vigil_simd.h"
 #include "variants.h"
 
 struct Args {
@@ -109,6 +110,8 @@ int main(int argc, char** argv) {
     double secs = 0, bb = 0; uint64_t buckets = 0, extra = 0;
     const std::string& m = a.method;
     if (m == "vigil") { Vigil x(a.mem, vo); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.installs; }
+    else if (m == "vigilsimd") { VigilSIMD x(a.mem, vo); auto t0 = std::chrono::steady_clock::now(); drive_simd(x, s, out, g_pass);
+                                 secs = std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(); buckets = x.buckets(); bb = 13; extra = x.installs; }
     else if (m == "vigilb") { VigilB x(a.mem, vo); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.installs; }
     else if (m == "vigilt") { VigilTofino x(a.mem, a.L, a.g, a.W, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.taken; }
     else if (m == "vigilcl") { VigilCL x(a.mem, a.L, a.g, a.W, a.rho, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }

@@ -32,9 +32,9 @@ done
 
 # Longer streams: 30 minutes of CAIDA 2015 (1,200 windows of 1.5 s) and a week of the Google trace
 python3 sweep.py --out "$RES/long_caida.txt" --streams caida15_30m --W 1200 --bounds /home/user/exp/streams/caida15_30m.tbounds --tag time30m \
-  --mems 65536,262144,1048576,4194304 --seeds 1 --jobs $J \
+  --mems 16384,65536,131072,262144,524288,1048576,2097152,4194304 --seeds 1 --jobs $J \
   --methods vigil,vigilb,vigil:--cap,vigilb:--cap,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
-python3 google.py "$RES/google_week" --name google_week --W 2016 --jobs $J \
+python3 google.py "$RES/google_week" --name google_week --W 2016 --jobs $J --mems 262144,524288,1048576,2097152,4194304 \
   --methods vigil,vigilb,vigil:--cap,vigilb:--cap,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
 # Update speed of the two newer baselines, with Vigil in the same session (Sec. 6.7)
 for rep in 1 2 3; do

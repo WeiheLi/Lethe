@@ -77,7 +77,7 @@ def chosen_rows(rows):
 def fig_acc():
     rows = R.load("acc.txt")
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 166 * PT))
+    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 166 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
               ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
               ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
@@ -95,8 +95,8 @@ def fig_acc():
         memaxis(ax); ax.set_ylim(-0.04, 1.08)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
-    mets = [("recall_steady", "(e) Recall, steady events"), ("recall_sparse", "(f) Recall, sparse events"),
-            ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
+    mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
+            ("precision", "(h) Precision"), ("aae", "(i) AAE (windows)")]
     for ax, (met, title) in zip(axs[1], mets):
         for sch in ORDER:
             xs, ys = [], []
@@ -117,9 +117,12 @@ def fig_acc():
         else:
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
-    h, l = axs[0][0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.06, right=0.995, top=0.835, bottom=0.12, hspace=0.62, wspace=0.25)
+    ld = long_data()
+    draw_long(axs[0][4], "caida", ld, "(e) $F_1$, CAIDA-15, 30 min")
+    draw_long(axs[1][4], "google", ld, "(j) $F_1$, Google, one week")
+    h, l = axs[0][4].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
+    fig.subplots_adjust(left=0.055, right=0.99, top=0.835, bottom=0.12, hspace=0.62, wspace=0.3)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -334,7 +337,7 @@ def fig_tput():
             last.update(d)
     names = [("webdocs", "WebD."), ("github", "GitH."), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
              ("caida19", "C-19"), ("mawi19", "M-19")]
-    kinds = [("exact", "Scan", "#9aa3ad"), ("exactwheel", "Wheel", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
+    kinds = [("exact", "Exact (scan)", "#9aa3ad"), ("exactwheel", "Exact (wheel)", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
     axb = fig.add_axes([0.10, 0.185, 0.37, 0.20]); axc = fig.add_axes([0.61, 0.185, 0.37, 0.20])
     for j, (meth, lab, col) in enumerate(kinds):
         sp, pt = [], []
@@ -353,6 +356,39 @@ def fig_tput():
     axc.set_yscale("log"); axc.set_ylim(0.005, 400)
     axb.legend(loc="lower center", bbox_to_anchor=(1.12, 1.04), ncol=3, frameon=False, fontsize=6.3, handlelength=1.2, columnspacing=1.0, borderaxespad=0)
     fig.savefig(os.path.join(OUT, "fig11.pdf"))
+
+
+def long_data():
+    ch = chosen_rows(R.load("long_caida.txt"))
+    ca = R.load("long_caida.txt")
+    gw = defaultdict(dict)
+    for l in open(os.path.join(RES, "google_week", "summary.txt")):
+        d = dict(kv.split("=", 1) for kv in l.split())
+        m = int(d["mem"]); sch = d["method"]
+        key = sch if sch in ("vigil:--cap", "vigilb:--cap") else sch.split(":")[0]
+        gw[key][m] = max(float(d["f1"]), gw[key].get(m, -1))
+    return ch, ca, gw
+
+
+CAPSTY = dict(STY["vigil"], lw=0.9, ls=(0, (2, 1)), marker=None, label="Vigil, capped", zorder=8)
+
+
+def draw_long(ax, which, data, title):
+    ch, ca, gw = data
+    for sch in ORDER + ["vigil:--cap"]:
+        if which == "caida":
+            if sch == "vigil:--cap":
+                pts = sorted((int(r["mem"]), float(r["f1"])) for r in ca if r["variant"] == "vigil:--cap")
+            else:
+                pts = sorted((m, float(rs[0]["f1"])) for (s_, m, k), rs in ch.items() if k == sch)
+        else:
+            pts = sorted(gw.get(sch, {}).items())
+        if pts:
+            ax.plot([q[0] for q in pts], [q[1] for q in pts], **(CAPSTY if sch == "vigil:--cap" else STY[sch]))
+    mems = sorted(set(k[1] for k in ch)) if which == "caida" else sorted(set(m for v in gw.values() for m in v))
+    memaxis(ax, mems, {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"})
+    ax.set_ylim(-0.04, 1.08)
+    ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
 
 
 def fig_tofino():
