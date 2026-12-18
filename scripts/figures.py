@@ -97,7 +97,7 @@ def fig_acc():
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
-            ("precision", "(h) Precision"), ("aae", "(i) AAE (windows)")]
+            ("recall_repeat", "(h) Recall, repeated vanishes"), ("precision", "(i) Precision"), ("aae", "(j) AAE (windows)")]
     for ax, (met, title) in zip(axs[1], mets):
         for sch in ORDER:
             xs, ys = [], []
@@ -119,7 +119,7 @@ def fig_acc():
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
     # (e) gain in F1 over the best baseline at each point (grey: each stream; points where every scheme
-    # scores below 0.01 left out); (j) mean recall of repeated vanishes
+    # scores below 0.01 left out)
     ax = axs[0][4]
     tb = R.scheme_table(rows)
     gains = defaultdict(dict)
@@ -141,17 +141,6 @@ def fig_acc():
     ax.axhline(0, color="k", lw=0.6, zorder=2)
     memaxis(ax); ax.set_ylim(-30, 260)
     ax.annotate("(e) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
-                textcoords="offset points", ha="center", va="top")
-    ax = axs[1][4]
-    for sch in ORDER:
-        xs, ys = [], []
-        for m in MEMS:
-            v = [st.mean(float(r["recall_repeat"]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
-            if v:
-                xs.append(m); ys.append(st.mean(v))
-        ax.plot(xs, ys, **STY[sch])
-    memaxis(ax); ax.set_ylim(-0.04, 1.08)
-    ax.annotate("(j) Recall, repeated vanishes", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
                 textcoords="offset points", ha="center", va="top")
     h, l = axs[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
