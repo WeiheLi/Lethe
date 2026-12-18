@@ -36,8 +36,8 @@ def arrow(x0, y0, x1, y1, ls="-", rad=0.0, lw=0.6):
 box(46, 104, 128, 40, "#e4ebf5", ec="none", r=2, z=1)            # ingress
 box(181, 104, 40, 40, "#e4ebf5", ec="none", r=2, z=1)            # egress
 box(4, 115, 30, 12, "white"); ax.text(19, 121, "In Port", ha="center", va="center", fontsize=6)
-box(3, 141, 40, 10, "white"); ax.text(23, 146, "Packet generator", ha="center", va="center", fontsize=5.3)
-ax.text(58, 151, "scan packets", ha="left", va="center")
+box(4, 140, 32, 15, "white"); ax.text(20, 147.5, "Packet\ngenerator", ha="center", va="center", fontsize=5.3, linespacing=1.1)
+ax.text(60, 151, "scan packets", ha="left", va="center", fontsize=5.4)
 box(49, 110, 6, 28, "white"); ax.text(52, 124, "Parser", rotation=90, ha="center", va="center", fontsize=5)
 stage_color = ["hash", "key", "keyl", "tau", "silence", "silence", "count", "gap", "gap", "flag", "out", "free"]
 for i in range(12):
@@ -53,10 +53,10 @@ box(212, 110, 6, 28, "white"); ax.text(215, 124, "Deparser", rotation=90, ha="ce
 ax.text(201, 107, "Egress", ha="center", va="center", fontsize=6)
 box(226, 115, 15, 12, "white"); ax.text(233.5, 121, "Out", ha="center", va="center", fontsize=6)
 arrow(34, 121, 49, 121); arrow(167, 121, 184, 121); arrow(218, 121, 226, 121)
-arrow(43, 146, 51, 138.5, rad=-0.3)
-box(150, 146, 88, 10, "white", ls=(0, (2, 1)))
-ax.text(194, 151, "Control plane: receives the reports", ha="center", va="center")
-arrow(150.5, 135, 163, 146, ls=(0, (2, 1)), rad=-0.35)
+arrow(36, 147.5, 51, 138.5, rad=-0.3)
+box(170, 143, 66, 15, "white", ls=(0, (2, 1)))
+ax.text(203, 150.5, "Control plane:\nreceives the reports", ha="center", va="center", fontsize=5.3, linespacing=1.1)
+arrow(150.5, 135, 170, 149, ls=(0, (2, 1)), rad=-0.35)
 ax.annotate("", xy=(52, 110), xytext=(164, 110), arrowprops=dict(arrowstyle="-|>", lw=0.5, ls=(0, (2, 1)),
             color="#555555", connectionstyle="bar,fraction=-0.06", mutation_scale=5))
 ax.text(110, 98.5, "resubmission: install a taken bucket (pass 2)", ha="center", va="center", fontsize=5.4)
@@ -65,9 +65,9 @@ ax.text(110, 98.5, "resubmission: install a taken bucket (pass 2)", ha="center",
 box(3, 2, 237, 92, "#eef1f5", ec="none", r=2, z=1)
 ax.text(8, 88, "Ingress tables", fontsize=6.4, weight="bold", va="center")
 ax.text(92, 88, "stage", ha="center", va="center", fontsize=5.6)
-rows = [("hash key, pick both buckets", "hash", "0"), ("keys: compare, write, or read", "key", "1-2"),
-        ("last seen: read the window $\\tau$", "tau", "3"), ("silence $s$, half $h=\\lfloor (s+1)/2\\rfloor$", "silence", "4-5"),
-        ("counts: add, test take, or read", "count", "6"), ("$s>g$: range match (TCAM)", "gap", "7-8"),
+rows = [("hash key, pick both buckets", "hash", "0"), ("keys: compare, write, or read", "key", "1–2"),
+        ("last seen: read the window $\\tau$", "tau", "3"), ("silence $s$, half $h=\\lfloor (s+1)/2\\rfloor$", "silence", "4–5"),
+        ("counts: add, test take, or read", "count", "6"), ("$s>g$: range match (TCAM)", "gap", "7–8"),
         ("flags: clear, or mark on report", "flag", "9"), ("forward, resubmit, or report", "out", "10")]
 for k, (t, c, st) in enumerate(rows):
     y = 79 - k * 9.6
