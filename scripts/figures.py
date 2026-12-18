@@ -118,12 +118,44 @@ def fig_acc():
         else:
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
-    ld = long_data()
-    draw_long(axs[0][4], "caida", ld, "(e) $F_1$, CAIDA-15, 30 min")
-    draw_long(axs[1][4], "google", ld, "(j) $F_1$, Google, one week")
-    h, l = axs[0][4].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.055, right=0.99, top=0.835, bottom=0.12, hspace=0.62, wspace=0.3)
+    # (e) gain in F1 over the best baseline at each point (grey: each stream; points where every scheme
+    # scores below 0.01 left out); (j) mean recall of repeated vanishes
+    ax = axs[0][4]
+    tb = R.scheme_table(rows)
+    gains = defaultdict(dict)
+    for s_ in R.ALL:
+        for m in MEMS:
+            vals = [tb[(s_, m, b_)] for b_ in R.BASELINES if (s_, m, b_) in tb]
+            allv = vals + [tb.get((s_, m, "vigil"), 0), tb.get((s_, m, "vigilb"), 0)]
+            if not vals or max(allv) < 0.01 or max(vals) <= 0:
+                continue
+            for sch in ("vigil", "vigilb"):
+                gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - max(vals)) / max(vals)
+    for s_ in R.ALL:
+        pts = sorted((m, g) for (ss, m), g in gains["vigil"].items() if ss == s_)
+        ax.plot([q[0] for q in pts], [q[1] for q in pts], color="#c9ced6", lw=0.6, zorder=1)
+    for sch in ("vigil", "vigilb"):
+        pts = [(m, st.mean([g for (ss, mm), g in gains[sch].items() if mm == m])) for m in MEMS
+               if any(mm == m for (ss, mm) in gains[sch])]
+        ax.plot([q[0] for q in pts], [q[1] for q in pts], **STY[sch])
+    ax.axhline(0, color="k", lw=0.6, zorder=2)
+    memaxis(ax); ax.set_ylim(-30, 260)
+    ax.annotate("(e) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
+                textcoords="offset points", ha="center", va="top")
+    ax = axs[1][4]
+    for sch in ORDER:
+        xs, ys = [], []
+        for m in MEMS:
+            v = [st.mean(float(r["recall_repeat"]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
+            if v:
+                xs.append(m); ys.append(st.mean(v))
+        ax.plot(xs, ys, **STY[sch])
+    memaxis(ax); ax.set_ylim(-0.04, 1.08)
+    ax.annotate("(j) Recall, repeated vanishes", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
+                textcoords="offset points", ha="center", va="top")
+    h, l = axs[0][0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
+    fig.subplots_adjust(left=0.055, right=0.982, top=0.835, bottom=0.12, hspace=0.62, wspace=0.3)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
