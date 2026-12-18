@@ -1,0 +1,5 @@
+bf-p4c from p4lang/p4c 1.2.5.20 (SHA 09c15cdeb2), --target tofino --arch tna, hw/tofino/vigil_t.p4
+totals: 12 stages; 960 SRAM blocks, 288 TCAM blocks, 48 stateful ALUs, 4992 hash bits, 192 logical tables
+buckets_per_row=4096 stages=11 sram=29 tcam=5 stateful_alus=11 hash_bits=134 logical_tables=62
+buckets_per_row=16384 stages=11 sram=45 tcam=5 stateful_alus=11 hash_bits=154 logical_tables=62
+buckets_per_row=65536 stages=12 sram=123 tcam=4 stateful_alus=11 hash_bits=174 logical_tables=62

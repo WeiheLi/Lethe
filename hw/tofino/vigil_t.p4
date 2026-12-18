@@ -70,6 +70,8 @@ struct meta_t {
     bit<32> key_hi;
     bit<32> key_lo;
     bit<16> c;
+    bit<16> c1;
+    bit<16> t0; bit<16> t1;
     bit<1>  e0h; bit<1> e0l; bit<1> e1h; bit<1> e1l;
     bit<1>  hit0; bit<1> hit1;
     bit<16> tau0; bit<16> tau1;
@@ -79,6 +81,10 @@ struct meta_t {
     bit<16> p0; bit<16> p1;
     bit<8>  r_old;
     bit<1>  due;
+    bit<1>  ovd;
+    bit<1>  rep;
+    bit<1>  take0; bit<1> take1;
+    bit<1>  pl0; bit<1> pl1;        /* count at least L */
     bit<1>  marked;
     bit<16> td;
     bit<16> p_rep;
@@ -173,15 +179,24 @@ control Ingress(inout headers_t hdr, inout meta_t md,
     Register<bit<16>, idx_t>(BUCKETS) cnt0;
     Register<bit<16>, idx_t>(BUCKETS) cnt1;
 #define CNT_ACTIONS(R)                                                            \
+    /* outputs carry the count, with bit 15 set when it is at least L */        \
     RegisterAction<bit<16>, idx_t, bit<16>>(R) R##_hit = {                        \
         void apply(inout bit<16> v, out bit<16> rv) {                             \
-            rv = v; if (md.snz != 0) { v = v + 1; } } };                          \
+            if (v >= L) { rv = v | 0x8000; } else { rv = v; }                     \
+            if (md.snz != 0) { v = v + 1; } } };                                  \
     RegisterAction<bit<16>, idx_t, bit<16>>(R) R##_read = {                       \
-        void apply(inout bit<16> v, out bit<16> rv) { rv = v; } };                \
+        void apply(inout bit<16> v, out bit<16> rv) {                             \
+            if (v >= L) { rv = v | 0x8000; } else { rv = v; } } };                \
     RegisterAction<bit<16>, idx_t, bit<16>>(R) R##_write = {                      \
         void apply(inout bit<16> v) { v = 1; } };
     CNT_ACTIONS(cnt0)
     CNT_ACTIONS(cnt1)
+#define CNT_TEST(R, H)                                                            \
+    RegisterAction<bit<16>, idx_t, bit<1>>(R) R##_test = {                        \
+        void apply(inout bit<16> v, out bit<1> rv) {                              \
+            if (v == 0 || md.H > v) { rv = 1; } else { rv = 0; } } };
+    CNT_TEST(cnt0, h0)
+    CNT_TEST(cnt1, h1)
 
     /* flags */
     Register<bit<8>, idx_t>(BUCKETS) flg0;
@@ -194,6 +209,46 @@ control Ingress(inout headers_t hdr, inout meta_t md,
             if (md.due == 1 && v == 0) { v = 1; rv = 1; } else { rv = 0; } } };
     FLG_ACTIONS(flg0)
     FLG_ACTIONS(flg1)
+    /* on a hit: clear the flag; report if it was clear and the entry is overdue */
+#define FLG_HIT(R)                                                                \
+    RegisterAction<bit<8>, idx_t, bit<1>>(R) R##_hit = {                          \
+        void apply(inout bit<8> v, out bit<1> rv) {                               \
+            if (v == 0 && md.ovd == 1) { rv = 1; } else { rv = 0; } v = 0; } };
+    FLG_HIT(flg0)
+    FLG_HIT(flg1)
+
+    /* dependent arithmetic, one operation per field and stage */
+    action next_window()   { md.c1 = md.c + 1; }
+    action silences()      { md.s0 = md.c - md.tau0; md.s1 = md.c - md.tau1;
+                             md.t0 = md.c1 - md.tau0; md.t1 = md.c1 - md.tau1; }
+    action halves()        { md.h0 = md.t0 >> 1; md.h1 = md.t1 >> 1; }
+    action est_flags()     { md.pl0 = md.p0[15:15]; md.pl1 = md.p1[15:15]; }
+    action set_ovd()       { md.ovd = 1; }
+    action set_due()       { md.due = 1; }
+    /* silence above g, as range matches (TCAM) */
+    table t_ovd {
+        key = { md.hit0 : exact; md.hit1 : exact; md.pl0 : exact; md.pl1 : exact;
+                md.s0 : range; md.s1 : range; }
+        actions = { set_ovd; NoAction; }
+        const entries = {
+            (1, 0, 1, 0, G1 .. 0xFFFF, 0 .. 0xFFFF) : set_ovd();
+            (0, 1, 0, 1, 0 .. 0xFFFF, G1 .. 0xFFFF) : set_ovd();
+        }
+        default_action = NoAction();
+        size = 4;
+    }
+    table t_due {
+        key = { md.scan_row : exact; md.pl0 : exact; md.pl1 : exact; md.s0 : range; md.s1 : range; }
+        actions = { set_due; NoAction; }
+        const entries = {
+            (0, 1, 0, G1 .. 0xFFFF, 0 .. 0xFFFF) : set_due();
+            (1, 0, 1, 0 .. 0xFFFF, G1 .. 0xFFFF) : set_due();
+        }
+        default_action = NoAction();
+        size = 4;
+    }
+    action date0()         { md.td = md.tau0 + G; md.p_rep = md.p0 & 0x7FFF; }
+    action date1()         { md.td = md.tau1 + G; md.p_rep = md.p1 & 0x7FFF; }
 
     action forward(PortId_t port) { ig_tm_md.ucast_egress_port = port; }
     action drop() { ig_dprsr_md.drop_ctl = 1; }
@@ -207,6 +262,9 @@ control Ingress(inout headers_t hdr, inout meta_t md,
     apply {
         /* stage 0: window, hashes */
         md.c = win_read.execute(0);
+        next_window();
+        md.due = 0; md.ovd = 0; md.rep = 0; md.marked = 0;
+        md.hit0 = 0; md.hit1 = 0; md.take0 = 0; md.take1 = 0;
         if (md.is_scan == 1) {
             md.scan_row = hdr.scan.batch_id[0:0];
             md.i0 = (idx_t)hdr.scan.packet_id;
@@ -219,26 +277,23 @@ control Ingress(inout headers_t hdr, inout meta_t md,
         }
 
         if (md.is_scan == 1) {
-            /* ---- scan packet: one bucket of one row ---- */
+            /* ---- scan packet: one bucket of one row; due if s >= g + 1 (one window late) ---- */
             if (md.scan_row == 0) {
                 md.key_hi = khi0_read.execute(md.i0);
                 md.key_lo = klo0_read.execute(md.i0);
                 md.tau0 = tau0_read.execute(md.i0);
-                md.s0 = md.c - md.tau0;
                 md.p0 = cnt0_read.execute(md.i0);
-                if (md.p0 >= L && md.s0 >= G1) { md.due = 1; } else { md.due = 0; }
-                md.marked = flg0_mark.execute(md.i0);
-                md.p_rep = md.p0; md.td = md.tau0 + G;
             } else {
                 md.key_hi = khi1_read.execute(md.i1);
                 md.key_lo = klo1_read.execute(md.i1);
                 md.tau1 = tau1_read.execute(md.i1);
-                md.s1 = md.c - md.tau1;
                 md.p1 = cnt1_read.execute(md.i1);
-                if (md.p1 >= L && md.s1 >= G1) { md.due = 1; } else { md.due = 0; }
-                md.marked = flg1_mark.execute(md.i1);
-                md.p_rep = md.p1; md.td = md.tau1 + G;
             }
+            silences();
+            est_flags();
+            t_due.apply();
+            if (md.scan_row == 0) { md.marked = flg0_mark.execute(md.i0); date0(); }
+            else                  { md.marked = flg1_mark.execute(md.i1); date1(); }
             if (md.marked == 1) { ig_dprsr_md.digest_type = 1; }
             drop();
         } else if (md.is_resub == 1) {
@@ -253,42 +308,34 @@ control Ingress(inout headers_t hdr, inout meta_t md,
             fwd.apply();
         } else if (hdr.ipv4.isValid()) {
             /* ---- first pass of a data packet ---- */
-            /* stage 1: keys */
+            /* keys */
             md.e0h = khi0_cmp.execute(md.i0); md.e0l = klo0_cmp.execute(md.i0);
             md.e1h = khi1_cmp.execute(md.i1); md.e1l = klo1_cmp.execute(md.i1);
-            md.hit0 = md.e0h & md.e0l;
-            md.hit1 = md.e1h & md.e1l & ~md.hit0;
-            /* stage 2: last window seen */
+            if (md.e0h == 1 && md.e0l == 1) { md.hit0 = 1; }
+            else if (md.e1h == 1 && md.e1l == 1) { md.hit1 = 1; }
+            /* last window seen */
             if (md.hit0 == 1) { md.tau0 = tau0_hit.execute(md.i0); } else { md.tau0 = tau0_read.execute(md.i0); }
             if (md.hit1 == 1) { md.tau1 = tau1_hit.execute(md.i1); } else { md.tau1 = tau1_read.execute(md.i1); }
-            /* stage 3: silences; stage 4: halves */
-            md.s0 = md.c - md.tau0;
-            md.s1 = md.c - md.tau1;
-            md.h0 = (md.s0 + 1) >> 1;
-            md.h1 = (md.s1 + 1) >> 1;
+            /* silences, and halves s' = (s + 1) >> 1 */
+            silences();
+            halves();
             if (md.hit0 == 1) { md.snz = md.s0; } else { md.snz = md.s1; }
-            /* stage 5: counts */
-            if (md.hit0 == 1) { md.p0 = cnt0_hit.execute(md.i0); } else { md.p0 = cnt0_read.execute(md.i0); }
-            if (md.hit1 == 1) { md.p1 = cnt1_hit.execute(md.i1); } else { md.p1 = cnt1_read.execute(md.i1); }
-            /* stage 6: flags */
-            md.r_old = 1;
-            if (md.hit0 == 1) { md.r_old = flg0_clear.execute(md.i0); }
-            else if (md.hit1 == 1) { md.r_old = flg1_clear.execute(md.i1); }
-            /* stages 7-8: report, resubmit, forward */
-            if (md.hit0 == 1) {
-                if (md.r_old == 0 && md.p0 >= L && md.s0 > G) {
-                    md.key_hi = hdr.ipv4.src_addr; md.key_lo = hdr.ipv4.dst_addr;
-                    md.p_rep = md.p0; md.td = md.tau0 + G; ig_dprsr_md.digest_type = 1;
-                }
-            } else if (md.hit1 == 1) {
-                if (md.r_old == 0 && md.p1 >= L && md.s1 > G) {
-                    md.key_hi = hdr.ipv4.src_addr; md.key_lo = hdr.ipv4.dst_addr;
-                    md.p_rep = md.p1; md.td = md.tau1 + G; ig_dprsr_md.digest_type = 1;
-                }
-            } else if (md.p0 == 0 || md.h0 > md.p0) {
-                md.resub.take_row = 0; ig_dprsr_md.resubmit_type = 1;
-            } else if (md.p1 == 0 || md.h1 > md.p1) {
-                md.resub.take_row = 1; ig_dprsr_md.resubmit_type = 1;
+            /* counts: a hit adds one at its first arrival in the window; a miss tests
+               whether each bucket can be taken (empty, or s' > P: dormant) */
+            if (md.hit0 == 1) { md.p0 = cnt0_hit.execute(md.i0); }
+            else if (md.hit1 == 1) { md.p1 = cnt1_hit.execute(md.i1); }
+            else { md.take0 = cnt0_test.execute(md.i0); md.take1 = cnt1_test.execute(md.i1); }
+            /* overdue: established and silent for over g windows */
+            est_flags();
+            t_ovd.apply();
+            /* flags: a hit clears r; reports if r was clear and the entry is overdue */
+            if (md.hit0 == 1) { md.rep = flg0_hit.execute(md.i0); date0(); }
+            else if (md.hit1 == 1) { md.rep = flg1_hit.execute(md.i1); date1(); }
+            if (md.rep == 1) { ig_dprsr_md.digest_type = 1; }
+            /* a miss takes the first takeable bucket in row order, writing it on a second pass */
+            if (md.hit0 == 0 && md.hit1 == 0) {
+                if (md.take0 == 1) { md.resub.take_row = 0; ig_dprsr_md.resubmit_type = 1; }
+                else if (md.take1 == 1) { md.resub.take_row = 1; ig_dprsr_md.resubmit_type = 1; }
             }
             if (ig_dprsr_md.resubmit_type == 0) { fwd.apply(); }
         } else {

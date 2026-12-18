@@ -78,6 +78,10 @@ throughput runs should be made alone on a quiet machine.
 first three million arrivals and checks that it emits the same reports, in
 the same order, as its slot-level model `hwmodel.cc`, at the field widths of
 Vigil and of Vigil-B; `hwmodel score` runs that model on a whole stream.
-`synth.tcl` places and routes the core with Vivado. `hw/tofino/vigil_t.p4`
-targets Tofino 1 (bf-p4c); `emulate.cc` replays its register actions on a
-stream and checks them against the rule in `src/variants.h`.
+`synth.tcl` (or `run_vivado.sh` for all sizes) places and routes the core with
+Vivado. `hw/tofino/vigil_t.p4` targets Tofino 1; `hw/tofino/compile.sh` compiles
+it at the paper's three sizes and prints its resources (results/tofino_resources.txt).
+bf-p4c is open source: build p4lang/p4c with `-DENABLE_TOFINO=ON` (the paper used
+p4c 1.2.5.20). `emulate.cc` replays the program's register actions on a stream
+and checks them against the rule in `src/variants.h`. `scripts/fig_tofino.py`
+draws Fig. 6 from the compiler's placement.
