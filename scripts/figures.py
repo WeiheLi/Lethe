@@ -90,7 +90,7 @@ def fig_acc():
                 ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **STY[sch])
             else:
                 ax.plot(xs, ys, **STY[sch])
-        memaxis(ax); ax.set_ylim(-0.03, 1.03); ax.set_xlabel(title)
+        memaxis(ax); ax.set_ylim(-0.04, 1.08); ax.set_xlabel(title)
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(e) Recall, steady events"), ("recall_sparse", "(f) Recall, sparse events"),
             ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
@@ -109,7 +109,7 @@ def fig_acc():
         if met == "aae":
             ax.set_yscale("log")
         else:
-            ax.set_ylim(-0.03, 1.03)
+            ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.02), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
@@ -135,7 +135,7 @@ def fig_obs():
             for l, a, b in rows:
                 acc += a + b; xs.append(l); ys.append(acc / tot)
             ax.step(xs, ys, where="post", color=cols[s], ls=lss[s], lw=0.9, label=names[s])
-        ax.axvline(8, color="#e0a000", lw=0.7, ls=":"); ax.text(9, 0.12, "$g$", color="#e0a000", fontsize=7)
+        ax.axvline(8, color="#e0a000", lw=0.7, ls=":"); ax.text(9.5, 0.33, "$g$", color="#c08000", fontsize=7, va="bottom")
         ax.set_xscale("log"); ax.set_xlim(1, 100); ax.set_ylim(0.3, 1.01); ax.set_xlabel(title)
         ax.set_xticks([1, 10, 100]); ax.set_xticklabels(["1", "10", "100"])
     axs[0].set_ylabel("Fraction $\\leq x$")
@@ -149,8 +149,8 @@ def fig_obs():
         if r:
             axs[2].plot(r, [(i + 1) / len(r) for i in range(len(r))], color=cols[s], ls=lss[s], lw=0.9)
     for x, t in ((1, "1×"), (2, "2×")):
-        axs[2].axvline(x, color="#e0a000", lw=0.7, ls=":"); axs[2].text(x * (0.42 if x == 1 else 1.08), 0.15, t, color="#888888", fontsize=6)
-    axs[2].set_xscale("log"); axs[2].set_xlim(0.01, 3); axs[2].set_ylim(0, 1.01); axs[2].set_xlabel("(c) Return gap / $P_f$")
+        axs[2].axvline(x, color="#e0a000", lw=0.7, ls=":"); axs[2].text(x * 1.12, 0.55 if x == 1 else 0.3, t, color="#666666", fontsize=6, va="center")
+    axs[2].set_xscale("log"); axs[2].set_xlim(0.01, 6); axs[2].set_ylim(0, 1.01); axs[2].set_xlabel("(c) Return gap / $P_f$")
     h = [plt.Line2D([], [], color=cols[s], ls=lss[s], lw=1.3) for s in R.BASE]
     l = [names[s] for s in R.BASE]
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), handlelength=2.4, columnspacing=0.9)
@@ -177,9 +177,9 @@ def fig_abl():
                    label=("%s" % {65536: "64 KB", 262144: "256 KB", 1048576: "1 MB"}[m]) if i == 0 else None)
     ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 5.5, color="#fdf0e2", zorder=0)
     lo = min(0, *[p.get_height() for p in ax.patches]) * 1.08
-    ax.set_ylim(lo, 14)
-    ax.text(1.5, 4, "Protective Ladder", ha="center", va="bottom", color="#1f6fb4", fontsize=6.5)
-    ax.text(4.5, 4, "Ghost Release", ha="center", va="bottom", color="#c05a10", fontsize=6.5)
+    ax.set_ylim(lo, 24)
+    ax.text(1.5, 7, "Protective Ladder", ha="center", va="bottom", color="#1f6fb4", fontsize=6.5)
+    ax.text(4.5, 7, "Ghost Release", ha="center", va="bottom", color="#c05a10", fontsize=6.5)
     ax.set_xticks(range(len(vars_))); ax.set_xticklabels([v[1] for v in vars_], fontsize=6)
     ax.set_xlim(-0.5, 5.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
     ax.set_xlabel("(a) Design choice", labelpad=2)
@@ -217,8 +217,8 @@ def fig_abl():
 
 def fig_robust():
     fig = plt.figure(figsize=(506 * PT, 149 * PT))
-    gt = fig.add_gridspec(1, 4, left=0.06, right=0.995, top=0.84, bottom=0.57, wspace=0.28)
-    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.42, bottom=0.15, wspace=0.3)
+    gt = fig.add_gridspec(1, 4, left=0.06, right=0.995, top=0.86, bottom=0.64, wspace=0.28)
+    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.40, bottom=0.15, wspace=0.3)
     axs = [[fig.add_subplot(gt[0, i]) for i in range(4)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
     sl, sg = R.load("sens_L.txt"), R.load("sens_g.txt")
     acc = R.load("acc.txt")
@@ -247,7 +247,7 @@ def fig_robust():
             pts = [(x, d[(sch, x)]) for x in xs if (sch, x) in d]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
-        ax.set_xticks(xs); ax.set_xlabel(title); ax.set_ylim(bottom=0)
+        ax.set_xticks(xs); ax.set_xlabel(title, labelpad=1); ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
     axs[0][0].set_ylabel("$F_1$ at 256 KB")
     p = os.path.join(RES, "controlled_w", "summary.txt")
     ctl = defaultdict(dict)
@@ -266,7 +266,7 @@ def fig_robust():
             pts = [(m, d[m]) for m in cm if m in d]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
-        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.03, 1.03); ax.set_xlabel(title)
+        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1]); ax.set_xlabel(title, labelpad=1)
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
@@ -290,6 +290,7 @@ def fig_tofino():
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
         memaxis(ax, mems, labels); ax.set_xlabel(title)
+        lo, hi = ax.get_ylim(); ax.set_ylim(lo, hi + 0.06 * (hi - lo))
     axs[0].set_ylabel("$F_1$ score")
     arr = {"webdocs": 299887139, "github": 51535518, "caida15": 198573703, "caida16": 295518918,
            "caida18": 267394628, "caida19": 371720739, "mawi19": 116581772}
@@ -326,7 +327,7 @@ def fig_model():
         if int(dd.get("model_late_n", 0)) >= 50:
             axs[0].plot(float(dd["model_late_meas"]), float(dd["model_late_pred"]), marker=mk[d], color=cols[m], mfc="none", ls="none")
     axs[0].plot([0, 1], [0, 1], color="#999999", lw=0.6, ls="--")
-    axs[0].set_xlim(0, 1); axs[0].set_ylim(0, 1); axs[0].set_xlabel("(a) Measured miss rate"); axs[0].set_ylabel("Model")
+    axs[0].set_xlim(-0.02, 1.03); axs[0].set_ylim(-0.02, 1.03); axs[0].set_xlabel("(a) Measured miss rate"); axs[0].set_ylabel("Model")
     bins = [(1, 1, "1"), (2, 2, "2"), (3, 5, "3–5"), (6, 20, "6–20"), (21, 63, ">20")]
     import math
     for m in (262144, 1048576, 4194304, 16777216):
@@ -346,7 +347,7 @@ def fig_model():
         axs[1].plot(xs, ys, marker="o", ls="none", color=cols[m], label=labs[m])
         axs[1].plot(xs, ms_, ls="-", color=cols[m], lw=0.8)
     axs[1].set_xticks(range(len(bins))); axs[1].set_xticklabels([b[2] for b in bins])
-    axs[1].set_ylim(-0.03, 1.03); axs[1].set_xlabel("(b) Dormant windows"); axs[1].set_ylabel("Found")
+    axs[1].set_ylim(-0.05, 1.08); axs[1].set_xlabel("(b) Dormant windows"); axs[1].set_ylabel("Found")
     h, l = [], []
     for m in (65536, 262144, 1048576, 4194304, 16777216):
         h.append(plt.Line2D([], [], color=cols[m], marker="o", ls="-")); l.append(labs[m])
