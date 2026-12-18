@@ -10,6 +10,7 @@
    budget, the F1 score and the recall of each cause.
 
 usage: python3 google.py OUTDIR [--mems 1048576,4194304] [--seeds 1,2,3] [--jobs 3]
+       [--name google_week --W 2016]   (the week-long stream, 2,016 windows)
 """
 import argparse
 import os
@@ -23,11 +24,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BIN = os.path.join(HERE, "..", "bin")
 STREAMS = os.environ.get("STREAMS", "/home/user/exp/streams")
 EVENTS = os.environ.get("EVENTS", "/home/user/exp/events")
-W, L, G = 576, 12, 2
+NAME, W, L, G = "google", 576, 12, 2
 T0, WIN = 600_000_000, 300_000_000
 CAUSES = ["gap", "finish", "kill", "abnormal", "gone"]
 METHODS = ["vigil", "vigilb", "pandora", "stable", "hyper", "bloom",
-           "timeout:--hold=1", "timeout:--hold=2", "filter:--hold=1", "filter:--hold=2"]
+           "timeout:--hold=1", "timeout:--hold=2", "filter:--hold=1", "filter:--hold=2",
+           "vigil:--cap", "vigilb:--cap", "onoff", "cache:--csplit=0.25", "cache:--csplit=0.4"]
 
 
 def read_events(path):
@@ -43,7 +45,7 @@ def read_events(path):
 def labels(ev):
     keys = set(e[0] for e in ev)
     term = defaultdict(list)
-    with open(os.path.join(STREAMS, "google.events.csv")) as fh:
+    with open(os.path.join(STREAMS, NAME + ".events.csv")) as fh:
         for line in fh:
             k, t, typ = line.split(",")
             k = int(k)
@@ -67,12 +69,17 @@ def main():
     ap.add_argument("--mems", default="1048576,4194304")
     ap.add_argument("--seeds", default="1,2,3")
     ap.add_argument("--jobs", type=int, default=3)
+    ap.add_argument("--name", default="google")
+    ap.add_argument("--W", type=int, default=576)
+    ap.add_argument("--methods", default=",".join(METHODS))
     a = ap.parse_args()
+    global NAME, W
+    NAME, W = a.name, a.W
     os.makedirs(a.out, exist_ok=True)
     os.makedirs(EVENTS, exist_ok=True)
-    keys = os.path.join(STREAMS, "google.keys")
-    bounds = os.path.join(STREAMS, "google.bounds")
-    ep = os.path.join(EVENTS, "google_W%d_L%d_g%d.events" % (W, L, G))
+    keys = os.path.join(STREAMS, NAME + ".keys")
+    bounds = os.path.join(STREAMS, NAME + ".bounds")
+    ep = os.path.join(EVENTS, "%s_W%d_L%d_g%d.events" % (NAME, W, L, G))
     if not os.path.exists(ep):
         r = subprocess.run([os.path.join(BIN, "gt"), keys, str(W), str(L), str(G), ep, "--bounds", bounds],
                            check=True, capture_output=True, text=True)
@@ -91,7 +98,7 @@ def main():
     jobs = []
     for mem in a.mems.split(","):
         for seed in a.seeds.split(","):
-            for meth in METHODS:
+            for meth in a.methods.split(","):
                 name, _, opt = meth.partition(":")
                 mp = os.path.join(a.out, "m_%s_%s_%s.bin" % (meth.replace(":", "").replace("-", "").replace("=", ""), mem, seed))
                 cmd = [os.path.join(BIN, "run"), "--stream", keys, "--bounds", bounds, "--events", ep,

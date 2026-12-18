@@ -13,9 +13,13 @@ SECTIONS = [a for a in sys.argv[1:] if not os.path.isdir(a)] or ["all"]
 BASE = ["webdocs", "github", "caida15", "caida16", "caida18", "caida19", "mawi19"]
 ALL = BASE + ["mawi25"]
 BASELINES = ["pandora", "stable", "hyper", "bloom", "timeout", "filter"]
+# NEWBASE=1 adds On-Off+scan and the SLRU/TinyLFU cache (results in acc_new.txt)
+NEWBASE = os.environ.get("NEWBASE") == "1"
+if NEWBASE:
+    BASELINES += ["onoff", "cache"]
 NAMES = {"vigil": "Vigil", "vigilb": "Vigil-B", "pandora": "Pandora+scan", "stable": "Stable+scan",
          "hyper": "Hypersistent+scan", "bloom": "Persistent+Bloom", "timeout": "Timeout table",
-         "filter": "Filter+table"}
+         "filter": "Filter+table", "onoff": "On-Off+scan", "cache": "SLRU/TinyLFU cache"}
 MEMS = [16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304]
 
 
@@ -49,7 +53,7 @@ def scheme_table(rows, metric="f1"):
     out, f1 = {}, {}
     for (s, m, v), rs in by.items():
         sch = v.split(":")[0]
-        if ":" in v and sch not in ("timeout", "filter"):
+        if ":" in v and sch not in ("timeout", "filter", "cache"):
             continue                       # variants of Vigil are not Vigil
         mf1 = sum(float(r["f1"]) for r in rs) / len(rs)
         val = sum(float(r[metric]) for r in rs) / len(rs)
@@ -65,7 +69,7 @@ def best_baseline(t, s, m):
 
 
 def accuracy():
-    rows = load("acc.txt")
+    rows = load("acc.txt") + (load("acc_new.txt") if NEWBASE else [])
     t = scheme_table(rows)
     streams = [s for s in ALL if any((s, m, "vigil") in t for m in MEMS)]
     print("streams with results:", streams)

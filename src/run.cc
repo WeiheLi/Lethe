@@ -4,12 +4,12 @@
 // run --stream S.keys --events E.events --method M --mem BYTES [options]
 //   --W 400 --L 80 --g 8 --seed 1 --d 4 --rho 2 --bounds B --limit N
 //   --hold H (timeout table / filter+table: hold factor; Vigil: fixed hold)
-//   --split 0.4 --thr 40 (filter+table)  --distinct N (exact)
+//   --split 0.4 --thr 40 (filter+table)  --hold 32 --csplit 0.1 --age 0 (cache)  --distinct N (exact)
 //   Vigil variants: --no-ladder --aging --grace G --decay-scan --release-now
 //                   --no-identity --cap --drain-any
 //   --matches FILE  write one byte per ground-truth event: 1 if matched
 //   --reports FILE  write the reports (key, td, phat)
-// methods: vigil vigilb pandora stable hyper bloom timeout filter exact exactwheel
+// methods: vigil vigilb vigilt vigilcl pandora stable hyper bloom timeout filter onoff cache exact exactwheel
 #include <algorithm>
 #include <chrono>
 #include <string>
@@ -24,7 +24,7 @@ struct Args {
     std::string stream, events, method = "vigil", bounds, matches, reports;
     uint64_t mem = 262144, seed = 1, limit = 0, distinct = 0;
     int W = 400, L = 80, g = 8, d = 4, thr = -1, frows = 2;
-    double rho = 2.0, hold = 0, split = 0.4;
+    double rho = 2.0, hold = 0, split = 0.4, csplit = 0.1, cinit = 1.0; int age = 0;
     bool passtimes = false, clear = false;
     VigilOpt vo;
 };
@@ -53,6 +53,9 @@ static Args parse(int argc, char** argv) {
         else if (k == "--rho") a.rho = atof(nx());
         else if (k == "--hold") a.hold = atof(nx());
         else if (k == "--split") a.split = atof(nx());
+        else if (k == "--csplit") a.csplit = atof(nx());
+        else if (k == "--age") a.age = atoi(nx());
+        else if (k == "--cinit") a.cinit = atof(nx());
         else if (k == "--passtimes") a.passtimes = true;
         else if (k == "--clear") a.clear = true;
         else if (k == "--no-ladder") a.vo.no_ladder = true;
@@ -109,6 +112,8 @@ int main(int argc, char** argv) {
     else if (m == "vigilb") { VigilB x(a.mem, vo); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.installs; }
     else if (m == "vigilt") { VigilTofino x(a.mem, a.L, a.g, a.W, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); extra = x.taken; }
     else if (m == "vigilcl") { VigilCL x(a.mem, a.L, a.g, a.W, a.rho, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "onoff") { OnOffScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "cache") { CacheTinyLFU x(a.mem, a.d, a.L, a.g, a.hold > 0 ? (int)a.hold : 32, a.seed, a.csplit, a.age); x.init = a.cinit; secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
     else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "hyper") { HyperScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }

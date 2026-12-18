@@ -468,3 +468,142 @@ public:
         }
     }
 };
+
+// ---------------------------------------------------------------- On-Off sketch (VLDB'20) + scan
+// The persistent-item core of On-Off: buckets of SLOTS keyed slots with a
+// count and an on/off bit; a bucket counter absorbs items that find no slot,
+// and a new item takes a slot whose count equals it. A slot also keeps the
+// window of its item's last arrival and a reported flag; the scan reports an
+// established slot silent for g windows and keeps it (flag set).
+class OnOffScan {
+public:
+    static constexpr int SLOTS = 8;
+    // per slot: key 8, count 2, window 2, on and reported bits; per bucket: counter 2 and its bit
+    static constexpr double BYTES_PER_BUCKET = SLOTS * 12 + 2 + (2.0 * SLOTS + 1) / 8;
+    int L, g;
+    bool clear = false;
+    uint32_t len;
+    uint64_t h;
+    std::vector<uint64_t> item;
+    std::vector<uint16_t> cnt, lw, sk;
+    std::vector<uint8_t> on, rep, son;
+    OnOffScan(uint64_t mem, int L_, int g_, uint64_t seed) : L(L_), g(g_) {
+        len = std::max<uint32_t>(1, (uint32_t)((double)mem / BYTES_PER_BUCKET));
+        item.assign((size_t)len * SLOTS, 0); cnt.assign((size_t)len * SLOTS, 0); lw.assign((size_t)len * SLOTS, 0);
+        on.assign((size_t)len * SLOTS, 0); rep.assign((size_t)len * SLOTS, 0);
+        sk.assign(len, 0); son.assign(len, 0);
+        h = hseed(seed, 0x4F4E4F46, 0);
+    }
+    uint32_t buckets() const { return len * SLOTS; }
+    double bucket_bytes() const { return BYTES_PER_BUCKET / SLOTS; }
+    VG_INLINE void prefetch(uint64_t k) const { __builtin_prefetch(&item[(size_t)hidx(k, h, len) * SLOTS], 1); }
+    VG_INLINE void arrive(uint64_t k, int c, Sink&) {
+        const uint32_t pos = hidx(k, h, len);
+        const size_t b = (size_t)pos * SLOTS;
+        for (int i = 0; i < SLOTS; i++)
+            if (item[b + i] == k) {
+                if (!on[b + i]) { on[b + i] = 1; if (cnt[b + i] < 65535) cnt[b + i]++; }
+                rep[b + i] = 0;
+                lw[b + i] = (uint16_t)c; rep[b + i] = 0; return;
+            }
+        if (son[pos]) return;                                  // the bucket counter already counted this window
+        for (int i = 0; i < SLOTS; i++)
+            if (cnt[b + i] == sk[pos]) {                       // take a slot no larger than the bucket counter
+                item[b + i] = k; cnt[b + i]++; on[b + i] = 1; lw[b + i] = (uint16_t)c; rep[b + i] = 0;
+                return;
+            }
+        sk[pos]++; son[pos] = 1;
+    }
+    void close(int c, Sink& out) {
+        for (size_t i = 0; i < item.size(); i++) {
+            if (cnt[i] && item[i] && cnt[i] >= L && !rep[i] && (uint16_t)((uint16_t)c - lw[i]) >= g) {
+                out(item[i], c, cnt[i]);
+                if (clear) { item[i] = 0; cnt[i] = sk[i / SLOTS]; }   // the slot becomes replaceable
+                else rep[i] = 1;                                      // kept, flagged until it returns
+            }
+            on[i] = 0;
+        }
+        std::fill(son.begin(), son.end(), 0);
+    }
+};
+
+// ---------------------------------------------------------------- cache policy: SLRU + TinyLFU admission
+// Vigil's 13-byte buckets and d rows. Established entries (count >= L) form
+// SLRU's protected segment; once reported, an entry is a ghost kept for a
+// fixed `hold` windows and then freed. The other entries form the probation
+// segment, whose victim is its least recently seen entry. A newcomer takes a
+// free bucket, or is admitted TinyLFU-style when its persistence estimate
+// (keyless counters, raised at most once per window, on a share `split` of the
+// memory, halved every `age` windows) exceeds the victim's. Admitted items
+// count exactly from the estimate.
+class CacheTinyLFU {
+public:
+    TimeoutTable tab;
+    int L, g, hold, age, rows = 2;
+    double init = 1.0;                // admitted count = 1 + init * (estimate - 1)
+    uint32_t len;
+    uint64_t hs[4];
+    std::vector<uint8_t> fc;
+    std::vector<uint64_t> bit;
+    CacheTinyLFU(uint64_t mem, int d, int L_, int g_, int hold_, uint64_t seed, double split, int age_)
+        : tab(mem, d, L_, g_, 0, seed, 1.0 - split), L(L_), g(g_), hold(hold_), age(age_) {
+        len = std::max<uint32_t>(1, (uint32_t)((double)mem * split / rows / (1.0 + 1.0 / 8)));
+        fc.assign((size_t)len * rows, 0); bit.assign(((size_t)len * rows + 63) / 64, 0);
+        for (int i = 0; i < rows; i++) hs[i] = hseed(seed, 0x544C4655, i);
+    }
+    uint32_t buckets() const { return tab.M; }
+    VG_INLINE void prefetch(uint64_t k) const { tab.prefetch(k); }
+    VG_INLINE int peek(uint64_t k) const {
+        int mn = 1 << 30;
+        for (int i = 0; i < rows; i++) mn = std::min<int>(mn, fc[(size_t)i * len + hidx(k, hs[i], len)]);
+        return mn;
+    }
+    VG_INLINE int raise(uint64_t k) {             // raised once per window, conservative update
+        size_t pos[4]; int mn = 1 << 30; bool unset = false;
+        for (int i = 0; i < rows; i++) {
+            pos[i] = (size_t)i * len + hidx(k, hs[i], len);
+            mn = std::min<int>(mn, fc[pos[i]]);
+            if (!((bit[pos[i] >> 6] >> (pos[i] & 63)) & 1)) unset = true;
+        }
+        if (unset) {
+            for (int i = 0; i < rows; i++) {
+                const size_t p = pos[i];
+                bit[p >> 6] |= 1ull << (p & 63);
+                if (fc[p] == mn && fc[p] < 255) fc[p]++;
+            }
+            mn += 1;
+        }
+        return mn;
+    }
+    VG_INLINE void arrive(uint64_t k, int c, Sink&) {
+        TimeoutTable::B* cand[16]; int n = 0;
+        for (int i = 0; i < tab.d; i++) {
+            TimeoutTable::B& b = tab.t[(uint32_t)i * tab.R + hidx(k, tab.hs[i], tab.R)];
+            if (b.P && b.id == k) { tab.hit(b, c); return; }
+            cand[n++] = &b;
+        }
+        const int est = raise(k);
+        TimeoutTable::B* v = nullptr; int vs = -1;
+        for (int i = 0; i < n; i++) {
+            TimeoutTable::B& b = *cand[i];
+            if (!b.P) { v = &b; vs = 1 << 30; break; }
+            if (b.P >= L) continue;                                 // protected or ghost
+            const int s = (uint16_t)((uint16_t)c - b.tau);
+            if (s > vs) { v = &b; vs = s; }                         // least recently seen
+        }
+        if (!v) return;
+        if (v->P && est <= std::max<int>(v->P, peek(v->id))) return;
+        const int p0 = 1 + (int)(init * (est - 1));
+        *v = TimeoutTable::B{k, (uint16_t)std::min(p0, L - 1), (uint16_t)c, 0};
+    }
+    void close(int c, Sink& out) {
+        for (auto& b : tab.t) {
+            if (!b.P || b.P < L) continue;
+            const int s = (uint16_t)((uint16_t)c - b.tau);
+            if (!b.r) { if (s >= g) { out(b.id, c, b.P); b.r = 1; } }
+            else if (s > hold + g) b = TimeoutTable::B{0, 0, 0, 0};
+        }
+        std::fill(bit.begin(), bit.end(), 0);
+        if (age > 0 && (c + 1) % age == 0) for (auto& x : fc) x >>= 1;
+    }
+};

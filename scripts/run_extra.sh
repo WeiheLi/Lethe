@@ -29,3 +29,14 @@ for m in 1048576 4194304; do
   f="$RES/first_caida15_${m}.txt"; [ -s "$f" ] || ../bin/vigil_stats --stream /home/user/exp/streams/caida15.keys \
     --events /home/user/exp/events/caida15_W400_L80_g8.events --mem $m --first > "$f"
 done
+
+# New baselines (On-Off+scan, SLRU/TinyLFU cache) and the ghost cap on all streams
+python3 sweep.py --out "$RES/acc_new.txt" --streams webdocs,github,caida15,caida16,caida18,caida19,mawi19,mawi25 \
+  --mems 16384,32768,65536,131072,262144,524288,1048576,2097152,4194304 \
+  --methods vigil:--cap,vigilb:--cap,onoff,cache:--csplit=0.25,cache:--csplit=0.4 --jobs $J
+# Longer streams: 30 minutes of CAIDA 2015 (1,200 windows of 1.5 s) and a week of the Google trace
+python3 sweep.py --out "$RES/long_caida.txt" --streams caida15_30m --W 1200 --bounds /home/user/exp/streams/caida15_30m.tbounds --tag time30m \
+  --mems 65536,262144,1048576,4194304 --seeds 1 --jobs $J \
+  --methods vigil,vigilb,vigil:--cap,vigilb:--cap,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
+python3 google.py "$RES/google_week" --name google_week --W 2016 --jobs $J \
+  --methods vigil,vigilb,vigil:--cap,vigilb:--cap,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4

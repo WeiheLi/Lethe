@@ -1,0 +1,33 @@
+events 1694662: gap 33.8%, finish 30.2%, kill 21.0%, abnormal 13.5%, gone 1.5%
+share of each cause from a task that vanished before: gap 97.1%, finish 5.1%, kill 16.2%, abnormal 70.2%, gone 7.4%
+mem=1048576 method=bloom f1=0.2469 precision=1.0000 recall=0.1408 gap=0.3838 finish=0.0010 kill=0.0364 abnormal=0.0168 gone=0.0540
+mem=1048576 method=cache:--csplit=0.25 f1=0.3112 precision=0.9759 recall=0.1851 gap=0.4406 finish=0.0138 kill=0.0893 abnormal=0.0876 gone=0.0916
+mem=1048576 method=cache:--csplit=0.4 f1=0.2039 precision=0.9933 recall=0.1136 gap=0.2847 finish=0.0027 kill=0.0517 abnormal=0.0350 gone=0.0645
+mem=1048576 method=filter:--hold=1 f1=0.2969 precision=0.9991 recall=0.1744 gap=0.4635 finish=0.0006 kill=0.0578 abnormal=0.0320 gone=0.0644
+mem=1048576 method=filter:--hold=2 f1=0.2843 precision=0.9994 recall=0.1657 gap=0.4362 finish=0.0003 kill=0.0610 abnormal=0.0322 gone=0.0627
+mem=1048576 method=hyper f1=0.0931 precision=0.6306 recall=0.0503 gap=0.1184 finish=0.0025 kill=0.0248 abnormal=0.0265 gone=0.0476
+mem=1048576 method=onoff f1=0.2574 precision=0.6960 recall=0.1579 gap=0.2078 finish=0.1124 kill=0.1572 abnormal=0.1356 gone=0.1580
+mem=1048576 method=pandora f1=0.4825 precision=1.0000 recall=0.3180 gap=0.7552 finish=0.0304 kill=0.1418 abnormal=0.1600 gone=0.1349
+mem=1048576 method=stable f1=0.4437 precision=1.0000 recall=0.2851 gap=0.7211 finish=0.0011 kill=0.0975 abnormal=0.1417 gone=0.0840
+mem=1048576 method=timeout:--hold=1 f1=0.4869 precision=1.0000 recall=0.3218 gap=0.7228 finish=0.0470 kill=0.1616 abnormal=0.1996 gone=0.1488
+mem=1048576 method=timeout:--hold=2 f1=0.4492 precision=1.0000 recall=0.2897 gap=0.6634 finish=0.0270 kill=0.1399 abnormal=0.1920 gone=0.1249
+mem=1048576 method=vigil f1=0.4981 precision=1.0000 recall=0.3316 gap=0.7894 finish=0.0261 kill=0.1399 abnormal=0.1893 gone=0.1245
+mem=1048576 method=vigil:--cap f1=0.5607 precision=1.0000 recall=0.3896 gap=0.8581 finish=0.0840 kill=0.1986 abnormal=0.2171 gone=0.1978
+mem=1048576 method=vigilb f1=0.5553 precision=1.0000 recall=0.3844 gap=0.8334 finish=0.0607 kill=0.1958 abnormal=0.2991 gone=0.1794
+mem=1048576 method=vigilb:--cap f1=0.6452 precision=1.0000 recall=0.4762 gap=0.9008 finish=0.1800 kill=0.3102 abnormal=0.3517 gone=0.3107
+mem=4194304 method=bloom f1=0.7262 precision=1.0000 recall=0.5701 gap=0.9608 finish=0.2205 kill=0.4253 abnormal=0.6112 gone=0.4554
+mem=4194304 method=cache:--csplit=0.25 f1=0.7272 precision=0.5873 recall=0.9546 gap=0.9985 finish=0.9190 kill=0.9396 abnormal=0.9477 gone=0.9552
+mem=4194304 method=cache:--csplit=0.4 f1=0.7896 precision=0.7026 recall=0.9013 gap=0.9937 finish=0.8223 kill=0.8660 abnormal=0.9027 gone=0.8906
+mem=4194304 method=filter:--hold=1 f1=0.6846 precision=0.9185 recall=0.5456 gap=0.9718 finish=0.1676 kill=0.3712 abnormal=0.6107 gone=0.3981
+mem=4194304 method=filter:--hold=2 f1=0.6788 precision=0.9282 recall=0.5350 gap=0.9629 finish=0.1508 kill=0.3540 abnormal=0.6206 gone=0.3795
+mem=4194304 method=hyper f1=0.4919 precision=0.7673 recall=0.3620 gap=0.7356 finish=0.0464 kill=0.1951 abnormal=0.4065 gone=0.2264
+mem=4194304 method=onoff f1=0.6235 precision=0.4620 recall=0.9590 gap=0.9972 finish=0.9189 kill=0.9501 abnormal=0.9668 gone=0.9570
+mem=4194304 method=pandora f1=0.8661 precision=1.0000 recall=0.7638 gap=0.9978 finish=0.5173 kill=0.6834 abnormal=0.8569 gone=0.7375
+mem=4194304 method=stable f1=0.7222 precision=1.0000 recall=0.5652 gap=0.9941 finish=0.1561 kill=0.3855 abnormal=0.7008 gone=0.4202
+mem=4194304 method=timeout:--hold=1 f1=0.9850 precision=1.0000 recall=0.9704 gap=0.9888 finish=0.9635 kill=0.9700 abnormal=0.9394 gone=0.9790
+mem=4194304 method=timeout:--hold=2 f1=0.9761 precision=1.0000 recall=0.9533 gap=0.9886 finish=0.9253 kill=0.9459 abnormal=0.9384 gone=0.9556
+mem=4194304 method=vigil f1=0.9643 precision=1.0000 recall=0.9311 gap=0.9990 finish=0.8710 kill=0.9012 abnormal=0.9426 gone=0.9219
+mem=4194304 method=vigil:--cap f1=0.9780 precision=1.0000 recall=0.9570 gap=0.9991 finish=0.9291 kill=0.9401 abnormal=0.9394 gone=0.9595
+mem=4194304 method=vigilb f1=0.9755 precision=1.0000 recall=0.9522 gap=0.9995 finish=0.9118 kill=0.9306 abnormal=0.9583 gone=0.9481
+mem=4194304 method=vigilb:--cap f1=0.9819 precision=1.0000 recall=0.9644 gap=0.9994 finish=0.9424 kill=0.9503 abnormal=0.9475 gone=0.9663
+DONE
