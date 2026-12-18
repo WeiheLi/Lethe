@@ -79,14 +79,24 @@ for s in github caida15; do for d in 1 2; do
   f="$RES/internals_${s}_262144_d$d.txt"; [ -f "$f" ] || ../bin/vigil_stats --stream /home/user/exp/streams/$s.keys \
     --events /home/user/exp/events/${s}_W400_L80_g8.events --mem 262144 --d $d --model "$RES/model_${s}_262144_d$d.txt" > "$f"
 done; done
-for m in 262144 1048576 4194304 16777216; do
-  f="$RES/survival_github_${m}.txt"; [ -f "$f" ] || ../bin/vigil_stats --stream /home/user/exp/streams/github.keys \
-    --events /home/user/exp/events/github_W400_L80_g8.events --mem $m --survival "$f" > "$RES/internals_github_${m}_surv.txt"
-done
 for m in 262144 1048576 4194304; do
   f="$RES/first_caida15_${m}.txt"; [ -f "$f" ] || ../bin/vigil_stats --stream /home/user/exp/streams/caida15.keys \
     --events /home/user/exp/events/caida15_W400_L80_g8.events --mem $m --first > "$f"
 done
+
+# AAE on the events that Vigil and three sketches all find (Sec. 6.2), 256 KB, seed 1
+mkdir -p "$RES/aae"
+for s in ${BASE//,/ }; do for m in vigil pandora stable hyper; do
+  [ -f "$RES/aae/${s}_$m.rep" ] || ../bin/run --stream /home/user/exp/streams/$s.keys --events /home/user/exp/events/${s}_W400_L80_g8.events \
+    --method $m --mem 262144 --seed 1 --reports "$RES/aae/${s}_$m.rep" > "$RES/aae/${s}_$m.out"
+done; done
+python3 aae_common.py "$RES/aae" > "$RES/aae_common.txt"
+
+# Hardware checks (Secs. 5 and 6.8): the FPGA schedule on GitHub, and the P4 emulation
+g++ -O2 -std=c++17 -o ../bin/hwmodel ../hw/fpga/hwmodel.cc
+g++ -O2 -std=c++17 -o ../bin/emulate ../hw/tofino/emulate.cc
+../bin/hwmodel score /home/user/exp/streams/github.keys 400 13 80 8 16 16 0 /home/user/exp/events/github_W400_L80_g8.events
+for s in caida15 github; do ../bin/emulate /home/user/exp/streams/$s.keys 3000000 64 20 4 4096; ../bin/emulate /home/user/exp/streams/$s.keys 3000000 128 40 8 4096; done
 
 # Fig. 10: the switch variant's accuracy and resubmissions
 step tofino

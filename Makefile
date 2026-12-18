@@ -7,7 +7,7 @@ all: $(BIN)/run $(BIN)/gt $(BIN)/vigil_stats
 $(BIN):
 	mkdir -p $(BIN)
 
-$(BIN)/run: src/run.cc src/common.h src/vigil.h src/baselines.h src/gt_event.h | $(BIN)
+$(BIN)/run: src/run.cc src/common.h src/vigil.h src/variants.h src/baselines.h src/gt_event.h | $(BIN)
 	$(CXX) $(CXXFLAGS) -o $@ src/run.cc
 
 $(BIN)/gt: src/gt.cc src/common.h src/gt_event.h | $(BIN)

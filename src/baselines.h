@@ -354,7 +354,7 @@ public:
 
 // ---------------------------------------------------------------- filter + table
 // A share `split` of the memory holds `rows` rows of keyless persistence
-// counters (16-bit count and a per-window bit); an item missing from the table
+// counters (8-bit count, raised by conservative update, and a per-window bit); an item missing from the table
 // is admitted, with its estimate as count, once the estimate reaches `thr`.
 // The table is the timeout table except that its climbers never time out.
 class FilterTable {

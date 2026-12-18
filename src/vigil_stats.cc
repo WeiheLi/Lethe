@@ -1,8 +1,8 @@
 // Vigil (plain buckets) with instrumentation, for the internal statistics of
 // the paper: ghost occupancy, returns that find their ghost, why events are
 // missed, admission at a new item's first arrival, the inputs and output of
-// the full-table model (9) for the first vanishes of steady events, and the
-// survival of ghosts until a late return (10).
+// the full-table model (8) for the first vanishes of steady events, and the
+// survival of ghosts until a late return (9).
 //
 // vigil_stats --stream S.keys --events E.events --mem BYTES [--seed 1 --W 400
 //   --L 80 --g 8 --d 4 --rho 2 --bounds B] [--first] [--model FILE] [--survival FILE]

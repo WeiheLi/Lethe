@@ -206,10 +206,11 @@ def fig_abl():
                 v.append(st.mean(xs) if xs else 0)
             axc.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
     axc.set_xticks(range(4)); axc.set_xticklabels([str(d) for d in ds]); axc.set_ylabel("Mops"); axc.set_xlabel("(c) Speed vs. $d$")
-    rhos = ("0.5", "1", "2", "4", "8")
+    rhos = ("0.5", "1", "1.5", "2", "3", "4", "8")
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if r == "2" else sr, "vigil" if r == "2" else "vigil:--rho=%s" % r, m) or 0 for r in rhos]
         axd.bar([k + (j - 1) * 0.27 for k in range(len(rhos))], v, width=0.27, color=cols[j])
+    axd.tick_params(axis="x", labelsize=5.5)
     axd.set_xticks(range(len(rhos))); axd.set_xticklabels(rhos); axd.set_xlabel("(d) $F_1$ score vs. $\\rho$")
     for a in (axb, axc, axd):
         a.grid(axis="x", visible=False)
@@ -306,7 +307,7 @@ def fig_tofino():
         axs[2].fill_between(ms, [min(g[m]) for m in ms], [max(g[m]) for m in ms], color="#e8a06a", alpha=0.35, lw=0)
         axs[2].plot(ms, [st.mean(g[m]) for m in ms], color="#8a3b00", marker="s", ms=2.8)
         memaxis(axs[2], ms, {16384: "16K", 262144: "256K", 4194304: "4M"})
-    axs[2].set_xlabel("(c) Resubmitted (%)")
+    axs[2].set_xlabel("(c) Memory"); axs[2].set_ylabel("Resubmitted (%)")
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), handlelength=2.4, columnspacing=0.9)
     fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.84))
