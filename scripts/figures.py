@@ -90,7 +90,8 @@ def fig_acc():
                 ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **STY[sch])
             else:
                 ax.plot(xs, ys, **STY[sch])
-        memaxis(ax); ax.set_ylim(-0.04, 1.08); ax.set_xlabel(title)
+        memaxis(ax); ax.set_ylim(-0.04, 1.08)
+        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(e) Recall, steady events"), ("recall_sparse", "(f) Recall, sparse events"),
             ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
@@ -105,7 +106,8 @@ def fig_acc():
                 if v:
                     xs.append(m); ys.append(st.mean(v))
             ax.plot(xs, ys, **STY[sch])
-        memaxis(ax); ax.set_xlabel(title)
+        memaxis(ax)
+        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
         if met == "aae":
             ax.set_yscale("log")
         else:
@@ -113,7 +115,7 @@ def fig_acc():
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.02), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
-    fig.tight_layout(pad=0.2, h_pad=0.3, w_pad=0.6, rect=(0, 0, 1, 0.92))
+    fig.subplots_adjust(left=0.06, right=0.995, top=0.87, bottom=0.13, hspace=0.62, wspace=0.25)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -217,8 +219,8 @@ def fig_abl():
 
 def fig_robust():
     fig = plt.figure(figsize=(506 * PT, 149 * PT))
-    gt = fig.add_gridspec(1, 4, left=0.06, right=0.995, top=0.86, bottom=0.64, wspace=0.28)
-    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.40, bottom=0.15, wspace=0.3)
+    gt = fig.add_gridspec(1, 4, left=0.06, right=0.995, top=0.86, bottom=0.66, wspace=0.28)
+    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.42, bottom=0.17, wspace=0.3)
     axs = [[fig.add_subplot(gt[0, i]) for i in range(4)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
     sl, sg = R.load("sens_L.txt"), R.load("sens_g.txt")
     acc = R.load("acc.txt")
@@ -247,7 +249,8 @@ def fig_robust():
             pts = [(x, d[(sch, x)]) for x in xs if (sch, x) in d]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
-        ax.set_xticks(xs); ax.set_xlabel(title, labelpad=1); ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
+        ax.set_xticks(xs); ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
+        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ at 256 KB")
     p = os.path.join(RES, "controlled_w", "summary.txt")
     ctl = defaultdict(dict)
@@ -266,7 +269,8 @@ def fig_robust():
             pts = [(m, d[m]) for m in cm if m in d]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
-        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1]); ax.set_xlabel(title, labelpad=1)
+        memaxis(ax, cm, {65536: "64K", 131072: "128K", 262144: "256K"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1])
+        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
