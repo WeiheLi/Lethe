@@ -97,7 +97,7 @@ def fig_acc():
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
-            ("precision", "(h) Precision"), ("aae", "(i) AAE (windows)")]
+            ("precision", "(h) Precision")]
     for ax, (met, title) in zip(axs[1], mets):
         for sch in ORDER:
             xs, ys = [], []
@@ -118,6 +118,29 @@ def fig_acc():
         else:
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
+    # (i) Vigil's gain over the best baseline at each point (points where every scheme is below 0.01 left out)
+    ax = axs[1][3]
+    tb = R.scheme_table(rows)
+    gains = defaultdict(dict)
+    for s_ in R.ALL:
+        for m in MEMS:
+            vals = [tb[(s_, m, b_)] for b_ in R.BASELINES if (s_, m, b_) in tb]
+            allv = vals + [tb.get((s_, m, "vigil"), 0), tb.get((s_, m, "vigilb"), 0)]
+            if not vals or max(allv) < 0.01 or max(vals) <= 0:
+                continue
+            for sch in ("vigil", "vigilb"):
+                gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - max(vals)) / max(vals)
+    for s_ in R.ALL:
+        pts = sorted((m, g) for (ss, m), g in gains["vigil"].items() if ss == s_)
+        ax.plot([q[0] for q in pts], [q[1] for q in pts], color="#c9ced6", lw=0.6, zorder=1)
+    for sch in ("vigil", "vigilb"):
+        pts = [(m, st.mean([g for (ss, mm), g in gains[sch].items() if mm == m])) for m in MEMS
+               if any(mm == m for (ss, mm) in gains[sch])]
+        ax.plot([q[0] for q in pts], [q[1] for q in pts], **STY[sch])
+    ax.axhline(0, color="k", lw=0.6, zorder=2)
+    memaxis(ax); ax.set_ylim(-30, 330)
+    ax.annotate("(i) Gain over best baseline (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
+                textcoords="offset points", ha="center", va="top")
     ld = long_data()
     draw_long(axs[0][4], "caida", ld, "(e) $F_1$, CAIDA-15, 30 min")
     draw_long(axs[1][4], "google", ld, "(j) $F_1$, Google, one week")
@@ -319,14 +342,14 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 146 * PT))
-    ax = fig.add_axes([0.30, 0.605, 0.66, 0.385])
+    fig = plt.figure(figsize=(242 * PT, 172 * PT))
+    ax = fig.add_axes([0.31, 0.575, 0.64, 0.415])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
-    ax.barh(ys, vals, height=0.62, color=[STY[k]["color"] for k in order], edgecolor="none")
+    ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
     for y, v in zip(ys, vals):
         ax.text(v + 0.6, y, "%.1f" % v, va="center", fontsize=6)
-    ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=6.3)
+    ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=6.5); ax.set_ylim(-0.6, len(order) - 0.4)
     ax.set_xlim(0, max(vals) * 1.18); ax.grid(axis="y", visible=False)
     ax.set_xlabel("(a) Update speed (Mops)", labelpad=2)
     ex, last = [], None
@@ -339,7 +362,7 @@ def fig_tput():
     names = [("webdocs", "WebD."), ("github", "GitH."), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
              ("caida19", "C-19"), ("mawi19", "M-19")]
     kinds = [("exact", "Exact (scan)", "#9aa3ad"), ("exactwheel", "Exact (wheel)", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
-    axb = fig.add_axes([0.10, 0.185, 0.37, 0.20]); axc = fig.add_axes([0.61, 0.185, 0.37, 0.20])
+    axb = fig.add_axes([0.10, 0.16, 0.37, 0.19]); axc = fig.add_axes([0.61, 0.16, 0.37, 0.19])
     for j, (meth, lab, col) in enumerate(kinds):
         sp, pt = [], []
         for s, _ in names:
