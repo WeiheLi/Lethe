@@ -97,7 +97,7 @@ def fig_acc():
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
-            ("precision", "(h) Precision")]
+            ("precision", "(h) Precision"), ("aae", "(i) AAE (windows)")]
     for ax, (met, title) in zip(axs[1], mets):
         for sch in ORDER:
             xs, ys = [], []
@@ -118,29 +118,6 @@ def fig_acc():
         else:
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
-    # (i) Vigil's gain over the best baseline at each point (points where every scheme is below 0.01 left out)
-    ax = axs[1][3]
-    tb = R.scheme_table(rows)
-    gains = defaultdict(dict)
-    for s_ in R.ALL:
-        for m in MEMS:
-            vals = [tb[(s_, m, b_)] for b_ in R.BASELINES if (s_, m, b_) in tb]
-            allv = vals + [tb.get((s_, m, "vigil"), 0), tb.get((s_, m, "vigilb"), 0)]
-            if not vals or max(allv) < 0.01 or max(vals) <= 0:
-                continue
-            for sch in ("vigil", "vigilb"):
-                gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - max(vals)) / max(vals)
-    for s_ in R.ALL:
-        pts = sorted((m, g) for (ss, m), g in gains["vigil"].items() if ss == s_)
-        ax.plot([q[0] for q in pts], [q[1] for q in pts], color="#c9ced6", lw=0.6, zorder=1)
-    for sch in ("vigil", "vigilb"):
-        pts = [(m, st.mean([g for (ss, mm), g in gains[sch].items() if mm == m])) for m in MEMS
-               if any(mm == m for (ss, mm) in gains[sch])]
-        ax.plot([q[0] for q in pts], [q[1] for q in pts], **STY[sch])
-    ax.axhline(0, color="k", lw=0.6, zorder=2)
-    memaxis(ax); ax.set_ylim(-30, 330)
-    ax.annotate("(i) Gain over best baseline (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
-                textcoords="offset points", ha="center", va="top")
     ld = long_data()
     draw_long(axs[0][4], "caida", ld, "(e) $F_1$, CAIDA-15, 30 min")
     draw_long(axs[1][4], "google", ld, "(j) $F_1$, Google, one week")
