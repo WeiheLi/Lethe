@@ -8,7 +8,7 @@ BASE=webdocs,github,caida15,caida16,caida18,caida19,mawi19
 MEMS=16384,32768,65536,131072,262144,524288,1048576,2097152,4194304
 # a reported entry kept under each baseline's own policy (default) against releasing it at once
 python3 sweep.py --out "$RES/clear.txt" --streams $BASE --mems $MEMS --seeds 1 --jobs $J \
-  --methods pandora:--clear,stable:--clear,hyper:--clear,bloom:--clear,timeout:--clear,filter:--clear
+  --methods pandora:--clear,stable:--clear,hyper:--clear,bloom:--clear,timeout:--clear,filter:--clear,onoff:--clear
 # filter+table: the split of memory and the admission threshold
 M=""
 for sp in 0.2 0.3 0.4 0.5 0.6; do for th in 10 20 30 40 50 60; do M="$M,filter:--split=$sp+--thr=$th"; done; done
@@ -30,13 +30,14 @@ for m in 1048576 4194304; do
     --events /home/user/exp/events/caida15_W400_L80_g8.events --mem $m --first > "$f"
 done
 
-# New baselines (On-Off+scan, SLRU/TinyLFU cache) and the ghost cap on all streams
-python3 sweep.py --out "$RES/acc_new.txt" --streams webdocs,github,caida15,caida16,caida18,caida19,mawi19,mawi25 \
-  --mems 16384,32768,65536,131072,262144,524288,1048576,2097152,4194304 \
-  --methods vigil:--cap,vigilb:--cap,onoff,cache:--csplit=0.25,cache:--csplit=0.4 --jobs $J
 # Longer streams: 30 minutes of CAIDA 2015 (1,200 windows of 1.5 s) and a week of the Google trace
 python3 sweep.py --out "$RES/long_caida.txt" --streams caida15_30m --W 1200 --bounds /home/user/exp/streams/caida15_30m.tbounds --tag time30m \
   --mems 65536,262144,1048576,4194304 --seeds 1 --jobs $J \
   --methods vigil,vigilb,vigil:--cap,vigilb:--cap,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
 python3 google.py "$RES/google_week" --name google_week --W 2016 --jobs $J \
   --methods vigil,vigilb,vigil:--cap,vigilb:--cap,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
+# Update speed of the two newer baselines, with Vigil in the same session (Sec. 6.7)
+for rep in 1 2 3; do
+  python3 sweep.py --out "$RES/speed_new.txt" --tag rep$rep --streams $BASE --mems 16384,65536,262144,1048576,4194304 --seeds 1 --jobs 1 \
+    --methods vigil,onoff,cache:--csplit=0.25
+done

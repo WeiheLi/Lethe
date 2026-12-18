@@ -11,7 +11,7 @@ mkdir -p "$RES"
 BASE=webdocs,github,caida15,caida16,caida18,caida19,mawi19        # the seven base streams
 ALL=$BASE,mawi25
 MEMS=16384,32768,65536,131072,262144,524288,1048576,2097152,4194304
-METHODS=vigil,vigilb,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2
+METHODS=vigil,vigilb,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
 
 step() { echo "== $*" >&2; }
 
@@ -24,7 +24,7 @@ done
 
 # Fig. 7, Tables 2 and 4: accuracy on the real-world streams
 step accuracy
-python3 sweep.py --out "$RES/acc.txt" --streams $ALL --mems $MEMS --methods $METHODS --jobs $J
+python3 sweep.py --out "$RES/acc.txt" --streams $ALL --mems $MEMS --methods $METHODS,vigil:--cap,vigilb:--cap --jobs $J
 # four more years of the MAWI link
 python3 sweep.py --out "$RES/acc_mawi_years.txt" --streams mawi15,mawi17,mawi21,mawi23 --mems $MEMS --methods $METHODS --jobs $J
 

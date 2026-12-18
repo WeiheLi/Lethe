@@ -41,9 +41,11 @@ STY = {
     "bloom":   dict(color="#e0b000", ls=":", marker="D", mfc="none", label="Persistent+Bloom"),
     "timeout": dict(color="#222222", ls=":", marker="x", label="Timeout table"),
     "filter":  dict(color="#56a8e0", ls="-.", marker="o", mfc="none", label="Filter+table"),
+    "onoff":   dict(color="#7a7a7a", ls=(0, (1, 1.5)), marker="v", mfc="none", label="On-Off+scan"),
+    "cache":   dict(color="#6a3d9a", ls="--", marker="P", label="SLRU/TinyLFU"),
     "vigilt":  dict(color="#8a3b00", lw=1.6, ls="-", marker="s", ms=3.0, label="Vigil-T", zorder=6),
 }
-ORDER = ["vigil", "vigilb", "stable", "hyper", "pandora", "bloom", "timeout", "filter"]
+ORDER = ["vigil", "vigilb", "stable", "hyper", "pandora", "bloom", "timeout", "filter", "onoff", "cache"]
 MEMS = R.MEMS
 KB = {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"}
 
@@ -64,7 +66,7 @@ def chosen_rows(rows):
     best = {}
     for (s, m, v), rs in by.items():
         sch = v.split(":")[0]
-        if ":" in v and sch not in ("timeout", "filter"):
+        if ":" in v and sch not in ("timeout", "filter", "cache"):
             continue
         f = sum(float(r["f1"]) for r in rs) / len(rs)
         if (s, m, sch) not in best or f > best[(s, m, sch)][0]:
@@ -75,7 +77,7 @@ def chosen_rows(rows):
 def fig_acc():
     rows = R.load("acc.txt")
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 162 * PT))
+    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 172 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
               ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
               ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
@@ -114,8 +116,8 @@ def fig_acc():
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.02), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
-    fig.subplots_adjust(left=0.06, right=0.995, top=0.87, bottom=0.13, hspace=0.62, wspace=0.25)
+    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
+    fig.subplots_adjust(left=0.06, right=0.995, top=0.835, bottom=0.12, hspace=0.62, wspace=0.25)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -219,10 +221,10 @@ def fig_abl():
 
 
 def fig_robust():
-    fig = plt.figure(figsize=(506 * PT, 149 * PT))
-    gt = fig.add_gridspec(1, 4, left=0.06, right=0.995, top=0.86, bottom=0.66, wspace=0.28)
-    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.42, bottom=0.17, wspace=0.3)
-    axs = [[fig.add_subplot(gt[0, i]) for i in range(4)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
+    fig = plt.figure(figsize=(506 * PT, 150 * PT))
+    gt = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.77, bottom=0.585, wspace=0.3)
+    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.39, bottom=0.16, wspace=0.3)
+    axs = [[fig.add_subplot(gt[0, i]) for i in range(5)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
     sl, sg = R.load("sens_L.txt"), R.load("sens_g.txt")
     acc = R.load("acc.txt")
     def series(rows, name, stream, default):
@@ -235,6 +237,8 @@ def fig_robust():
         out = {}
         for var, d in ch.items():
             sch = var.split(":")[0]
+            if ":" in var and sch not in ("timeout", "filter", "cache"):
+                continue
             for k, v in d.items():
                 f = st.mean(v)
                 if (sch, k) not in out or f > out[(sch, k)]:
@@ -253,6 +257,20 @@ def fig_robust():
         ax.set_xticks(xs); ax.set_ylim(0, ax.get_ylim()[1] * 1.12)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ at 256 KB")
+    # (e) Vigil-T against Vigil and the strongest baselines, mean over the base streams
+    ax = axs[0][4]; vt = R.load("vigilt.txt"); ch = chosen_rows(acc)
+    for sch in ("vigil", "vigilt", "stable", "pandora", "cache"):
+        pts = []
+        for m in MEMS:
+            if sch == "vigilt":
+                v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]
+            else:
+                v = [float(r["f1"]) for s_ in R.BASE for r in ch.get((s_, m, sch), [])]
+            if v:
+                pts.append((m, st.mean(v)))
+        ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
+    memaxis(ax, MEMS, {16384: "16K", 262144: "256K", 4194304: "4M"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1])
+    ax.annotate("(e) Vigil-T, $F_1$, base streams", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     p = os.path.join(RES, "controlled_w", "summary.txt")
     ctl = defaultdict(dict)
     if os.path.exists(p):
@@ -261,8 +279,8 @@ def fig_robust():
             sch = d["method"].split(":")[0]
             m = int(d["mem"]); rc = float(d["recall"])
             ctl[(d["stream"], sch)][m] = max(rc, ctl[(d["stream"], sch)].get(m, -1))
-    titles = [("ctl_e", "(e) Stop together"), ("ctl_f", "(f) Return after 20"), ("ctl_g", "(g) Return after 120"),
-              ("ctl_h", "(h) Newcomers"), ("ctl_i", "(i) Churn")]
+    titles = [("ctl_e", "(f) Stop together"), ("ctl_f", "(g) Return after 20"), ("ctl_g", "(h) Return after 120"),
+              ("ctl_h", "(i) Newcomers"), ("ctl_i", "(j) Churn")]
     cm = [65536, 131072, 262144]
     for ax, (s, title) in zip(axs[1], titles):
         for sch in ORDER:
@@ -274,14 +292,16 @@ def fig_robust():
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[1][0].set_ylabel("Recall")
     h, l = axs[0][0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=0.8, handletextpad=0.4)
+    he, le = axs[0][4].get_legend_handles_labels()
+    h.insert(2, he[le.index("Vigil-T")]); l.insert(2, "Vigil-T")
+    fig.legend(h, l, loc="upper center", ncol=6, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.45)
     fig.savefig(os.path.join(OUT, "fig10.pdf"))
 
 
 def fig_tofino():
     acc = R.load("acc.txt"); vt = R.load("vigilt.txt")
     ch = chosen_rows(acc)
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 106 * PT))
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 114 * PT))
     def mean_sch(sch, m):
         if sch == "vigilt":
             v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]
@@ -290,7 +310,7 @@ def fig_tofino():
         return st.mean(v) if v else None
     for ax, mems, labels, title in ((axs[0], [16384, 32768, 65536, 131072, 262144], {16384: "16", 65536: "64", 262144: "256"}, "(a) Memory (KB)"),
                                     (axs[1], [524288, 1048576, 2097152, 4194304], {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}, "(b) Memory (MB)")):
-        for sch in ("vigil", "vigilt", "stable", "pandora"):
+        for sch in ("vigil", "vigilt", "stable", "pandora", "cache"):
             pts = [(m, mean_sch(sch, m)) for m in mems if mean_sch(sch, m) is not None]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
@@ -309,8 +329,8 @@ def fig_tofino():
         memaxis(axs[2], ms, {16384: "16K", 262144: "256K", 4194304: "4M"})
     axs[2].set_xlabel("(c) Memory"); axs[2].set_ylabel("Resubmitted (%)")
     h, l = axs[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), handlelength=2.4, columnspacing=0.9)
-    fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.84))
+    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), handlelength=2.4, columnspacing=0.9)
+    fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.78))
     fig.savefig(os.path.join(OUT, "fig12.pdf"))
 
 

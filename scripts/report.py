@@ -12,11 +12,10 @@ RES = sys.argv[1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else "/hom
 SECTIONS = [a for a in sys.argv[1:] if not os.path.isdir(a)] or ["all"]
 BASE = ["webdocs", "github", "caida15", "caida16", "caida18", "caida19", "mawi19"]
 ALL = BASE + ["mawi25"]
-BASELINES = ["pandora", "stable", "hyper", "bloom", "timeout", "filter"]
-# NEWBASE=1 adds On-Off+scan and the SLRU/TinyLFU cache (results in acc_new.txt)
-NEWBASE = os.environ.get("NEWBASE") == "1"
-if NEWBASE:
-    BASELINES += ["onoff", "cache"]
+BASELINES = ["pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"]
+# OLDBASE=1 leaves out On-Off+scan and the SLRU/TinyLFU cache (the comparison before they were added)
+if os.environ.get("OLDBASE") == "1":
+    BASELINES = BASELINES[:6]
 NAMES = {"vigil": "Vigil", "vigilb": "Vigil-B", "pandora": "Pandora+scan", "stable": "Stable+scan",
          "hyper": "Hypersistent+scan", "bloom": "Persistent+Bloom", "timeout": "Timeout table",
          "filter": "Filter+table", "onoff": "On-Off+scan", "cache": "SLRU/TinyLFU cache"}
@@ -69,7 +68,7 @@ def best_baseline(t, s, m):
 
 
 def accuracy():
-    rows = load("acc.txt") + (load("acc_new.txt") if NEWBASE else [])
+    rows = load("acc.txt")
     t = scheme_table(rows)
     streams = [s for s in ALL if any((s, m, "vigil") in t for m in MEMS)]
     print("streams with results:", streams)
@@ -117,7 +116,7 @@ def accuracy():
             print("  %-8s %s" % (sch, " ".join(vals)))
     # precision of baselines with keyless counters up to 256 KB
     tp = scheme_table(rows, "precision")
-    for sch in ["hyper", "filter"]:
+    for sch in ["hyper", "filter", "onoff", "cache"]:
         v = [tp[(s, m, sch)] for s in streams for m in MEMS if m <= 262144 and (s, m, sch) in tp]
         if v:
             print("max precision up to 256KB %s: %.3f" % (sch, max(v)))
@@ -270,12 +269,13 @@ def sensitivity():
         rows = load(f)
         t = defaultdict(lambda: defaultdict(list))
         for x in rows:
-            t[(x["stream"], x[name])][x["variant"].split(":")[0] if not x["variant"].startswith("timeout") and not x["variant"].startswith("filter") else x["variant"]].append(float(x["f1"]))
+            t[(x["stream"], x[name])][x["variant"]].append(float(x["f1"]))
         for k, v in sorted(t.items()):
             m = {kk: sum(vv) / len(vv) for kk, vv in v.items()}
             bb = max(max(m.get("timeout:--hold=1", 0), m.get("timeout:--hold=2", 0)),
                      max(m.get("filter:--hold=1", 0), m.get("filter:--hold=2", 0)),
-                     *[m.get(b, 0) for b in ("pandora", "stable", "hyper", "bloom")])
+                     max(m.get("cache:--csplit=0.25", 0), m.get("cache:--csplit=0.4", 0)),
+                     *[m.get(b, 0) for b in ("pandora", "stable", "hyper", "bloom", "onoff")])
             print("%s=%s %-8s vigil %.3f best baseline %.3f lead %+.0f%%" % (name, k[1], k[0], m.get("vigil", 0), bb, 100 * (m.get("vigil", 0) - bb) / bb if bb else 0))
     tw = per_stream([x for x in load("timewin.txt")], "vigil", 0)
     tw = defaultdict(list)
@@ -346,7 +346,7 @@ def tofino():
     t = scheme_table(acc)
     small, large, trail, n = [], [], [], 0
     for s in BASE:
-        for m in [65536, 131072, 262144, 524288, 1048576, 2097152, 4194304]:
+        for m in MEMS:
             v = per_stream(vt, "vigilt", m).get(s)
             if v is None or (s, m, "vigil") not in t:
                 continue
@@ -359,8 +359,8 @@ def tofino():
                     trail.append(100 * (bb - v) / bb)
     if small:
         print("vigilt up to 256KB: %.1f%% above best baseline (mean)" % (100 * st.mean(small)))
-        vs = [(t[(s, m, "vigil")] - best_baseline(t, s, m)[0]) / best_baseline(t, s, m)[0] for s in BASE for m in (65536, 131072, 262144) if (s, m, "vigil") in t]
-        print("vigil up to 256KB on base streams (64KB-256KB): %.1f%%" % (100 * st.mean(vs)))
+        vs = [(t[(s, m, "vigil")] - best_baseline(t, s, m)[0]) / best_baseline(t, s, m)[0] for s in BASE for m in MEMS if m <= 262144 and (s, m, "vigil") in t]
+        print("vigil up to 256KB on base streams: %.1f%%" % (100 * st.mean(vs)))
     if large:
         print("vigilt 512KB-4MB: within %.1f%% of vigil on average; trails best baseline at %d of %d points, by at most %.1f%%" %
               (-100 * st.mean(large), len(trail), n, max(trail) if trail else 0))

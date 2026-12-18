@@ -24,8 +24,11 @@ The ablation rows of Aging protection come from that build too; the integer
 version rounds its rank L^2/P down, which can change the order of ties.
 
 ## New baselines, ghost cap, longer streams
-- `acc_new.txt`: On-Off+scan (`onoff`), the SLRU/TinyLFU cache (`cache`, sketch share 0.25 or 0.4; the better
+- `acc.txt` (also): On-Off+scan (`onoff`), the SLRU/TinyLFU cache (`cache`, sketch share 0.25 or 0.4; the better
   one by F1 per point counts), and Vigil/Vigil-B with the ghost cap (`--cap`), on the eight streams, 3 seeds.
   `NEWBASE=1 python3 scripts/report.py accuracy` adds the two baselines to the comparison.
 - `long_caida.txt`: 30 minutes of CAIDA 2015 (1,200 windows of 1.5 s, L=80, g=8), seed 1.
 - `google_week/summary.txt`: the first 7 days of the Google trace (2,016 five-minute windows, L=12, g=2), 3 seeds.
+- `speed_new.txt`: update speed of Vigil, On-Off+scan and the cache (sketch share 0.25), one session, three runs.
+- `controlled/summary.txt`, `zipf.txt`, `years.txt`, `acc_mawi_years.txt`, `sens_L.txt`, `sens_g.txt`, `clear.txt`
+  include the two new baselines.
