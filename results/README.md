@@ -33,3 +33,4 @@ version rounds its rank L^2/P down, which can change the order of ties.
 - `controlled/summary.txt`, `zipf.txt`, `years.txt`, `acc_mawi_years.txt`, `sens_L.txt`, `sens_g.txt`, `clear.txt`
   include the two new baselines.
 - `cache_count1.txt`: the cache started at a count of 1 (`--cinit 0`), 3 seeds.
+- `speed_all.txt`: update speed of all ten schemes in one session (Fig. 11(a)), three runs.

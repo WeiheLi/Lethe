@@ -109,5 +109,10 @@ for rep in 1 2 3; do
   python3 sweep.py --out "$RES/speed.txt" --tag rep$rep --streams $BASE --mems $TM --seeds 1 --jobs 1 \
     --methods vigil,vigilb,vigilcl,pandora,stable,hyper,bloom,timeout,filter,vigil:--d=1,vigil:--d=2,vigil:--d=8
 done
+# Fig. 11(a): every scheme in one session
+for rep in 1 2 3; do
+  python3 sweep.py --out "$RES/speed_all.txt" --tag rep$rep --streams $BASE --mems $TM --seeds 1 --jobs 1 \
+    --methods vigil,vigilb,pandora,stable,hyper,bloom,timeout,filter,onoff,cache:--csplit=0.25
+done
 python3 sweep.py --out "$RES/exact.txt" --streams $BASE --mems 1048576 --seeds 1 --jobs 1 \
   --methods exact:--passtimes,exactwheel:--passtimes,vigil:--passtimes
