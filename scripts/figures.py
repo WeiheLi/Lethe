@@ -41,6 +41,7 @@ STY = {
     "bloom":   dict(color="#e0b000", ls=":", marker="D", mfc="none", label="Persistent+Bloom"),
     "timeout": dict(color="#222222", ls=":", marker="x", label="Timeout table"),
     "filter":  dict(color="#56a8e0", ls="-.", marker="o", mfc="none", label="Filter+table"),
+    "vigilsimd": dict(color="#f4b183", lw=1.6, ls="-", marker="D", ms=3.0, label="Vigil (SIMD)", zorder=5),
     "onoff":   dict(color="#7a7a7a", ls=(0, (1, 1.5)), marker="v", mfc="none", label="On-Off+scan"),
     "cache":   dict(color="#6a3d9a", ls="--", marker="P", label="SLRU/TinyLFU"),
     "vigilt":  dict(color="#4a2000", lw=1.4, ls="-", marker="^", ms=3.4, label="Vigil-T", zorder=7),
@@ -309,7 +310,7 @@ def fig_tput():
     """Throughput (Sec. 6.7): (a) update speed of every scheme, median of three runs, mean over the base
     streams and five budgets (one session, speed_all.txt); (b), (c) the exact table, scanning or with a timer
     wheel, against Vigil at 1 MB on each base stream (exact.txt): update speed and median window-boundary pass."""
-    rows = R.load("speed_all.txt") or R.load("speed.txt")
+    rows = R.load("speed_all2.txt") or R.load("speed_all.txt")
     g = defaultdict(list)
     for r in rows:
         g[(r["variant"].split(":")[0], r["stream"], int(r["mem"]))].append(float(r["mops"]))
@@ -317,7 +318,7 @@ def fig_tput():
     for (sch, s, m), v in g.items():
         if ":" not in sch:
             per[sch].append(st.median(v))
-    order = [k for k in ["vigil", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
+    order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
     fig = plt.figure(figsize=(242 * PT, 146 * PT))
     ax = fig.add_axes([0.30, 0.605, 0.66, 0.385])
     ys = list(range(len(order)))[::-1]
