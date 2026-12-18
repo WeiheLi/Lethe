@@ -43,7 +43,7 @@ STY = {
     "filter":  dict(color="#56a8e0", ls="-.", marker="o", mfc="none", label="Filter+table"),
     "onoff":   dict(color="#7a7a7a", ls=(0, (1, 1.5)), marker="v", mfc="none", label="On-Off+scan"),
     "cache":   dict(color="#6a3d9a", ls="--", marker="P", label="SLRU/TinyLFU"),
-    "vigilt":  dict(color="#8a3b00", lw=1.6, ls="-", marker="s", ms=3.0, label="Vigil-T", zorder=6),
+    "vigilt":  dict(color="#4a2000", lw=1.4, ls="-", marker="^", ms=3.4, label="Vigil-T", zorder=7),
 }
 ORDER = ["vigil", "vigilb", "stable", "hyper", "pandora", "bloom", "timeout", "filter", "onoff", "cache"]
 MEMS = R.MEMS
@@ -77,7 +77,7 @@ def chosen_rows(rows):
 def fig_acc():
     rows = R.load("acc.txt")
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 172 * PT))
+    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 166 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
               ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
               ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
@@ -112,6 +112,8 @@ def fig_acc():
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
         if met == "aae":
             ax.set_yscale("log")
+            ys = [y for l in ax.get_lines() for y in l.get_ydata() if y > 0]
+            ax.set_ylim(min(ys) / 1.6, max(ys) * 1.6)
         else:
             ax.set_ylim(-0.04, 1.08)
     axs[1][0].set_ylabel("Recall")
@@ -165,7 +167,7 @@ def fig_obs():
 def fig_abl():
     acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
     ref = acc + abl
-    fig = plt.figure(figsize=(242 * PT, 152 * PT))
+    fig = plt.figure(figsize=(242 * PT, 142 * PT))
     ax = fig.add_axes([0.12, 0.6, 0.86, 0.29])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Decaying\nscan"),
@@ -190,7 +192,7 @@ def fig_abl():
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
     sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed.txt")
-    axb = fig.add_axes([0.12, 0.15, 0.23, 0.2]); axc = fig.add_axes([0.46, 0.15, 0.21, 0.2]); axd = fig.add_axes([0.77, 0.15, 0.21, 0.2])
+    axb = fig.add_axes([0.12, 0.17, 0.23, 0.19]); axc = fig.add_axes([0.46, 0.17, 0.21, 0.19]); axd = fig.add_axes([0.77, 0.17, 0.21, 0.19])
     ds = (1, 2, 4, 8)
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if d == 4 else sd, "vigil" if d == 4 else "vigil:--d=%d" % d, m) or 0 for d in ds]
@@ -216,14 +218,16 @@ def fig_abl():
     axd.set_xticks(range(len(rhos))); axd.set_xticklabels(rhos); axd.set_xlabel("(d) $F_1$ score vs. $\\rho$")
     for a in (axb, axc, axd):
         a.grid(axis="x", visible=False)
+        top = max(p.get_height() for p in a.patches) if a.patches else 1
+        a.set_ylim(0, top * 1.15)
     fig.savefig(os.path.join(OUT, "fig9.pdf"))
     print("best fixed grace:", {m: g for m, (v, g) in bestG.items()})
 
 
 def fig_robust():
-    fig = plt.figure(figsize=(506 * PT, 150 * PT))
-    gt = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.77, bottom=0.585, wspace=0.3)
-    gb = fig.add_gridspec(1, 5, left=0.06, right=0.995, top=0.39, bottom=0.16, wspace=0.3)
+    fig = plt.figure(figsize=(506 * PT, 145 * PT))
+    gt = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.77, bottom=0.585, wspace=0.3)
+    gb = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.39, bottom=0.16, wspace=0.3)
     axs = [[fig.add_subplot(gt[0, i]) for i in range(5)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
     sl, sg = R.load("sens_L.txt"), R.load("sens_g.txt")
     acc = R.load("acc.txt")
@@ -270,7 +274,7 @@ def fig_robust():
                 pts.append((m, st.mean(v)))
         ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])
     memaxis(ax, MEMS, {16384: "16K", 262144: "256K", 4194304: "4M"}); ax.set_ylim(-0.04, 1.08); ax.set_yticks([0, 0.5, 1])
-    ax.annotate("(e) Vigil-T, $F_1$, base streams", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    ax.annotate("(e) Vigil-T, $F_1$", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     p = os.path.join(RES, "controlled_w", "summary.txt")
     ctl = defaultdict(dict)
     if os.path.exists(p):

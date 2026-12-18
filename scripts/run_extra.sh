@@ -41,3 +41,6 @@ for rep in 1 2 3; do
   python3 sweep.py --out "$RES/speed_new.txt" --tag rep$rep --streams $BASE --mems 16384,65536,262144,1048576,4194304 --seeds 1 --jobs 1 \
     --methods vigil,onoff,cache:--csplit=0.25
 done
+# The cache started at a count of 1 (the estimate only admits; no false reports), Sec. 6.1
+python3 sweep.py --out "$RES/cache_count1.txt" --streams $BASE,mawi25 --mems $MEMS \
+  --methods cache:--cinit=0+--csplit=0.25,cache:--cinit=0+--csplit=0.4 --jobs $J

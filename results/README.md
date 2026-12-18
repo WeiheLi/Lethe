@@ -32,3 +32,4 @@ version rounds its rank L^2/P down, which can change the order of ties.
 - `speed_new.txt`: update speed of Vigil, On-Off+scan and the cache (sketch share 0.25), one session, three runs.
 - `controlled/summary.txt`, `zipf.txt`, `years.txt`, `acc_mawi_years.txt`, `sens_L.txt`, `sens_g.txt`, `clear.txt`
   include the two new baselines.
+- `cache_count1.txt`: the cache started at a count of 1 (`--cinit 0`), 3 seeds.
