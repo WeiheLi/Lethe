@@ -1,0 +1,1 @@
+method=stable mem=1048576 seed=1 W=576 L=12 g=2 d=2 rho=2 reports=152081 events=545019 tp=152081 precision=1.000000 recall=0.279038 f1=0.436325 aae=0.8572 recall_steady=0.201588 recall_sparse=0.523784 recall_first=0.095557 recall_repeat=0.498969 early=0.000000 buckets=74898 bucket_bytes=14 mops=63.983 secs=1.534 extra=0

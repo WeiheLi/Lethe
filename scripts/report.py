@@ -426,3 +426,34 @@ if __name__ == "__main__":
     for sec in (fns if "all" in SECTIONS else SECTIONS):
         print("#####", sec)
         fns[sec]()
+
+
+def latex_rows(cols):
+    """LaTeX rows of an F1 table; cols is a list of (table, mem) per column group of the eight streams.
+    Bold: best scheme in the column; underline: best baseline (on the rounded values)."""
+    names = {"vigil": "\\lethe{}", "vigilb": "\\letheb{}", "pandora": "Pandora+scan", "stable": "Stable+scan",
+             "hyper": "Hypersistent+scan", "bloom": "Persistent+Bloom", "timeout": "Timeout table",
+             "filter": "Filter+table", "onoff": "On-Off+scan", "cache": "SLRU/TinyLFU"}
+    val = {}
+    for (t, m) in cols:
+        for s in ALL:
+            for sch in names:
+                val[(m, s, sch)] = round(t[(s, m, sch)], 3)
+    out = []
+    for sch in names:
+        parts = []
+        for (t, m) in cols:
+            cells = []
+            for s in ALL:
+                v = val[(m, s, sch)]
+                txt = ("%.3f" % v).lstrip("0") if v < 1 else "1.00"
+                if v == max(val[(m, s, x)] for x in names):
+                    txt = "\\mathbf{%s}" % txt
+                if sch in BASELINES and v == max(val[(m, s, x)] for x in BASELINES):
+                    txt = "\\underline{%s}" % txt
+                cells.append("$%s$" % txt)
+            parts.append(" & ".join(cells))
+        out.append("%-18s & %s\\\\" % (names[sch], "\n                   & ".join(parts)))
+        if sch == "vigilb":
+            out.append("\\midrule")
+    return "\n".join(out)
