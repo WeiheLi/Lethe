@@ -17,7 +17,7 @@ W, H = 243.0, 124.0
 fig = plt.figure(figsize=(W / 72, H / 72))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
 INK = "#1a1a1a"
-PEACH, CORAL = "#f8dfd4", "#e2675a"
+PEACH, CORAL = "#fbe5d5", "#e8762c"
 GREYP, YELLOWP = "#ececec", "#fbf1c0"
 REG_ID, REG_TAU, REG_P, REG_R = "#f6b93b", "#f3a5ae", "#b9dff2", "#d9d9d9"
 GREENP, GREENE, STAGE, TRAP = "#dbe9d4", "#a9c99a", "#3fa7df", "#c8e6b8"
@@ -52,49 +52,57 @@ for i, (n, t) in enumerate(tables):
     ax.text(49, y - 0.1, t, ha="center", va="center", color="white", weight="bold", style="italic", fontsize=5.6, zorder=4)
     TY[i] = y
 
-# ---------------- Registers ----------------
-RX, RW_ = 92, 86
-box(RX, 85, RW_, 37, GREYP, r=5, z=0)
-ax.text(RX + RW_ - 4.5, 103.5, "Registers", rotation=270, ha="center", va="center", weight="bold", fontsize=6.0)
-ax.add_patch(Rectangle((RX + 4, 92), 15, 15, fc="none", ec=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=2))
-ax.add_patch(Rectangle((RX + 7.5, 95.5), 8, 8, fc=REG_R, ec=INK, lw=0.6, zorder=3))
-ax.text(RX + 11.5, 114.5, "$c$", ha="center", va="center", weight="bold", style="italic", fontsize=6.6)
+# ---------------- Registers (rows of the first two tables' arrows) ----------------
+RX, RW_ = 92, 84
+box(RX, 94.5, RW_, 29, GREYP, r=5, z=0)
+ax.text(RX + RW_ - 4.5, 109, "Registers", rotation=270, ha="center", va="center", weight="bold", fontsize=6.0)
 cols = [("$id$", REG_ID, 12), ("$\\tau$", REG_TAU, 8), ("$\\widehat{P}$", REG_P, 8), ("$r$", REG_R, 8)]
-x = RX + 24
+x = RX + 6
 for lab, col, w in cols:
     for k in range(4):
-        ax.add_patch(Rectangle((x, 89 + k * 5.4), w, 5.4, fc=col, ec=INK, lw=0.6, zorder=3))
-    ax.text(x + w / 2, 114.5, lab, ha="center", va="center", weight="bold", fontsize=6.6)
+        ax.add_patch(Rectangle((x, 97 + k * 4.6), w, 4.6, fc=col, ec=INK, lw=0.6, zorder=3))
+    ax.text(x + w / 2, 118.6, lab, ha="center", va="center", weight="bold", fontsize=6.4)
     x += w + 1.2
 REND = x - 1.2
-ax.add_patch(Rectangle((RX + 22.5, 93.6), REND - RX - 21, 6.6, fc="none", ec=RED, lw=0.8, ls=(0, (2.5, 1.5)), zorder=4))
-ax.text((RX + 24 + REND) / 2, 86.6, "two rows", ha="center", va="center", fontsize=5.0)
-arrow(83, TY[0], RX + 22, 104.5); arrow(83, TY[1], RX + 22, 99.5)
+ax.add_patch(Rectangle((RX + 4.5, 105.8), REND - RX - 3, 5.6, fc="none", ec=RED, lw=0.8, ls=(0, (2.5, 1.5)), zorder=4))
+ax.add_patch(Rectangle((REND + 4, 99.5), 12, 12, fc="none", ec=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=2))
+ax.add_patch(Rectangle((REND + 6.5, 102), 7, 7, fc=REG_R, ec=INK, lw=0.6, zorder=3))
+ax.text(REND + 10, 118.6, "$c$", ha="center", va="center", weight="bold", style="italic", fontsize=6.4)
+for i in (0, 1):
+    arrow(83, TY[i], RX + 5.5, TY[i])
 
-# ---------------- the dormancy test ----------------
-box(RX, 66, RW_, 15, YELLOWP, r=4, z=0)
-ax.text(RX + 5, 73.5, "$s'=\\lfloor (s{+}1)/2\\rfloor\\,>$", ha="left", va="center", fontsize=5.9)
-ax.add_patch(Rectangle((RX + 52, 69.3), 30, 8.4, fc="none", ec=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=3))
-ax.text(RX + 67, 73.5, "$\\min(\\widehat{P},L)$", ha="center", va="center", fontsize=6.2, weight="bold")
-arrow(83, TY[3], RX - 0.5, 73.5)
+# ---------------- the dormancy test (the count table's arrow) ----------------
+box(RX, 80, RW_, 13, YELLOWP, r=4, z=0)
+ax.text(RX + 5, TY[3], "$s'=\\lfloor (s{+}1)/2\\rfloor\\,>$", ha="left", va="center", fontsize=5.9)
+ax.add_patch(Rectangle((RX + 52, TY[3] - 4.2), 29, 8.4, fc="none", ec=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=3))
+ax.text(RX + 66.5, TY[3], "$\\min(\\widehat{P},L)$", ha="center", va="center", fontsize=6.2, weight="bold")
+arrow(83, TY[3], RX - 0.4, TY[3])
 
-# ---------------- reports at the controller ----------------
+# ---------------- reports at the controller (the last table's arrow) ----------------
 TX, TW = 182, 59
-ax.add_patch(Rectangle((TX, 112), TW, 10, fc=DARK, ec=DARK, lw=0.6, zorder=2))
+rows = [("$f_1$", "6", "4"), ("$f_1$", "10", "5"), ("\u2026", "\u2026", "\u2026"), ("$f_7$", "389", "81")]
+RH = 9.0
+TOP = 122
+ax.add_patch(Rectangle((TX, TOP - 10), TW, 10, fc=DARK, ec=DARK, lw=0.6, zorder=2))
 cx = (TX + 9.5, TX + 29.5, TX + 49.5)
 for xx, t in zip(cx, ("Key", "$\\tau{+}g$", "$\\widehat{P}$")):
-    ax.text(xx, 117, t, ha="center", va="center", color="white", weight="bold", fontsize=6.2, zorder=3)
-rows = [("$f_1$", "6", "4"), ("$f_1$", "10", "5"), ("\u2026", "\u2026", "\u2026"), ("$f_7$", "389", "81")]
+    ax.text(xx, TOP - 5, t, ha="center", va="center", color="white", weight="bold", fontsize=6.2, zorder=3)
+ys = []
 for i, r in enumerate(rows):
-    y = 107 - i * 9.5
-    ax.add_patch(Rectangle((TX, y - 4.75), TW, 9.5, fc="white", ec=INK, lw=0.5, zorder=2))
+    y = TOP - 10 - RH / 2 - i * RH; ys.append(y)
+    ax.add_patch(Rectangle((TX, y - RH / 2), TW, RH, fc="white", ec=INK, lw=0.5, zorder=2))
     for xx, t in zip(cx, r):
         ax.text(xx, y, t, ha="center", va="center", weight="bold", fontsize=6.0, zorder=3)
 for xx in (TX + 19.5, TX + 39.5):
-    ax.plot([xx, xx], [112 - 4 * 9.5, 122], color=INK, lw=0.5, zorder=3)
-ax.add_patch(Rectangle((TX + 0.4, 107 - 9.5 - 4.4), TW - 0.8, 8.8, fc="none", ec=RED, lw=0.9, zorder=4))
-ax.text(TX + TW / 2, 69, "controller: digests", ha="center", va="center", fontsize=5.4, style="italic")
-arrow(REND + 0.5, 96.9, TX - 0.5, 97.5)
+    ax.plot([xx, xx], [TOP - 10 - 4 * RH, TOP], color=INK, lw=0.5, zorder=3)
+ax.text(TX + TW / 2, TOP - 10 - 4 * RH - 4.5, "controller: digests", ha="center", va="center", fontsize=5.4, style="italic")
+# the flag table marks a due entry and emits its digest: a straight arrow under the panels, up into the table
+yd = TY[5]
+ax.plot([83, TX - 6], [yd, yd], color=INK, lw=0.7, zorder=5)
+arrow(TX - 6, yd, TX - 6, ys[0] - 0.01, lw=0.7)
+ax.plot([TX - 6, TX - 6], [yd, ys[0]], color=INK, lw=0.7, zorder=5)
+arrow(TX - 6, ys[0], TX - 0.5, ys[0], lw=0.7)
+ax.add_patch(Rectangle((TX + 0.4, ys[0] - RH / 2 + 0.4), TW - 0.8, RH - 0.8, fc="none", ec=RED, lw=0.9, zorder=4))
 
 # ---------------- the pipeline ----------------
 def pipe(x0, title):
