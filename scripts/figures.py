@@ -528,8 +528,39 @@ def fig_model():
     fig.savefig(os.path.join(OUT, "fig7.pdf"))
 
 
+def fig_large():
+    """Sec. 7.2: larger budgets, 512 KB to 4 MB. (a) mean F1 over the eight streams; (b) gain of Vigil over the
+    best baseline at each point (grey: each stream)."""
+    rows = R.load("acc.txt")
+    tb = R.scheme_table(rows)
+    MS = [524288, 1048576, 2097152, 4194304]
+    LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
+    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(242 * PT, 98 * PT))
+    for sch in ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]:
+        ys = [st.mean(tb[(s, m, sch)] for s in R.ALL) for m in MS]
+        ax.plot(MS, ys, **thin(sch))
+    memaxis(ax, MS, LB); ax.set_ylim(0.15, 1.04); ax.set_ylabel("Mean $F_1$")
+    ax.annotate("(a) Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    for s_ in R.ALL:
+        g = [100 * (tb[(s_, m, "vigil")] - max(tb[(s_, m, b)] for b in R.BASELINES)) / max(tb[(s_, m, b)] for b in R.BASELINES) for m in MS]
+        ax2.plot(MS, g, color="#c9ced6", lw=0.6, zorder=1)
+    for sch in ("vigil", "vigilb"):
+        g = [st.mean(100 * (tb[(s_, m, sch)] - max(tb[(s_, m, b)] for b in R.BASELINES)) / max(tb[(s_, m, b)] for b in R.BASELINES) for s_ in R.ALL) for m in MS]
+        ax2.plot(MS, g, **thin(sch))
+    ax2.axhline(0, color="k", lw=0.6, zorder=2)
+    memaxis(ax2, MS, LB); ax2.set_ylabel("Gain (%)")
+    ax2.annotate("(b) Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    from matplotlib.lines import Line2D
+    leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]
+    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
+    fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.02),
+               fontsize=5.8, handlelength=2.0, columnspacing=0.8, handletextpad=0.3)
+    fig.subplots_adjust(left=0.115, right=0.985, top=0.73, bottom=0.2, wspace=0.34)
+    fig.savefig(os.path.join(OUT, "fig_large.pdf"))
+
+
 if __name__ == "__main__":
-    fns = {"obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "tofino": fig_tofino, "tput": fig_tput}
+    fns = {"large": fig_large, "obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "tofino": fig_tofino, "tput": fig_tput}
     for f in FIGS:
         try:
             fns[f]()
