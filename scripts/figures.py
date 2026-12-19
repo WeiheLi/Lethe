@@ -59,6 +59,22 @@ def memaxis(ax, mems=MEMS, labels=KB):
     ax.set_xlim(mems[0] / 1.45, mems[-1] * 1.45)
 
 
+
+def gain_bars(ax, gains, ms, labels):
+    """Grouped bars: mean F1 gain (%) of Vigil and Vigil-B over the best baseline at each budget, values on top."""
+    xs = list(range(len(ms)))
+    top = 0
+    for j, sch in enumerate(("vigil", "vigilb")):
+        vals = [st.mean([g for (ss, mm), g in gains[sch].items() if mm == m]) for m in ms]
+        pos = [x + (j - 0.5) * 0.4 for x in xs]
+        ax.bar(pos, vals, width=0.4, color=STY[sch]["color"], edgecolor="none", zorder=2)
+        for x, v in zip(pos, vals):
+            ax.text(x, v + 1.5 if v >= 0 else 1.5, "%d" % round(v), ha="center", va="bottom", fontsize=5.6, zorder=3)
+        top = max(top, max(vals))
+    ax.axhline(0, color="k", lw=0.6, zorder=2)
+    ax.set_xticks(xs); ax.set_xticklabels([labels[m] for m in ms]); ax.set_xlim(-0.6, len(ms) - 0.4)
+    ax.set_ylim(min(0, -0.05 * top), top * 1.25); ax.grid(axis="x", visible=False)
+
 def chosen_rows(rows):
     """rows of each scheme, with the timeout table and filter+table at their better hold per point."""
     by = defaultdict(list)
@@ -147,19 +163,10 @@ def fig_acc():
                 continue
             for sch in ("vigil", "vigilb"):
                 gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - max(vals)) / max(vals)
-    for s_ in R.ALL:
-        pts = sorted((m, g) for (ss, m), g in gains["vigil"].items() if ss == s_)
-        ax.plot([q[0] for q in pts], [q[1] for q in pts], color="#c9ced6", lw=0.6, zorder=1)
-    for sch in ("vigil", "vigilb"):
-        pts = [(m, st.mean([g for (ss, mm), g in gains[sch].items() if mm == m])) for m in MS
-               if any(mm == m for (ss, mm) in gains[sch])]
-        ax.plot([q[0] for q in pts], [q[1] for q in pts], **STY[sch])
-    ax.axhline(0, color="k", lw=0.6, zorder=2)
-    memaxis(ax, MS, LB); ax.set_ylim(-20, 240)
+    gain_bars(ax, gains, MS, LB)
+    ax.set_ylabel("Gain (%)", labelpad=1)
     ax.annotate("(e) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
                 textcoords="offset points", ha="center", va="top")
-    ax.annotate("Vigil: +51% on average", xy=(0.04, 0.96), xycoords="axes fraction", ha="left", va="top",
-                fontsize=6.3, color=STY["vigil"]["color"])
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg for k in [None]][:0]
@@ -169,7 +176,7 @@ def fig_acc():
         h.append(Line2D([], [], **kw))
     l = [STY[k2]["label"] for k2 in leg]
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.062, right=0.982, top=0.82, bottom=0.13, hspace=0.66, wspace=0.3)
+    fig.subplots_adjust(left=0.062, right=0.985, top=0.82, bottom=0.13, hspace=0.66, wspace=0.38)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -541,15 +548,14 @@ def fig_large():
         ax.plot(MS, ys, **thin(sch))
     memaxis(ax, MS, LB); ax.set_ylim(0.15, 1.04); ax.set_ylabel("Mean $F_1$")
     ax.annotate("(a) Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    gains = defaultdict(dict)
     for s_ in R.ALL:
-        g = [100 * (tb[(s_, m, "vigil")] - max(tb[(s_, m, b)] for b in R.BASELINES)) / max(tb[(s_, m, b)] for b in R.BASELINES) for m in MS]
-        ax2.plot(MS, g, color="#c9ced6", lw=0.6, zorder=1)
-    for sch in ("vigil", "vigilb"):
-        g = [st.mean(100 * (tb[(s_, m, sch)] - max(tb[(s_, m, b)] for b in R.BASELINES)) / max(tb[(s_, m, b)] for b in R.BASELINES) for s_ in R.ALL) for m in MS]
-        ax2.plot(MS, g, **thin(sch))
-    ax2.axhline(0, color="k", lw=0.6, zorder=2)
-    memaxis(ax2, MS, LB); ax2.set_ylabel("Gain (%)")
-    ax2.annotate("(b) Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+        for m in MS:
+            best = max(tb[(s_, m, b_)] for b_ in R.BASELINES)
+            for sch in ("vigil", "vigilb"):
+                gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - best) / best
+    gain_bars(ax2, gains, MS, LB); ax2.set_ylabel("$F_1$ gain (%)", labelpad=1)
+    ax2.annotate("(b) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
