@@ -1,0 +1,1 @@
+method=pandora mem=204800 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=2192 events=6530 tp=2192 precision=1.000000 recall=0.335681 f1=0.502637 aae=11.9886 recall_steady=0.754670 recall_sparse=0.276934 recall_first=0.326425 recall_repeat=0.340769 early=0.000000 buckets=14628 bucket_bytes=14 mops=61.075 secs=1.909 extra=0

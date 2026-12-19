@@ -28,3 +28,4 @@ Numbering follows the KDD version of the paper.
 | `acc_kb50_rows.txt` (`scripts/rows_tuned.py`) | baselines and Vigil with 1 and 4 rows, Sec. 7.1, App. H |
 | `acc_kb50_adaptive.txt`, `acc_adaptive.txt` (`scripts/adaptive_cmp.py`) | adaptive timeout table, Sec. 7.1, App. H |
 | (`scripts/stats_kb50.py` on `acc_kb50.txt`) | per-seed wins and bootstrap interval, Sec. 7.1 |
+| `matches/*.out` (`scripts/run_matches.sh`, `scripts/item_recall.py`; the per-event flags `*.bin` are rebuilt, not kept) | items counted once, bootstrap over time segments, Sec. 7.1, App. J |

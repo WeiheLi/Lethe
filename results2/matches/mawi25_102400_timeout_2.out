@@ -1,0 +1,1 @@
+method=timeout mem=102400 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=1598 events=51323 tp=1598 precision=1.000000 recall=0.031136 f1=0.060392 aae=23.7685 recall_steady=0.247130 recall_sparse=0.017079 recall_first=0.049239 recall_repeat=0.023626 early=0.000000 buckets=7876 bucket_bytes=13 mops=75.196 secs=2.714 extra=0

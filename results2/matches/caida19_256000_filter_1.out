@@ -1,0 +1,1 @@
+method=filter mem=256000 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=7396 events=55845 tp=5275 precision=0.713223 recall=0.094458 f1=0.166822 aae=7.2040 recall_steady=0.227093 recall_sparse=0.067775 recall_first=0.105913 recall_repeat=0.086674 early=0.000000 buckets=11814 bucket_bytes=13 mops=53.779 secs=6.912 extra=0
