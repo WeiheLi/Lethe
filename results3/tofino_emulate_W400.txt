@@ -1,3 +1,4 @@
+stream=webdocs W=400 L=80 g=8 rowsize=4096 rule_reports=1230 p4_reports=1230 identical=1 resubmitted=11979 rule_taken=11979
 stream=github W=400 L=80 g=8 rowsize=4096 rule_reports=11615 p4_reports=11615 identical=1 resubmitted=75575 rule_taken=75575
 stream=caida15 W=400 L=80 g=8 rowsize=4096 rule_reports=8233 p4_reports=8233 identical=1 resubmitted=69780 rule_taken=69780
 stream=caida16 W=400 L=80 g=8 rowsize=4096 rule_reports=4826 p4_reports=4826 identical=1 resubmitted=29936 rule_taken=29936
