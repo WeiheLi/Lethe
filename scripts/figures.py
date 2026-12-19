@@ -195,7 +195,7 @@ def fig_abl():
     fig = plt.figure(figsize=(242 * PT, 142 * PT))
     ax = fig.add_axes([0.12, 0.6, 0.86, 0.29])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
-             ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Decaying\nscan"),
+             ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
              ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity")]
     mems = (65536, 262144, 1048576); cols = ("#f4b183", "#e8762c", "#8a3b00")
     # the best fixed grace at each budget, against Vigil with the same seed (1)
@@ -217,7 +217,7 @@ def fig_abl():
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
     sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed.txt")
-    axb = fig.add_axes([0.12, 0.17, 0.23, 0.19]); axc = fig.add_axes([0.46, 0.17, 0.21, 0.19]); axd = fig.add_axes([0.77, 0.17, 0.21, 0.19])
+    axb = fig.add_axes([0.12, 0.17, 0.22, 0.19]); axc = fig.add_axes([0.44, 0.17, 0.2, 0.19]); axd = fig.add_axes([0.73, 0.17, 0.255, 0.19])
     ds = (1, 2, 4, 8)
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if d == 4 else sd, "vigil" if d == 4 else "vigil:--d=%d" % d, m) or 0 for d in ds]
@@ -239,7 +239,7 @@ def fig_abl():
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if r == "2" else sr, "vigil" if r == "2" else "vigil:--rho=%s" % r, m) or 0 for r in rhos]
         axd.bar([k + (j - 1) * 0.27 for k in range(len(rhos))], v, width=0.27, color=cols[j])
-    axd.tick_params(axis="x", labelsize=5.5)
+    axd.tick_params(axis="x", labelsize=6)
     axd.set_xticks(range(len(rhos))); axd.set_xticklabels(rhos); axd.set_xlabel("(d) $F_1$ score vs. $\\rho$")
     for a in (axb, axc, axd):
         a.grid(axis="x", visible=False)
@@ -360,7 +360,7 @@ def fig_tput():
     names = [("webdocs", "WebD."), ("github", "GitHub"), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
              ("caida19", "C-19"), ("mawi19", "M-19")]
     kinds = [("exact", "Exact (scan)", "#9aa3ad"), ("exactwheel", "Exact (wheel)", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
-    axb = fig.add_axes([0.10, 0.16, 0.37, 0.19]); axc = fig.add_axes([0.61, 0.16, 0.37, 0.19])
+    axb = fig.add_axes([0.10, 0.20, 0.37, 0.16]); axc = fig.add_axes([0.61, 0.20, 0.37, 0.16])
     for j, (meth, lab, col) in enumerate(kinds):
         sp, pt = [], []
         for s, _ in names:
@@ -371,9 +371,9 @@ def fig_tput():
         axb.bar(xs, sp, width=0.27, color=col, edgecolor="none", label=lab)
         axc.bar(xs, pt, width=0.27, color=col, edgecolor="none")
     for a, lab in ((axb, "(b) Speed at 1 MB (Mops)"), (axc, "(c) Boundary pass (ms)")):
-        a.set_xticks(range(len(names))); a.set_xticklabels([n for _, n in names], fontsize=5.2, rotation=45, ha="right", rotation_mode="anchor")
+        a.set_xticks(range(len(names))); a.set_xticklabels([n for _, n in names], fontsize=6, rotation=45, ha="right", rotation_mode="anchor")
         a.grid(axis="x", visible=False); a.set_xlim(-0.6, len(names) - 0.4)
-        a.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -18), textcoords="offset points", ha="center", va="top")
+        a.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -21), textcoords="offset points", ha="center", va="top")
     axb.set_ylim(0, max(p.get_height() for p in axb.patches) * 1.15)
     axc.set_yscale("log"); axc.set_ylim(0.005, 400)
     axb.legend(loc="lower center", bbox_to_anchor=(1.12, 1.04), ncol=3, frameon=False, fontsize=6.3, handlelength=1.2, columnspacing=1.0, borderaxespad=0)
