@@ -75,31 +75,45 @@ def chosen_rows(rows):
     return {k: v[1] for k, v in best.items()}
 
 
+# Fig. 5: the baselines that are the best one at five or more points; the
+# precision panel adds the two that report falsely but are never best
+ACC_MAIN = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout"]
+ACC_PREC = ["vigil", "vigilb", "cache", "filter", "hyper", "onoff"]
+
+
+def thin(sch):
+    """baselines drawn lighter, so Vigil and Vigil-B stand out"""
+    st_ = dict(STY[sch])
+    if sch not in ("vigil", "vigilb"):
+        st_.update(lw=0.9, ms=2.6, alpha=0.9)
+    return st_
+
+
 def fig_acc():
     rows = R.load("acc.txt")
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 166 * PT))
+    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 152 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
               ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
               ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
     for ax, (_, ss, title) in zip(axs[0], panels):
-        for sch in ORDER:
+        for sch in ACC_MAIN:
             xs, ys, es = [], [], []
             for m in MEMS:
                 v = [float(r["f1"]) for s in ss for r in ch.get((s, m, sch), [])]
                 if v:
                     xs.append(m); ys.append(st.mean(v)); es.append(st.pstdev(v))
             if len(ss) > 1:
-                ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **STY[sch])
+                ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **thin(sch))
             else:
-                ax.plot(xs, ys, **STY[sch])
+                ax.plot(xs, ys, **thin(sch))
         memaxis(ax); ax.set_ylim(-0.07, 1.1)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
             ("recall_repeat", "(h) Recall, repeated vanishes"), ("precision", "(i) Precision"), ("aae", "(j) AAE (windows)")]
     for ax, (met, title) in zip(axs[1], mets):
-        for sch in ORDER:
+        for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             xs, ys = [], []
             for m in MEMS:
                 v = [st.mean(float(r[met]) for r in ch[(s, m, sch)]) for s in R.ALL if (s, m, sch) in ch]
@@ -108,7 +122,7 @@ def fig_acc():
                          if (s, m, sch) in ch and any(float(r["tp"]) > 0 for r in ch[(s, m, sch)])]
                 if v:
                     xs.append(m); ys.append(st.mean(v))
-            ax.plot(xs, ys, **STY[sch])
+            ax.plot(xs, ys, **thin(sch))
         memaxis(ax)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
         if met == "aae":
@@ -142,9 +156,18 @@ def fig_acc():
     memaxis(ax); ax.set_ylim(-30, 260)
     ax.annotate("(e) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
                 textcoords="offset points", ha="center", va="top")
-    h, l = axs[0][0].get_legend_handles_labels()
+    ax.annotate("Vigil: +51%\n(mean, $\\leq$256 KB)", xy=(0.97, 0.5), xycoords="axes fraction", ha="right", va="top",
+                fontsize=6.3, color=STY["vigil"]["color"])
+    from matplotlib.lines import Line2D
+    leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper", "onoff"]
+    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg for k in [None]][:0]
+    h = []
+    for k2 in leg:
+        kw = {k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}
+        h.append(Line2D([], [], **kw))
+    l = [STY[k2]["label"] for k2 in leg]
     fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.055, right=0.982, top=0.835, bottom=0.12, hspace=0.62, wspace=0.3)
+    fig.subplots_adjust(left=0.055, right=0.982, top=0.82, bottom=0.13, hspace=0.66, wspace=0.3)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -192,7 +215,7 @@ def fig_obs():
 def fig_abl():
     acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
     ref = acc + abl
-    fig = plt.figure(figsize=(242 * PT, 142 * PT))
+    fig = plt.figure(figsize=(242 * PT, 134 * PT))
     ax = fig.add_axes([0.12, 0.6, 0.86, 0.29])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
@@ -340,8 +363,8 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 162 * PT))
-    ax = fig.add_axes([0.31, 0.585, 0.64, 0.405])
+    fig = plt.figure(figsize=(242 * PT, 150 * PT))
+    ax = fig.add_axes([0.31, 0.6, 0.64, 0.39])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
     ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
@@ -360,7 +383,7 @@ def fig_tput():
     names = [("webdocs", "WebD."), ("github", "GitHub"), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
              ("caida19", "C-19"), ("mawi19", "M-19")]
     kinds = [("exact", "Exact (scan)", "#9aa3ad"), ("exactwheel", "Exact (wheel)", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
-    axb = fig.add_axes([0.10, 0.20, 0.37, 0.16]); axc = fig.add_axes([0.61, 0.20, 0.37, 0.16])
+    axb = fig.add_axes([0.10, 0.235, 0.37, 0.14]); axc = fig.add_axes([0.61, 0.235, 0.37, 0.14])
     for j, (meth, lab, col) in enumerate(kinds):
         sp, pt = [], []
         for s, _ in names:
@@ -416,7 +439,7 @@ def draw_long(ax, which, data, title):
 def fig_tofino():
     acc = R.load("acc.txt"); vt = R.load("vigilt.txt")
     ch = chosen_rows(acc)
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 114 * PT))
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 104 * PT))
     def mean_sch(sch, m):
         if sch == "vigilt":
             v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]
