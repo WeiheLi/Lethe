@@ -128,7 +128,7 @@ def fig_acc():
         memaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
-    mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
+    mets = [("recall", "(f) Recall, all vanishes"), ("recall_first", "(g) Recall, first vanishes"),
             ("recall_repeat", "(h) Recall, repeated vanishes"), ("precision", "(i) Precision"), ("aae", "(j) AAE (windows)")]
     for ax, (met, title) in zip(axs[1], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
