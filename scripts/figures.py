@@ -41,6 +41,8 @@ STY = {
     "bloom":   dict(color="#e0b000", ls=":", marker="D", mfc="none", label="Persistent+Bloom"),
     "timeout": dict(color="#222222", ls=":", marker="x", label="Timeout table"),
     "filter":  dict(color="#56a8e0", ls="-.", marker="o", mfc="none", label="Filter+table"),
+    "vigil_d1": dict(color="#9dc3e6", lw=1.6, ls="-", marker="o", ms=3.0, label="Vigil, 1 row", zorder=5),
+    "vigil_d4": dict(color="#2e5c8a", lw=1.6, ls="-", marker="o", ms=3.0, label="Vigil, 4 rows", zorder=5),
     "vigilsimd": dict(color="#f4b183", lw=1.6, ls="-", marker="D", ms=3.0, label="Vigil (SIMD)", zorder=5),
     "onoff":   dict(color="#7a7a7a", ls=(0, (1, 1.5)), marker="v", mfc="none", label="On-Off+scan"),
     "cache":   dict(color="#6a3d9a", ls="--", marker="P", label="SLRU/TinyLFU"),
@@ -373,15 +375,17 @@ def fig_tput():
     """Throughput (Sec. 7.5): (a) update speed of every scheme, median of three runs, mean over the base
     streams and five budgets (one session, speed_all.txt); (b), (c) the exact table, scanning or with a timer
     wheel, against Vigil at 1 MB on each base stream (exact.txt): update speed and median window-boundary pass."""
-    rows = R.load("speed_all2.txt") or R.load("speed_all.txt")
+    rows = R.load("speed_kb50.txt") or R.load("speed_all2.txt") or R.load("speed_all.txt")
     g = defaultdict(list)
+    alias = {"vigil:--d=1": "vigil_d1", "vigil:--d=4": "vigil_d4", "cache:--csplit=0.25": "cache"}
     for r in rows:
-        g[(r["variant"].split(":")[0], r["stream"], int(r["mem"]))].append(float(r["mops"]))
+        v = r["variant"]
+        g[(alias.get(v, v.split(":")[0] if v.startswith("cache") else v), r["stream"], int(r["mem"]))].append(float(r["mops"]))
     per = defaultdict(list)
     for (sch, s, m), v in g.items():
         if ":" not in sch:
             per[sch].append(st.median(v))
-    order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
+    order = [k for k in ["vigil", "vigil_d1", "vigil_d4", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
     fig = plt.figure(figsize=(242 * PT, 104 * PT))
     ax = fig.add_axes([0.3, 0.2, 0.66, 0.77])
     ys = list(range(len(order)))[::-1]
