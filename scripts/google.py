@@ -27,7 +27,7 @@ EVENTS = os.environ.get("EVENTS", "/home/user/exp/events")
 NAME, W, L, G = "google", 576, 12, 2
 T0, WIN = 600_000_000, 300_000_000
 CAUSES = ["gap", "finish", "kill", "abnormal", "gone"]
-METHODS = ["vigil", "vigilb", "pandora", "stable", "hyper", "bloom",
+METHODS = ["vigil", "vigilb", "pandora", "stable", "lasso", "hyper", "bloom",
            "timeout:--hold=1", "timeout:--hold=2", "filter:--hold=1", "filter:--hold=2",
            "vigil:--cap", "vigilb:--cap", "onoff", "cache:--csplit=0.25", "cache:--csplit=0.4"]
 

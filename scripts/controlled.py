@@ -19,7 +19,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BIN = os.path.join(HERE, "..", "bin")
 STREAMS = os.environ.get("STREAMS", "/home/user/exp/streams")
 EVENTS = os.environ.get("EVENTS", "/home/user/exp/events")
-METHODS = ["vigil", "vigilb", "pandora", "stable", "hyper", "bloom",
+METHODS = ["vigil", "vigilb", "pandora", "stable", "lasso", "hyper", "bloom",
            "timeout:--hold=1", "timeout:--hold=2", "filter:--hold=1", "filter:--hold=2",
            "onoff", "cache:--csplit=0.25", "cache:--csplit=0.4"]
 
