@@ -22,17 +22,18 @@
 // ---------------------------------------------------------------- Pandora
 class PandoraScan {
 public:
-    static constexpr int ROWS = 2, DEFAULT_VALUE = 50;
+    static constexpr int MAXROWS = 8, DEFAULT_VALUE = 50;
+    int ROWS = 2;
     static constexpr double BYTES = 14;   // key 8, count 2, cold 2, window/flags 2
     struct B { uint64_t id; uint16_t count, cold; uint16_t tau; uint8_t status, rep; };
     int L, g;
     uint32_t width, M;
-    uint64_t hs[ROWS];
+    uint64_t hs[MAXROWS];
     std::vector<B> t;
     Rng rng;
     bool clear = false;         // release a reported entry at once (a check of the default)
-    PandoraScan(uint64_t mem, int L_, int g_, uint64_t seed, double share = 1.0)
-        : L(L_), g(g_), rng(seed ^ 0x50414E44) {
+    PandoraScan(uint64_t mem, int L_, int g_, uint64_t seed, double share = 1.0, int rows = 2)
+        : ROWS(std::max(1, std::min(MAXROWS, rows))), L(L_), g(g_), rng(seed ^ 0x50414E44) {
         width = (uint32_t)((double)mem * share / (BYTES * ROWS)); if (width < 1) width = 1;
         M = width * ROWS;
         t.assign(M, B{0, 0, 0, 0, 0, 0});
@@ -45,7 +46,7 @@ public:
     }
     VG_INLINE void install(B& b, uint64_t k, int c) { b = B{k, 1, 0, (uint16_t)c, 1, 0}; }
     VG_INLINE void arrive(uint64_t k, int c, Sink&) {
-        uint32_t idx[ROWS];
+        uint32_t idx[MAXROWS];
         for (int i = 0; i < ROWS; i++) {
             idx[i] = (uint32_t)i * width + hidx(k, hs[i], width);
             B& b = t[idx[i]];
@@ -82,16 +83,18 @@ public:
 // ---------------------------------------------------------------- Stable-Sketch
 class StableScan {
 public:
-    static constexpr int ROWS = 2;
+    static constexpr int MAXROWS = 8;
+    int ROWS = 2;
     static constexpr double BYTES = 14;   // key 8, count 2, stable 2, window/flags 2
     struct B { uint64_t id; uint16_t count, stable; uint16_t tau; uint8_t status, rep; };
     int L, g;
     uint32_t width, M;
-    uint64_t hs[ROWS];
+    uint64_t hs[MAXROWS];
     std::vector<B> t;
     Rng rng;
     bool clear = false;
-    StableScan(uint64_t mem, int L_, int g_, uint64_t seed) : L(L_), g(g_), rng(seed ^ 0x53544142) {
+    StableScan(uint64_t mem, int L_, int g_, uint64_t seed, int rows = 2)
+        : ROWS(std::max(1, std::min(MAXROWS, rows))), L(L_), g(g_), rng(seed ^ 0x53544142) {
         width = (uint32_t)((double)mem / (BYTES * ROWS)); if (width < 1) width = 1;
         M = width * ROWS;
         t.assign(M, B{0, 0, 0, 0, 0, 0});
@@ -103,7 +106,7 @@ public:
         for (int i = 0; i < ROWS; i++) __builtin_prefetch(&t[(uint32_t)i * width + hidx(k, hs[i], width)], 1);
     }
     VG_INLINE void arrive(uint64_t k, int c, Sink&) {
-        uint32_t idx[ROWS];
+        uint32_t idx[MAXROWS];
         for (int i = 0; i < ROWS; i++) {
             idx[i] = (uint32_t)i * width + hidx(k, hs[i], width);
             B& b = t[idx[i]];
@@ -260,8 +263,8 @@ public:
     uint64_t bh[3];
     std::vector<std::vector<uint64_t>> bf;
     int cur = -1;
-    PersistentBloom(uint64_t mem, int L, int g_, uint64_t seed)
-        : pan(mem, L, g_, seed, 0.5), g(g_), ring(g_ + 1) {
+    PersistentBloom(uint64_t mem, int L, int g_, uint64_t seed, int rows = 2)
+        : pan(mem, L, g_, seed, 0.5, rows), g(g_), ring(g_ + 1) {
         const uint64_t bfb = mem - mem / 2;
         mbits = std::max<uint32_t>(64, (uint32_t)(bfb / ring * 8));
         bf.assign(ring, std::vector<uint64_t>((mbits + 63) / 64, 0));
@@ -348,6 +351,59 @@ public:
             if (b.P < L) { if (climbers_expire && s >= g) b = B{0, 0, 0, 0}; continue; }
             if (!b.r) { if (s >= g) { out(b.id, c, b.P); b.r = 1; if (hold <= 0) b = B{0, 0, 0, 0}; } continue; }
             if ((double)s > hold * b.P) b = B{0, 0, 0, 0};
+        }
+    }
+};
+
+// ---------------------------------------------------------------- adaptive timeout table
+// The timeout table with a per-item timeout in the spirit of accrual failure
+// detectors: each entry also keeps the window it was installed in, so its mean
+// gap between arrival windows is (tau - first) / (P - 1); a climber expires,
+// and a reported entry is released, once its silence exceeds max(g, k * gap).
+// An established, unreported entry is reported at silence g, as in every scheme.
+class AdaptiveTimeout {
+public:
+    struct __attribute__((packed)) B { uint64_t id; uint16_t P; uint16_t tau; uint16_t first; uint8_t r; };
+    int d, L, g; double k;
+    uint32_t M, R;
+    uint64_t hs[16];
+    std::vector<B> t;
+    AdaptiveTimeout(uint64_t mem, int d_, int L_, int g_, double k_, uint64_t seed)
+        : d(d_), L(L_), g(g_), k(k_) {
+        M = (uint32_t)((double)mem / sizeof(B)); if (M < (uint32_t)d) M = d;
+        M -= M % d; R = M / d;
+        t.assign(M, B{0, 0, 0, 0, 0});
+        for (int i = 0; i < d; i++) hs[i] = hseed(seed, 0x41444150, i);
+    }
+    uint32_t buckets() const { return M; }
+    double bucket_bytes() const { return sizeof(B); }
+    VG_INLINE void prefetch(uint64_t key) const {
+        for (int i = 0; i < d; i++) __builtin_prefetch(&t[(uint32_t)i * R + hidx(key, hs[i], R)], 1);
+    }
+    VG_INLINE void arrive(uint64_t key, int c, Sink&) {
+        B* e = nullptr;
+        for (int i = 0; i < d; i++) {
+            B& b = t[(uint32_t)i * R + hidx(key, hs[i], R)];
+            if (b.P && b.id == key) {
+                b.r = 0;
+                if (b.tau != (uint16_t)c) { b.P++; b.tau = (uint16_t)c; }
+                return;
+            }
+            if (!b.P && !e) e = &b;
+        }
+        if (e) *e = B{key, 1, (uint16_t)c, (uint16_t)c, 0};
+    }
+    VG_INLINE double timeout(const B& b) const {
+        const double gap = b.P > 1 ? (double)(uint16_t)(b.tau - b.first) / (b.P - 1) : 1.0;
+        return std::max((double)g, k * gap);
+    }
+    void close(int c, Sink& out) {
+        for (auto& b : t) {
+            if (!b.P) continue;
+            const int s = (uint16_t)((uint16_t)c - b.tau);
+            if (b.P < L) { if (s >= timeout(b)) b = B{0, 0, 0, 0, 0}; continue; }
+            if (!b.r) { if (s >= g) { out(b.id, c, b.P); b.r = 1; } continue; }
+            if (s > timeout(b)) b = B{0, 0, 0, 0, 0};
         }
     }
 };

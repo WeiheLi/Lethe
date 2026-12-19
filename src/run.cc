@@ -117,11 +117,12 @@ int main(int argc, char** argv) {
     else if (m == "vigilcl") { VigilCL x(a.mem, a.L, a.g, a.W, a.rho, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "onoff") { OnOffScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "cache") { CacheTinyLFU x(a.mem, a.d, a.L, a.g, a.hold > 0 ? (int)a.hold : 32, a.seed, a.csplit, a.age); x.init = a.cinit; secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
-    else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed, 1.0, a.d); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed, a.d); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "hyper") { HyperScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "bloom") { PersistentBloom x(a.mem, a.L, a.g, a.seed); x.pan.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
+    else if (m == "bloom") { PersistentBloom x(a.mem, a.L, a.g, a.seed, a.d); x.pan.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "timeout") { TimeoutTable x(a.mem, a.d, a.L, a.g, a.clear ? 0.0 : (a.hold > 0 ? a.hold : 2.0), a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
+    else if (m == "adaptive") { AdaptiveTimeout x(a.mem, a.d, a.L, a.g, a.hold > 0 ? a.hold : 4.0, a.seed); secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "filter") { FilterTable x(a.mem, a.d, a.L, a.g, a.clear ? 0.0 : (a.hold > 0 ? a.hold : 2.0), a.seed, a.split, a.thr, a.frows); secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
     else if (m == "exact" || m == "exactwheel") {
         const uint64_t dist = a.distinct ? a.distinct : count_distinct(s);
