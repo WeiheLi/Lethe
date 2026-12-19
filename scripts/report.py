@@ -67,8 +67,23 @@ def best_baseline(t, s, m):
     return max(vals) if vals else (None, None)
 
 
-def accuracy():
-    rows = load("acc.txt")
+def accuracy(fname="acc.txt", mems=None, cut=262144):
+    global MEMS
+    saved = MEMS
+    if mems:
+        MEMS = mems
+    try:
+        return _accuracy(fname, cut)
+    finally:
+        MEMS = saved
+
+
+def accuracy_kb50():
+    return accuracy("acc_kb50.txt", [51200 * i for i in range(1, 7)], 307200)
+
+
+def _accuracy(fname, cut):
+    rows = load(fname)
     t = scheme_table(rows)
     streams = [s for s in ALL if any((s, m, "vigil") in t for m in MEMS)]
     print("streams with results:", streams)
@@ -84,7 +99,7 @@ def accuracy():
             g = (t[(s, m, "vigil")] - bb) / bb if bb > 0 else float("inf")
             gb = (t[(s, m, "vigilb")] - bb) / bb if bb > 0 and (s, m, "vigilb") in t else None
             lines.append((s, m, t[(s, m, "vigil")], t.get((s, m, "vigilb")), bb, bn, g, gb))
-            (gains_small if m <= 262144 else gains_large).append(g)
+            (gains_small if m <= cut else gains_large).append(g)
     for l in lines:
         print("%-8s %8d vigil %.3f vigilb %.3f best %.3f (%s) gain %+.1f%% gainB %+.1f%%" %
               (l[0], l[1], l[2], l[3] or 0, l[4], l[5], 100 * l[6], 100 * (l[7] or 0)))
@@ -92,13 +107,13 @@ def accuracy():
     if fin:
         print("up to 256KB: mean gain %.1f%%, median %.1f%%, max %.2fx, min %.1f%% over %d points" %
               (100 * st.mean(fin), 100 * st.median(fin), 1 + max(fin), 100 * min(fin), len(fin)))
-        abs_small = [l[2] - l[4] for l in lines if l[1] <= 262144]
+        abs_small = [l[2] - l[4] for l in lines if l[1] <= cut]
         print("up to 256KB: median absolute lead %.3f" % st.median(abs_small))
     if gains_large:
         print("512KB-4MB: mean gain %.1f%% over %d points" % (100 * st.mean(gains_large), len(gains_large)))
     losses = [l for l in lines if l[6] < 0]
     print("points where Vigil trails the best baseline:", [(l[0], l[1], l[5], round(100 * l[6], 1)) for l in losses])
-    gb = [l[7] for l in lines if l[7] is not None and l[1] <= 262144]
+    gb = [l[7] for l in lines if l[7] is not None and l[1] <= cut]
     vb = [(l[3] - l[2]) / l[2] for l in lines if l[3] is not None and l[1] <= 262144 and l[2] > 0]
     if gb:
         print("Vigil-B up to 256KB: %.1f%% above best baseline, %.1f%% above Vigil (mean)" % (100 * st.mean(gb), 100 * st.mean(vb)))
@@ -406,7 +421,7 @@ def internals():
 fns_more = {"table1": table1, "observations": observations, "ablation": ablation, "sensitivity": sensitivity,
             "robustness": robustness, "tofino": tofino, "speed": speed, "internals": internals}
 if __name__ == "__main__":
-    fns = {"streams": streams, "accuracy": accuracy, "table2": table2, "table4": table4}
+    fns = {"streams": streams, "accuracy": accuracy, "kb50": accuracy_kb50, "table2": table2, "table4": table4}
     fns.update(fns_more)
     for sec in (fns if "all" in SECTIONS else SECTIONS):
         print("#####", sec)
