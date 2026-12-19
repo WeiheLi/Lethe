@@ -1,5 +1,5 @@
 """AAE on the events that Vigil, Pandora+scan, Stable+scan and Hypersistent+scan
-all find (Sec. 6.2): base streams, 256 KB, seed 1. Reads the report files of
+all find (Sec. 7.1): base streams, 256 KB, seed 1. Reads the report files of
 `run --reports` (key u64, td i32, phat i32) and the ground truth.
 usage: python3 aae_common.py DIR   (DIR holds STREAM_METHOD.rep)"""
 import os, struct, sys

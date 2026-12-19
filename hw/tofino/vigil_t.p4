@@ -1,4 +1,4 @@
-/* Vigil-T: the switch variant of Vigil (Sec. 5.1 of the paper), P4_16 for
+/* Vigil-T: the switch variant of Vigil (Sec. 5.2 of the paper), P4_16 for
  * the Tofino Native Architecture (Tofino 1).
  *
  * Two rows of BUCKETS buckets. A bucket is a 64-bit key (two 32-bit

@@ -1,4 +1,4 @@
-"""The cluster stream with recorded causes (Sec. 6.3).
+"""The cluster stream with recorded causes (Sec. 7.3).
 
 1. Labels every vanish event of the Google trace (W = 576 five-minute
    windows, L = 12, g = 2) by the first terminal event of its task between the

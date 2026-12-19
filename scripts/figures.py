@@ -169,7 +169,7 @@ def fig_acc():
         h.append(Line2D([], [], **kw))
     l = [STY[k2]["label"] for k2 in leg]
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.055, right=0.982, top=0.82, bottom=0.13, hspace=0.66, wspace=0.3)
+    fig.subplots_adjust(left=0.062, right=0.982, top=0.82, bottom=0.13, hspace=0.66, wspace=0.3)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -244,7 +244,7 @@ def fig_abl():
     sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed.txt")
     fig.savefig(os.path.join(OUT, "fig9.pdf"))
     fig = plt.figure(figsize=(242 * PT, 64 * PT))
-    axb = fig.add_axes([0.12, 0.36, 0.22, 0.56]); axc = fig.add_axes([0.44, 0.36, 0.2, 0.56]); axd = fig.add_axes([0.73, 0.36, 0.255, 0.56])
+    fig.set_size_inches(242 * PT / 72 if False else fig.get_size_inches()[0], 72 * PT); axb = fig.add_axes([0.12, 0.3, 0.22, 0.5]); axc = fig.add_axes([0.44, 0.3, 0.2, 0.5]); axd = fig.add_axes([0.73, 0.3, 0.255, 0.5])
     ds = (1, 2, 4, 8)
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if d == 4 else sd, "vigil" if d == 4 else "vigil:--d=%d" % d, m) or 0 for d in ds]
@@ -272,6 +272,9 @@ def fig_abl():
         a.grid(axis="x", visible=False)
         top = max(p.get_height() for p in a.patches) if a.patches else 1
         a.set_ylim(0, top * 1.15)
+    from matplotlib.patches import Patch
+    fig.legend([Patch(color=c) for c in cols], ["64 KB", "256 KB", "1 MB"], loc="upper center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, 1.04), fontsize=6.3, handlelength=1.2, columnspacing=1.0)
     fig.savefig(os.path.join(OUT, "fig9s.pdf"))
     print("best fixed grace:", {m: g for m, (v, g) in bestG.items()})
 
@@ -315,7 +318,7 @@ def fig_robust():
     axs[0][0].set_ylabel("$F_1$ at 256 KB")
     # (e) Vigil-T against Vigil and the strongest baselines, mean over the base streams
     ax = axs[0][4]; vt = R.load("vigilt.txt"); ch = chosen_rows(acc)
-    for sch in ("vigil", "vigilt", "stable", "pandora", "cache"):
+    for sch in ("vigil", "vigilt", "stable", "pandora", "cache", "filter"):
         pts = []
         for m in MEMS:
             if sch == "vigilt":
@@ -355,7 +358,7 @@ def fig_robust():
 
 
 def fig_tput():
-    """Throughput (Sec. 6.7): (a) update speed of every scheme, median of three runs, mean over the base
+    """Throughput (Sec. 7.5): (a) update speed of every scheme, median of three runs, mean over the base
     streams and five budgets (one session, speed_all.txt); (b), (c) the exact table, scanning or with a timer
     wheel, against Vigil at 1 MB on each base stream (exact.txt): update speed and median window-boundary pass."""
     rows = R.load("speed_all2.txt") or R.load("speed_all.txt")
@@ -368,13 +371,13 @@ def fig_tput():
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
     fig = plt.figure(figsize=(242 * PT, 150 * PT))
-    ax = fig.add_axes([0.31, 0.6, 0.64, 0.39])
+    ax = fig.add_axes([0.31, 0.565, 0.64, 0.425])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
     ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
     for y, v in zip(ys, vals):
         ax.text(v + 0.6, y, "%.1f" % v, va="center", fontsize=6)
-    ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=6.5); ax.set_ylim(-0.6, len(order) - 0.4)
+    ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=5.6); ax.set_ylim(-0.6, len(order) - 0.4)
     ax.set_xlim(0, max(vals) * 1.18); ax.grid(axis="y", visible=False)
     ax.set_xlabel("(a) Update speed (Mops)", labelpad=2)
     ex, last = [], None
@@ -452,7 +455,7 @@ def fig_tofino():
         return st.mean(v) if v else None
     for ax, mems, labels, title in ((axs[0], [16384, 32768, 65536, 131072, 262144], {16384: "16", 65536: "64", 262144: "256"}, "(a) Memory (KB)"),
                                     (axs[1], [524288, 1048576, 2097152, 4194304], {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}, "(b) Memory (MB)")):
-        for sch in ("vigil", "vigilt", "stable", "pandora", "cache"):
+        for sch in ("vigil", "vigilt", "stable", "pandora", "cache", "filter"):
             pts = [(m, mean_sch(sch, m)) for m in mems if mean_sch(sch, m) is not None]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])

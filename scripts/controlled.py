@@ -1,4 +1,4 @@
-"""Controlled streams (Sec. 6.6): recall on the scored cohort of each stream.
+"""Controlled streams (App. J): recall on the scored cohort of each stream.
 
   ctl_e  cohort 1's stop (t_last = 199)
   ctl_f  cohort 1's second stop, after a return 20 windows later (t_last = 279)

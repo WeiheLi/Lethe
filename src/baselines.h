@@ -1,4 +1,4 @@
-// The six baselines of Sec. 6.1, on 64-bit keys, each with a window-end scan
+// The eight baselines of Sec. 6, on 64-bit keys, each with a window-end scan
 // that reports every established entry silent for g windows. A reported entry
 // keeps its key and count (flag rep) and stays under the scheme's own
 // replacement policy; a later arrival of its item clears the flag.

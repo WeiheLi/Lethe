@@ -1,5 +1,5 @@
 // Vigil (Algorithm 1 of the paper) and Vigil-B (the same rule on bit-packed
-// buckets), with the ablation variants of Sec. 6.4 behind options.
+// buckets), with the ablation variants of Sec. 7.4 behind options.
 #pragma once
 #include <cmath>
 #include "common.h"

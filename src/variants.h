@@ -1,6 +1,6 @@
 // Two variants of Vigil used in Secs. 6.7-6.8.
 //
-// VigilT  -- the software model of the switch variant (Sec. 5.1): two rows;
+// VigilT  -- the software model of the switch variant (Sec. 5.2): two rows;
 //            a table miss takes the first candidate, in row order, that is
 //            empty or dormant (s' = floor((s+1)/2) > P, i.e. s > 2P), and
 //            installs at once instead of draining; 97-bit buckets (64-bit

@@ -1,7 +1,7 @@
 # Vigil: detecting vanished items in data streams
 
 This repository holds the code of the paper: Vigil and its bit-packed variant
-Vigil-B, the six baselines it is compared with, an exact table, the ground
+Vigil-B, the eight baselines it is compared with, an exact table, the ground
 truth and scoring, every experiment of the evaluation, a P4 program of the
 switch variant Vigil-T, and a Verilog core of Vigil for an FPGA.
 
@@ -15,9 +15,11 @@ reports falsely, and uses a fixed-size table of keyed buckets.
 ```
 src/common.h        hashing, the stream (mmap'ed keys, window bounds), the driver loop
 src/vigil.h         Vigil (Algorithm 1) and Vigil-B, with the ablation variants
+src/vigil_simd.h    Vigil with AVX-512VL ranking (same reports)
 src/variants.h      the software model of Vigil-T, and Vigil with five candidates in a cache line
 src/baselines.h     Pandora, Stable-Sketch and Hypersistent with a window-end scan,
-                    Persistent+Bloom, the timeout table, filter+table, the exact table
+                    Persistent+Bloom, the timeout table, filter+table, On-Off+scan,
+                    the SLRU/TinyLFU cache, the exact table
 src/gt.cc           ground truth: every vanish event, stream statistics, silences
 src/run.cc          one scheme, one configuration, one pass; matching and metrics
 src/vigil_stats.cc  Vigil with instrumentation (ghosts, misses, the model of Sec. 4.3)
@@ -50,8 +52,8 @@ bin/gt STREAM.keys 400 80 8 STREAM.events
 bin/run --stream STREAM.keys --events STREAM.events --method vigil --mem 262144
 ```
 
-`--method` is one of `vigil vigilb vigilt vigilcl pandora stable hyper bloom
-timeout filter exact exactwheel`. The output is one line of `key=value`
+`--method` is one of `vigil vigilsimd vigilb vigilt vigilcl pandora stable
+hyper bloom timeout filter onoff cache exact exactwheel`. The output is one line of `key=value`
 fields: precision, recall, `f1`, AAE, recall on steady and sparse events and
 on first and repeated vanishes, buckets, update speed. Options: `--W --L --g
 --d --rho --seed --bounds`, `--hold` (timeout table, filter+table), the Vigil

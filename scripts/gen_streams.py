@@ -1,4 +1,4 @@
-"""Synthetic and derived streams of Sec. 6.6, written as NAME.keys (uint64 LE).
+"""Synthetic and derived streams of App. J, written as NAME.keys (uint64 LE).
 
 controlled  five streams, W = 400 windows (NAME.bounds): 3,000,000 background
             items, each arrival of which picks one uniformly (60,000 arrivals per
