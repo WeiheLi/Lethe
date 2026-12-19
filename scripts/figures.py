@@ -534,24 +534,28 @@ def fig_model():
 
 
 def fig_large():
-    """Sec. 7.2: larger budgets, 512 KB to 4 MB. (a) mean F1 over the eight streams; (b) gain of Vigil over the
-    best baseline at each point (grey: each stream)."""
+    """Sec. 7.2: larger budgets, 512 KB to 4 MB, on the CAIDA and MAWI traces (mean over the traces of each)."""
     rows = R.load("acc.txt")
     tb = R.scheme_table(rows)
     MS = [524288, 1048576, 2097152, 4194304]
     LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
-    fig, ax = plt.subplots(1, 1, figsize=(242 * PT, 84 * PT))
-    for sch in ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]:
-        ys = [st.mean(tb[(s, m, sch)] for s in R.ALL) for m in MS]
-        ax.plot(MS, ys, **thin(sch))
-    memaxis(ax, MS, LB); ax.set_ylim(0.15, 1.04); ax.set_ylabel("Mean $F_1$")
-    ax.annotate("Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 100 * PT))
+    groups = [(["caida15", "caida16", "caida18", "caida19"], "(a) CAIDA, 4 traces"), (["mawi19", "mawi25"], "(b) MAWI, 2 traces")]
+    leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter"]
+    for ax, (ss, title) in zip(axs, groups):
+        for sch in leg:
+            ys = [st.mean(tb[(s, m, sch)] for s in ss) for m in MS]
+            ax.plot(MS, ys, **thin(sch))
+        memaxis(ax, MS, LB)
+        lo = min(y for l in ax.get_lines() for y in l.get_ydata())
+        ax.set_ylim(lo - 0.04, 1.01)
+        ax.annotate(title + " (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    axs[0].set_ylabel("$F_1$ score")
     from matplotlib.lines import Line2D
-    leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
-    fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="center left", ncol=1, frameon=False, bbox_to_anchor=(0.6, 0.55),
-               fontsize=5.8, handlelength=2.0, columnspacing=0.8, handletextpad=0.3)
-    fig.subplots_adjust(left=0.14, right=0.6, top=0.95, bottom=0.27)
+    fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.02),
+               fontsize=6.2, handlelength=2.0, columnspacing=0.9, handletextpad=0.3)
+    fig.subplots_adjust(left=0.12, right=0.985, top=0.78, bottom=0.2, wspace=0.28)
     fig.savefig(os.path.join(OUT, "fig_large.pdf"))
 
 
