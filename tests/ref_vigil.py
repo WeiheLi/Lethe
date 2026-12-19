@@ -76,7 +76,7 @@ def vigil(keys, W, L, g, rho, d, mem, seed):
 
     def sil(b, c): return c - T[b][2]
 
-    def dorm(b, c): return sil(b, c) > rho * T[b][1]
+    def dorm(b, c): return sil(b, c) > rho * min(T[b][1], L)
 
     def rank(b, c):
         if T[b][1] == 0 or (T[b][3] == 1 and dorm(b, c)): return 0

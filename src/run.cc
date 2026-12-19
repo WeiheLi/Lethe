@@ -6,7 +6,7 @@
 //   --hold H (timeout table / filter+table: hold factor; Vigil: fixed hold)
 //   --split 0.4 --thr 40 (filter+table)  --hold 32 --csplit 0.1 --age 0 (cache)  --distinct N (exact)
 //   Vigil variants: --no-ladder --aging --grace G --decay-scan --release-now
-//                   --no-identity --cap --drain-any
+//                   --no-identity --no-cap --drain-any
 //   --matches FILE  write one byte per ground-truth event: 1 if matched
 //   --reports FILE  write the reports (key, td, phat)
 // methods: vigil vigilb vigilt vigilcl pandora stable hyper bloom timeout filter onoff cache exact exactwheel
@@ -66,6 +66,7 @@ static Args parse(int argc, char** argv) {
         else if (k == "--release-now") a.vo.release_now = true;
         else if (k == "--no-identity") a.vo.no_identity = true;
         else if (k == "--cap") a.vo.cap = true;
+        else if (k == "--no-cap") a.vo.cap = false;
         else if (k == "--drain-any") a.vo.drain_any = true;
         else { fprintf(stderr, "unknown option %s\n", k.c_str()); exit(1); }
     }

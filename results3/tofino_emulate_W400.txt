@@ -1,0 +1,6 @@
+stream=github W=400 L=80 g=8 rowsize=4096 rule_reports=11615 p4_reports=11615 identical=1 resubmitted=75575 rule_taken=75575
+stream=caida15 W=400 L=80 g=8 rowsize=4096 rule_reports=8233 p4_reports=8233 identical=1 resubmitted=69780 rule_taken=69780
+stream=caida16 W=400 L=80 g=8 rowsize=4096 rule_reports=4826 p4_reports=4826 identical=1 resubmitted=29936 rule_taken=29936
+stream=caida18 W=400 L=80 g=8 rowsize=4096 rule_reports=8826 p4_reports=8826 identical=1 resubmitted=38434 rule_taken=38434
+stream=caida19 W=400 L=80 g=8 rowsize=4096 rule_reports=5986 p4_reports=5986 identical=1 resubmitted=42920 rule_taken=42920
+stream=mawi19 W=400 L=80 g=8 rowsize=4096 rule_reports=2814 p4_reports=2814 identical=1 resubmitted=613811 rule_taken=613811

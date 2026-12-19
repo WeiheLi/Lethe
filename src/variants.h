@@ -50,7 +50,7 @@ public:
         for (int i = 0; i < 2; i++) {
             B& b = t[idx[i]];
             const int s = (uint16_t)((uint16_t)c - b.tau);
-            if (b.P == 0 || (s + 1) / 2 > b.P) { b = B{k, 1, (uint16_t)c, 0}; taken++; return; }
+            if (b.P == 0 || (s + 1) / 2 > std::min<int>(b.P, L)) { b = B{k, 1, (uint16_t)c, 0}; taken++; return; }
         }
     }
     void close(int c, Sink& out) {

@@ -127,9 +127,11 @@ module vigil_core #(
     wire [TS_W-1:0] s1 = rcw - `F_TS(b1);
     wire nz0 = |`F_P(b0), nz1 = |`F_P(b1);
     wire es0 = `F_P(b0) >= L, es1 = `F_P(b1) >= L;
-    // dormant: s > 2P
-    wire dm0 = {1'b0, s0} > {`F_P(b0), 1'b0};
-    wire dm1 = {1'b0, s1} > {`F_P(b1), 1'b0};
+    // dormant: s > 2 min(P, L)
+    wire [P_W-1:0] pc0 = es0 ? L[P_W-1:0] : `F_P(b0);
+    wire [P_W-1:0] pc1 = es1 ? L[P_W-1:0] : `F_P(b1);
+    wire dm0 = {1'b0, s0} > {pc0, 1'b0};
+    wire dm1 = {1'b0, s1} > {pc1, 1'b0};
     wire [RW-1:0] r0 = (!nz0 || (`F_R(b0) && dm0)) ? {RW{1'b0}} : (es0 ? RMAX : {2'b00, `F_P(b0)});
     wire [RW-1:0] r1 = (!nz1 || (`F_R(b1) && dm1)) ? {RW{1'b0}} : (es1 ? RMAX : {2'b00, `F_P(b1)});
     // ties to the longer silence, an empty bucket counting as the longest; then row 0

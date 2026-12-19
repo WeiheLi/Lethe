@@ -10,13 +10,13 @@
  * Data packet, item f = (src IPv4, dst IPv4), first pass:
  *   keys:   compare f with both stored keys (an item is never stored twice);
  *   tau:    on a hit, tau <- c; the old tau gives the silence s = c - tau;
- *   half:   s' = (s + 1) >> 1, so that s' > P exactly when s > 2P (rho = 2);
+ *   half:   s' = (s + 1) >> 1, so that s' > min(P, L) exactly when s > 2 min(P, L) (rho = 2);
  *   count:  on a hit, P <- P + 1 if s != 0; otherwise read P;
  *   flags:  on a hit, r <- 0 (old r kept for the overdue test);
  *   decide: a hit on an established, unreported entry silent for over g
  *           windows emits its report (dated tau + g); a table miss takes the
  *           first bucket, in row order, that is empty (P = 0) or dormant
- *           (s' > P), and resubmits the packet to write it;
+ *           (s' > min(P, L)), and resubmits the packet to write it;
  * resubmitted pass: writes key, tau = c, P = 1, r = 0 into the chosen row.
  * Scan packet for (row, i), in window c (the scan of c - 1 lags one window):
  *   reports and flags an established, unreported bucket with s >= g + 1.
@@ -163,8 +163,9 @@ control Ingress(inout headers_t hdr, inout meta_t md,
     KEY_ACTIONS(klo1, key_lo)
 
     /* last window seen */
-    Register<bit<16>, idx_t>(BUCKETS) tau0;
-    Register<bit<16>, idx_t>(BUCKETS) tau1;
+    /* an empty bucket starts at tau = 0xFFFF, so its halved silence is at least 1 and s' > P = 0 takes it */
+    Register<bit<16>, idx_t>(BUCKETS, 0xFFFF) tau0;
+    Register<bit<16>, idx_t>(BUCKETS, 0xFFFF) tau1;
 #define TAU_ACTIONS(R)                                                            \
     RegisterAction<bit<16>, idx_t, bit<16>>(R) R##_hit = {                        \
         void apply(inout bit<16> v, out bit<16> rv) { rv = v; v = md.c; } };      \
@@ -194,7 +195,7 @@ control Ingress(inout headers_t hdr, inout meta_t md,
 #define CNT_TEST(R, H)                                                            \
     RegisterAction<bit<16>, idx_t, bit<1>>(R) R##_test = {                        \
         void apply(inout bit<16> v, out bit<1> rv) {                              \
-            if (v == 0 || md.H > v) { rv = 1; } else { rv = 0; } } };
+            if (md.H > v || md.H > L) { rv = 1; } else { rv = 0; } } };
     CNT_TEST(cnt0, h0)
     CNT_TEST(cnt1, h1)
 
@@ -321,7 +322,7 @@ control Ingress(inout headers_t hdr, inout meta_t md,
             halves();
             if (md.hit0 == 1) { md.snz = md.s0; } else { md.snz = md.s1; }
             /* counts: a hit adds one at its first arrival in the window; a miss tests
-               whether each bucket can be taken (empty, or s' > P: dormant) */
+               whether each bucket can be taken (empty, or s' > min(P, L): dormant) */
             if (md.hit0 == 1) { md.p0 = cnt0_hit.execute(md.i0); }
             else if (md.hit1 == 1) { md.p1 = cnt1_hit.execute(md.i1); }
             else { md.take0 = cnt0_test.execute(md.i0); md.take1 = cnt1_test.execute(md.i1); }

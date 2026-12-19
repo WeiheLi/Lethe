@@ -29,7 +29,7 @@ int main(int argc, char** argv) {
 
     // registers of the P4 program
     std::vector<uint32_t> khi[2], klo[2]; std::vector<uint16_t> tau[2], cnt[2]; std::vector<uint8_t> flg[2];
-    for (int r = 0; r < 2; r++) { khi[r].assign(R, 0); klo[r].assign(R, 0); tau[r].assign(R, 0); cnt[r].assign(R, 0); flg[r].assign(R, 0); }
+    for (int r = 0; r < 2; r++) { khi[r].assign(R, 0); klo[r].assign(R, 0); tau[r].assign(R, 0xFFFF); cnt[r].assign(R, 0); flg[r].assign(R, 0); }
     std::vector<Rep> ps;
     uint64_t resubmitted = 0;
     auto scan_pkt = [&](int row, uint32_t i, uint16_t c) {
@@ -75,7 +75,7 @@ int main(int argc, char** argv) {
         int take = -1;
         for (int r = 0; r < 2; r++) if (hit[r] && rold == 0 && p[r] >= L && sl[r] > G) ps.push_back({k, (uint16_t)(t[r] + G), p[r]});
         if (!hit[0] && !hit[1]) {
-            if (p[0] == 0 || h[0] > p[0]) take = 0; else if (p[1] == 0 || h[1] > p[1]) take = 1;
+            if (h[0] > p[0] || h[0] > L) take = 0; else if (h[1] > p[1] || h[1] > L) take = 1;   // s' > min(P, L); empty: tau = 0xFFFF
         }
         if (take >= 0) {        // second pass
             resubmitted++;

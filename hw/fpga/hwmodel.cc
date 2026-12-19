@@ -50,7 +50,7 @@ struct Core {
             uint32_t s[2]; bool dm[2]; uint64_t rk[2], tk[2];
             for (int i = 0; i < 2; i++) {
                 s[i] = (cw - b[i].tau) & tmask;
-                dm[i] = (uint64_t)s[i] > 2ull * b[i].P;
+                dm[i] = (uint64_t)s[i] > 2ull * std::min<uint64_t>(b[i].P, (uint64_t)L);
                 const bool nz = b[i].P != 0;
                 rk[i] = (!nz || (b[i].r && dm[i])) ? 0 : (b[i].P >= (uint32_t)L ? ~0ull : b[i].P);
                 tk[i] = nz ? s[i] : (1ull << TS);

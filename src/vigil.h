@@ -18,7 +18,7 @@ struct VigilOpt {
     bool release_now = false;   // a ghost is free at once (rank 0), keeping its key until taken
     bool no_identity = false;   // a report empties the bucket
     int  hold = 0;              // >0: a ghost is held for a fixed `hold` windows (dormant when s > hold)
-    bool cap = false;           // a ghost's patience is capped at rho*L windows
+    bool cap = true;            // the rule: dormant once s > rho * min(P, L); --no-cap drops the min (ablation)
     bool drain_any = false;     // a table miss prefers dormant climbers over non-dormant ones
     uint64_t seed = 1;
 };

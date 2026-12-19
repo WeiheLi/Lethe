@@ -25,7 +25,7 @@ public:
 
     VigilSIMD(uint64_t mem_bytes, const VigilOpt& opt) : o(opt) {
         if (o.d != D || o.no_ladder || o.aging || o.grace || o.decay_scan || o.release_now || o.no_identity ||
-            o.hold || o.cap || o.drain_any) {
+            o.hold || o.cap || o.drain_any) {   // the SIMD path implements the uncapped rule only (--no-cap)
             fprintf(stderr, "vigilsimd: only d=4 and the default rule\n"); exit(1);
         }
         rden = 1000; rnum = (uint64_t)llround(o.rho * 1000.0);
