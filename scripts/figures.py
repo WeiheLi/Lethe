@@ -78,7 +78,7 @@ def chosen_rows(rows):
 # Fig. 5: the baselines that are the best one at five or more points; the
 # precision panel adds the two that report falsely but are never best
 ACC_MAIN = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout"]
-ACC_PREC = ["vigil", "vigilb", "cache", "filter", "hyper", "onoff"]
+ACC_PREC = ["vigil", "vigilb", "cache", "filter", "hyper"]
 
 
 def thin(sch):
@@ -91,6 +91,8 @@ def thin(sch):
 
 def fig_acc():
     rows = R.load("acc.txt")
+    MS = [m for m in MEMS if m <= 262144]
+    LB = {16384: "16", 32768: "32", 65536: "64", 131072: "128", 262144: "256"}
     ch = chosen_rows(rows)
     fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 152 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
@@ -99,7 +101,7 @@ def fig_acc():
     for ax, (_, ss, title) in zip(axs[0], panels):
         for sch in ACC_MAIN:
             xs, ys, es = [], [], []
-            for m in MEMS:
+            for m in MS:
                 v = [float(r["f1"]) for s in ss for r in ch.get((s, m, sch), [])]
                 if v:
                     xs.append(m); ys.append(st.mean(v)); es.append(st.pstdev(v))
@@ -107,7 +109,7 @@ def fig_acc():
                 ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **thin(sch))
             else:
                 ax.plot(xs, ys, **thin(sch))
-        memaxis(ax); ax.set_ylim(-0.07, 1.1)
+        memaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall_steady", "(f) Recall, steady events"), ("recall_sparse", "(g) Recall, sparse events"),
@@ -115,7 +117,7 @@ def fig_acc():
     for ax, (met, title) in zip(axs[1], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             xs, ys = [], []
-            for m in MEMS:
+            for m in MS:
                 v = [st.mean(float(r[met]) for r in ch[(s, m, sch)]) for s in R.ALL if (s, m, sch) in ch]
                 if met == "aae":
                     v = [st.mean(float(r[met]) for r in ch[(s, m, sch)] if float(r["tp"]) > 0) for s in R.ALL
@@ -123,14 +125,14 @@ def fig_acc():
                 if v:
                     xs.append(m); ys.append(st.mean(v))
             ax.plot(xs, ys, **thin(sch))
-        memaxis(ax)
+        memaxis(ax, MS, LB)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
         if met == "aae":
-            ax.set_yscale("log")
-            ys = [y for l in ax.get_lines() for y in l.get_ydata() if y > 0]
-            ax.set_ylim(min(ys) / 1.6, max(ys) * 1.6)
+            top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(0, top * 1.12)
+        elif met == "precision":
+            ax.set_ylim(-0.05, 1.08)
         else:
-            ax.set_ylim(-0.07, 1.1)
+            top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
     axs[1][0].set_ylabel("Recall")
     # (e) gain in F1 over the best baseline at each point (grey: each stream; points where every scheme
     # scores below 0.01 left out)
@@ -138,7 +140,7 @@ def fig_acc():
     tb = R.scheme_table(rows)
     gains = defaultdict(dict)
     for s_ in R.ALL:
-        for m in MEMS:
+        for m in MS:
             vals = [tb[(s_, m, b_)] for b_ in R.BASELINES if (s_, m, b_) in tb]
             allv = vals + [tb.get((s_, m, "vigil"), 0), tb.get((s_, m, "vigilb"), 0)]
             if not vals or max(allv) < 0.01 or max(vals) <= 0:
@@ -149,24 +151,24 @@ def fig_acc():
         pts = sorted((m, g) for (ss, m), g in gains["vigil"].items() if ss == s_)
         ax.plot([q[0] for q in pts], [q[1] for q in pts], color="#c9ced6", lw=0.6, zorder=1)
     for sch in ("vigil", "vigilb"):
-        pts = [(m, st.mean([g for (ss, mm), g in gains[sch].items() if mm == m])) for m in MEMS
+        pts = [(m, st.mean([g for (ss, mm), g in gains[sch].items() if mm == m])) for m in MS
                if any(mm == m for (ss, mm) in gains[sch])]
         ax.plot([q[0] for q in pts], [q[1] for q in pts], **STY[sch])
     ax.axhline(0, color="k", lw=0.6, zorder=2)
-    memaxis(ax); ax.set_ylim(-30, 260)
+    memaxis(ax, MS, LB); ax.set_ylim(-20, 240)
     ax.annotate("(e) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
                 textcoords="offset points", ha="center", va="top")
-    ax.annotate("Vigil: +51%\n(mean, $\\leq$256 KB)", xy=(0.97, 0.5), xycoords="axes fraction", ha="right", va="top",
+    ax.annotate("Vigil: +51% on average", xy=(0.04, 0.96), xycoords="axes fraction", ha="left", va="top",
                 fontsize=6.3, color=STY["vigil"]["color"])
     from matplotlib.lines import Line2D
-    leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper", "onoff"]
+    leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg for k in [None]][:0]
     h = []
     for k2 in leg:
         kw = {k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}
         h.append(Line2D([], [], **kw))
     l = [STY[k2]["label"] for k2 in leg]
-    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
     fig.subplots_adjust(left=0.055, right=0.982, top=0.82, bottom=0.13, hspace=0.66, wspace=0.3)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
@@ -215,8 +217,8 @@ def fig_obs():
 def fig_abl():
     acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
     ref = acc + abl
-    fig = plt.figure(figsize=(242 * PT, 134 * PT))
-    ax = fig.add_axes([0.12, 0.6, 0.86, 0.29])
+    fig = plt.figure(figsize=(242 * PT, 80 * PT))
+    ax = fig.add_axes([0.12, 0.36, 0.86, 0.45])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
              ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity")]
@@ -240,12 +242,14 @@ def fig_abl():
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
     sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed.txt")
-    axb = fig.add_axes([0.12, 0.17, 0.22, 0.19]); axc = fig.add_axes([0.44, 0.17, 0.2, 0.19]); axd = fig.add_axes([0.73, 0.17, 0.255, 0.19])
+    fig.savefig(os.path.join(OUT, "fig9.pdf"))
+    fig = plt.figure(figsize=(242 * PT, 64 * PT))
+    axb = fig.add_axes([0.12, 0.36, 0.22, 0.56]); axc = fig.add_axes([0.44, 0.36, 0.2, 0.56]); axd = fig.add_axes([0.73, 0.36, 0.255, 0.56])
     ds = (1, 2, 4, 8)
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if d == 4 else sd, "vigil" if d == 4 else "vigil:--d=%d" % d, m) or 0 for d in ds]
         axb.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
-    axb.set_xticks(range(4)); axb.set_xticklabels([str(d) for d in ds]); axb.set_ylabel("$F_1$ score"); axb.set_xlabel("(b) $F_1$ score vs. $d$")
+    axb.set_xticks(range(4)); axb.set_xticklabels([str(d) for d in ds]); axb.set_ylabel("$F_1$ score"); axb.set_xlabel("(a) $F_1$ score vs. $d$")
     if speed:
         g = defaultdict(list)
         for r in speed:
@@ -257,18 +261,18 @@ def fig_abl():
                 xs = [x for (vv, mm), arr in g.items() if vv == key and mm == m for x in arr]
                 v.append(st.mean(xs) if xs else 0)
             axc.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
-    axc.set_xticks(range(4)); axc.set_xticklabels([str(d) for d in ds]); axc.set_ylabel("Mops"); axc.set_xlabel("(c) Speed vs. $d$")
+    axc.set_xticks(range(4)); axc.set_xticklabels([str(d) for d in ds]); axc.set_ylabel("Mops"); axc.set_xlabel("(b) Speed vs. $d$")
     rhos = ("0.5", "1", "1.5", "2", "3", "4", "8")
     for j, m in enumerate(mems):
         v = [R.mean_over(acc if r == "2" else sr, "vigil" if r == "2" else "vigil:--rho=%s" % r, m) or 0 for r in rhos]
         axd.bar([k + (j - 1) * 0.27 for k in range(len(rhos))], v, width=0.27, color=cols[j])
     axd.tick_params(axis="x", labelsize=6)
-    axd.set_xticks(range(len(rhos))); axd.set_xticklabels(rhos); axd.set_xlabel("(d) $F_1$ score vs. $\\rho$")
+    axd.set_xticks(range(len(rhos))); axd.set_xticklabels(rhos); axd.set_xlabel("(c) $F_1$ score vs. $\\rho$")
     for a in (axb, axc, axd):
         a.grid(axis="x", visible=False)
         top = max(p.get_height() for p in a.patches) if a.patches else 1
         a.set_ylim(0, top * 1.15)
-    fig.savefig(os.path.join(OUT, "fig9.pdf"))
+    fig.savefig(os.path.join(OUT, "fig9s.pdf"))
     print("best fixed grace:", {m: g for m, (v, g) in bestG.items()})
 
 
@@ -514,7 +518,7 @@ def fig_model():
     h, l = [], []
     for m in (65536, 262144, 1048576, 4194304, 16777216):
         h.append(plt.Line2D([], [], color=cols[m], marker="o", ls="-")); l.append(labs[m])
-    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
     fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.88))
     fig.savefig(os.path.join(OUT, "fig7.pdf"))
 
