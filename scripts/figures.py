@@ -40,7 +40,7 @@ STY = {
     "pandora": dict(color="#1f6fb4", ls="-", marker="s", mfc="none", label="Pandora+scan"),
     "bloom":   dict(color="#e0b000", ls=":", marker="D", mfc="none", label="Persistent+Bloom"),
     "timeout": dict(color="#222222", ls=":", marker="x", label="Timeout table"),
-    "filter":  dict(color="#56a8e0", ls="-.", marker="o", mfc="none", label="Filter+table"),
+    "filter":  dict(color="#6b8e23", ls="-.", marker="o", mfc="none", label="Filter+table"),
     "vigil_d1": dict(color="#9dc3e6", lw=1.6, ls="-", marker="o", ms=3.0, label="Vigil, 1 row", zorder=5),
     "vigil_d4": dict(color="#2e5c8a", lw=1.6, ls="-", marker="o", ms=3.0, label="Vigil, 4 rows", zorder=5),
     "vigilsimd": dict(color="#f4b183", lw=1.6, ls="-", marker="D", ms=3.0, label="Vigil (SIMD)", zorder=5),
@@ -638,7 +638,7 @@ def fig_google():
     vals = {(sch, met, m): b[(sch, m)][met] for sch in SCH10 for met in ("f1", "gap", "abnormal") for m in (1048576, 4194304)}
     fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 118 * PT))
     h, l = dotplot(axs, vals, ["f1", "gap", "abnormal"], [1048576, 4194304], ["1 MB", "4 MB"],
-                   ["(a) $F_1$ score", "(b) Recall, gaps", "(c) Recall, abnormal"])
+                   ["(a) $F_1$ score", "(b) Recall, gaps", "(c) Rec., abnormal"])
     fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.01), handletextpad=0.2)
     fig.subplots_adjust(left=0.27, right=0.985, top=0.9, bottom=0.17, wspace=0.12)
     fig.savefig(os.path.join(OUT, "fig_google.pdf"))
