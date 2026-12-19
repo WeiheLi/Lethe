@@ -1,2 +1,634 @@
 == 21:08 main
 288 jobs
+== 21:15 full
+432 jobs
+== 21:24 google
+events 545019: gap 26.8%, finish 23.8%, kill 24.2%, abnormal 22.9%, gone 2.3%
+share of each cause from a task that vanished before: gap 91.9%, finish 4.8%, kill 17.6%, abnormal 65.9%, gone 14.0%
+mem=262144 method=bloom f1=0.0124 precision=1.0000 recall=0.0063 gap=0.0142 finish=0.0000 kill=0.0080 abnormal=0.0007 gone=0.0147
+mem=262144 method=cache:--csplit=0.25 f1=0.0575 precision=0.9968 recall=0.0296 gap=0.0871 finish=0.0000 kill=0.0210 abnormal=0.0008 gone=0.0428
+mem=262144 method=cache:--csplit=0.4 f1=0.0347 precision=0.9976 recall=0.0176 gap=0.0470 finish=0.0000 kill=0.0175 abnormal=0.0004 gone=0.0309
+mem=262144 method=filter:--hold=1 f1=0.0347 precision=0.9985 recall=0.0176 gap=0.0433 finish=0.0000 kill=0.0216 abnormal=0.0004 gone=0.0313
+mem=262144 method=filter:--hold=2 f1=0.0345 precision=0.9985 recall=0.0175 gap=0.0417 finish=0.0000 kill=0.0230 abnormal=0.0004 gone=0.0308
+mem=262144 method=hyper f1=0.0166 precision=0.5056 recall=0.0085 gap=0.0228 finish=0.0000 kill=0.0071 abnormal=0.0005 gone=0.0225
+mem=262144 method=onoff f1=0.0000 precision=1.0000 recall=0.0000 gap=0.0000 finish=0.0000 kill=0.0000 abnormal=0.0000 gone=0.0000
+mem=262144 method=pandora f1=0.0717 precision=1.0000 recall=0.0372 gap=0.1043 finish=0.0004 kill=0.0275 abnormal=0.0053 gone=0.0527
+mem=262144 method=stable f1=0.0828 precision=1.0000 recall=0.0432 gap=0.1230 finish=0.0000 kill=0.0352 abnormal=0.0020 gone=0.0524
+mem=262144 method=timeout:--hold=1 f1=0.0815 precision=1.0000 recall=0.0425 gap=0.1212 finish=0.0000 kill=0.0334 abnormal=0.0026 gone=0.0571
+mem=262144 method=timeout:--hold=2 f1=0.0816 precision=1.0000 recall=0.0425 gap=0.1190 finish=0.0000 kill=0.0362 abnormal=0.0025 gone=0.0558
+mem=262144 method=vigil f1=0.0975 precision=1.0000 recall=0.0512 gap=0.1636 finish=0.0000 kill=0.0224 abnormal=0.0022 gone=0.0619
+mem=262144 method=vigilb f1=0.1314 precision=1.0000 recall=0.0703 gap=0.2277 finish=0.0001 kill=0.0268 abnormal=0.0046 gone=0.0738
+mem=524288 method=bloom f1=0.0646 precision=1.0000 recall=0.0334 gap=0.0936 finish=0.0004 kill=0.0248 abnormal=0.0048 gone=0.0483
+mem=524288 method=cache:--csplit=0.25 f1=0.1667 precision=0.9926 recall=0.0910 gap=0.2808 finish=0.0008 kill=0.0433 abnormal=0.0132 gone=0.0873
+mem=524288 method=cache:--csplit=0.4 f1=0.1020 precision=0.9951 recall=0.0538 gap=0.1607 finish=0.0001 kill=0.0322 abnormal=0.0056 gone=0.0689
+mem=524288 method=filter:--hold=1 f1=0.1153 precision=0.9978 recall=0.0612 gap=0.1804 finish=0.0000 kill=0.0410 abnormal=0.0054 gone=0.0707
+mem=524288 method=filter:--hold=2 f1=0.1143 precision=0.9977 recall=0.0606 gap=0.1756 finish=0.0000 kill=0.0444 abnormal=0.0054 gone=0.0685
+mem=524288 method=hyper f1=0.0504 precision=0.5210 recall=0.0265 gap=0.0742 finish=0.0005 kill=0.0171 abnormal=0.0051 gone=0.0510
+mem=524288 method=onoff f1=0.0001 precision=0.7290 recall=0.0001 gap=0.0000 finish=0.0000 kill=0.0001 abnormal=0.0000 gone=0.0001
+mem=524288 method=pandora f1=0.2180 precision=1.0000 recall=0.1223 gap=0.3574 finish=0.0036 kill=0.0626 abnormal=0.0350 gone=0.1082
+mem=524288 method=stable f1=0.2351 precision=1.0000 recall=0.1332 gap=0.3981 finish=0.0005 kill=0.0692 abnormal=0.0311 gone=0.1062
+mem=524288 method=timeout:--hold=1 f1=0.2084 precision=1.0000 recall=0.1163 gap=0.3216 finish=0.0032 kill=0.0733 abnormal=0.0396 gone=0.1113
+mem=524288 method=timeout:--hold=2 f1=0.2075 precision=1.0000 recall=0.1157 gap=0.3175 finish=0.0021 kill=0.0757 abnormal=0.0407 gone=0.1082
+mem=524288 method=vigil f1=0.2589 precision=1.0000 recall=0.1487 gap=0.4549 finish=0.0055 kill=0.0578 abnormal=0.0375 gone=0.1231
+mem=524288 method=vigilb f1=0.3069 precision=1.0000 recall=0.1812 gap=0.5200 finish=0.0150 kill=0.0808 abnormal=0.0668 gone=0.1473
+mem=1048576 method=bloom f1=0.2140 precision=1.0000 recall=0.1198 gap=0.3499 finish=0.0035 kill=0.0614 abnormal=0.0343 gone=0.1064
+mem=1048576 method=cache:--csplit=0.25 f1=0.2938 precision=0.9027 recall=0.1754 gap=0.3605 finish=0.0351 kill=0.1395 abnormal=0.1422 gone=0.1802
+mem=1048576 method=cache:--csplit=0.4 f1=0.2033 precision=0.9528 recall=0.1138 gap=0.2517 finish=0.0133 kill=0.0920 abnormal=0.0778 gone=0.1328
+mem=1048576 method=filter:--hold=1 f1=0.2359 precision=0.9901 recall=0.1339 gap=0.3388 finish=0.0043 kill=0.0915 abnormal=0.0741 gone=0.1272
+mem=1048576 method=filter:--hold=2 f1=0.2342 precision=0.9943 recall=0.1327 gap=0.3319 finish=0.0031 kill=0.0936 abnormal=0.0766 gone=0.1223
+mem=1048576 method=hyper f1=0.1119 precision=0.5629 recall=0.0621 gap=0.1518 finish=0.0057 kill=0.0399 abnormal=0.0358 gone=0.0957
+mem=1048576 method=onoff f1=0.1759 precision=0.6953 recall=0.1007 gap=0.1068 finish=0.0692 kill=0.1138 abnormal=0.1095 gone=0.1293
+mem=1048576 method=pandora f1=0.4429 precision=1.0000 recall=0.2844 gap=0.6472 finish=0.0514 kill=0.1833 abnormal=0.2135 gone=0.2352
+mem=1048576 method=stable f1=0.4348 precision=1.0000 recall=0.2778 gap=0.6720 finish=0.0191 kill=0.1580 abnormal=0.2199 gone=0.1960
+mem=1048576 method=timeout:--hold=1 f1=0.4484 precision=1.0000 recall=0.2890 gap=0.5472 finish=0.0931 kill=0.2259 abnormal=0.2594 gone=0.2641
+mem=1048576 method=timeout:--hold=2 f1=0.4378 precision=1.0000 recall=0.2803 gap=0.5404 finish=0.0740 kill=0.2146 abnormal=0.2630 gone=0.2462
+mem=1048576 method=vigil f1=0.5086 precision=1.0000 recall=0.3410 gap=0.7034 finish=0.1215 kill=0.2379 abnormal=0.2573 gone=0.3054
+mem=1048576 method=vigilb f1=0.5826 precision=1.0000 recall=0.4111 gap=0.7516 finish=0.1916 kill=0.3164 abnormal=0.3436 gone=0.3801
+mem=2097152 method=bloom f1=0.4418 precision=1.0000 recall=0.2835 gap=0.6450 finish=0.0513 kill=0.1828 abnormal=0.2130 gone=0.2346
+mem=2097152 method=cache:--csplit=0.25 f1=0.5856 precision=0.7585 recall=0.4769 gap=0.6572 finish=0.2951 kill=0.4348 abnormal=0.4990 gone=0.4798
+mem=2097152 method=cache:--csplit=0.4 f1=0.5046 precision=0.8471 recall=0.3593 gap=0.5251 finish=0.1878 kill=0.3269 abnormal=0.3769 gone=0.3665
+mem=2097152 method=filter:--hold=1 f1=0.4595 precision=0.9589 recall=0.3021 gap=0.5281 finish=0.0757 kill=0.2388 abnormal=0.3423 gone=0.2762
+mem=2097152 method=filter:--hold=2 f1=0.4549 precision=0.9697 recall=0.2972 gap=0.5191 finish=0.0645 kill=0.2325 abnormal=0.3513 gone=0.2603
+mem=2097152 method=hyper f1=0.2620 precision=0.6459 recall=0.1643 gap=0.3111 finish=0.0240 kill=0.1243 abnormal=0.1793 gone=0.1784
+mem=2097152 method=onoff f1=0.6300 precision=0.5592 recall=0.7212 gap=0.7986 finish=0.6145 kill=0.7116 abnormal=0.7475 gone=0.7616
+mem=2097152 method=pandora f1=0.7033 precision=1.0000 recall=0.5424 gap=0.8577 finish=0.2654 kill=0.4412 abnormal=0.5701 gone=0.5192
+mem=2097152 method=stable f1=0.6523 precision=1.0000 recall=0.4840 gap=0.8629 finish=0.1391 kill=0.3404 abnormal=0.5580 gone=0.4094
+mem=2097152 method=timeout:--hold=1 f1=0.7657 precision=1.0000 recall=0.6203 gap=0.7952 finish=0.4592 kill=0.5750 abnormal=0.6318 gone=0.6110
+mem=2097152 method=timeout:--hold=2 f1=0.7494 precision=1.0000 recall=0.5992 gap=0.7904 finish=0.4094 kill=0.5422 abnormal=0.6349 gone=0.5783
+mem=2097152 method=vigil f1=0.7966 precision=1.0000 recall=0.6620 gap=0.8870 finish=0.4933 kill=0.6024 abnormal=0.6380 gone=0.6509
+mem=2097152 method=vigilb f1=0.8449 precision=1.0000 recall=0.7315 gap=0.9135 finish=0.5893 kill=0.6856 abnormal=0.7152 gone=0.7254
+mem=4194304 method=bloom f1=0.7031 precision=1.0000 recall=0.5421 gap=0.8573 finish=0.2653 kill=0.4410 abnormal=0.5699 gone=0.5190
+mem=4194304 method=cache:--csplit=0.25 f1=0.8445 precision=0.8672 recall=0.8229 gap=0.9150 finish=0.7382 kill=0.8016 abnormal=0.8254 gone=0.8259
+mem=4194304 method=cache:--csplit=0.4 f1=0.8228 precision=0.9240 recall=0.7416 gap=0.8596 finish=0.6265 kill=0.7144 abnormal=0.7519 gone=0.7405
+mem=4194304 method=filter:--hold=1 f1=0.7298 precision=0.9625 recall=0.5877 gap=0.8081 finish=0.3380 kill=0.5059 abnormal=0.6774 gone=0.5680
+mem=4194304 method=filter:--hold=2 f1=0.7230 precision=0.9659 recall=0.5778 gap=0.8032 finish=0.3136 kill=0.4892 abnormal=0.6847 gone=0.5511
+mem=4194304 method=hyper f1=0.5504 precision=0.7050 recall=0.4514 gap=0.7506 finish=0.1294 kill=0.3308 abnormal=0.5648 gone=0.4359
+mem=4194304 method=onoff f1=0.6497 precision=0.4866 recall=0.9772 gap=0.9938 finish=0.9589 kill=0.9731 abnormal=0.9807 gone=0.9811
+mem=4194304 method=pandora f1=0.8721 precision=1.0000 recall=0.7732 gap=0.9641 finish=0.5761 kill=0.7046 abnormal=0.8264 gone=0.7801
+mem=4194304 method=stable f1=0.8184 precision=1.0000 recall=0.6927 gap=0.9624 finish=0.4065 kill=0.5787 abnormal=0.7974 gone=0.6659
+mem=4194304 method=timeout:--hold=1 f1=0.9301 precision=1.0000 recall=0.8694 gap=0.9226 finish=0.8193 kill=0.8658 abnormal=0.8616 gone=0.8808
+mem=4194304 method=timeout:--hold=2 f1=0.9233 precision=1.0000 recall=0.8576 gap=0.9214 finish=0.7888 kill=0.8447 abnormal=0.8674 gone=0.8631
+mem=4194304 method=vigil f1=0.9393 precision=1.0000 recall=0.8856 gap=0.9708 finish=0.8181 kill=0.8654 abnormal=0.8774 gone=0.8868
+mem=4194304 method=vigilb f1=0.9554 precision=1.0000 recall=0.9146 gap=0.9808 finish=0.8621 kill=0.8999 abnormal=0.9070 gone=0.9141
+== 21:25 ablation
+441 jobs
+147 jobs
+105 jobs
+== 21:39 sensitivity
+189 jobs
+378 jobs
+12 jobs
+12 jobs
+12 jobs
+12 jobs
+12 jobs
+12 jobs
+12 jobs
+12 jobs
+27 jobs
+== 21:55 tofino
+189 jobs
+== 21:58 rows_adaptive
+288 jobs
+0 jobs
+0 jobs
+events 545019: gap 26.8%, finish 23.8%, kill 24.2%, abnormal 22.9%, gone 2.3%
+share of each cause from a task that vanished before: gap 91.9%, finish 4.8%, kill 17.6%, abnormal 65.9%, gone 14.0%
+mem=1048576 method=vigil:--release-now f1=0.3805 precision=1.0000 recall=0.2349 gap=0.3248 finish=0.1526 kill=0.2463 abnormal=0.1943 gone=0.3266
+MDONE
+== 22:07 mawi_years
+216 jobs
+== 22:09 robustness
+stream=ctl_e mem=16384 method=bloom recall=0.0000 scored=5000
+stream=ctl_e mem=16384 method=cache:--csplit=0.25 recall=0.1393 scored=5000
+stream=ctl_e mem=16384 method=cache:--csplit=0.4 recall=0.0750 scored=5000
+stream=ctl_e mem=16384 method=filter:--hold=1 recall=0.0237 scored=5000
+stream=ctl_e mem=16384 method=filter:--hold=2 recall=0.0237 scored=5000
+stream=ctl_e mem=16384 method=hyper recall=0.0000 scored=5000
+stream=ctl_e mem=16384 method=onoff recall=0.0000 scored=5000
+stream=ctl_e mem=16384 method=pandora recall=0.1302 scored=5000
+stream=ctl_e mem=16384 method=stable recall=0.0843 scored=5000
+stream=ctl_e mem=16384 method=timeout:--hold=1 recall=0.2031 scored=5000
+stream=ctl_e mem=16384 method=timeout:--hold=2 recall=0.2031 scored=5000
+stream=ctl_e mem=16384 method=vigil recall=0.2470 scored=5000
+stream=ctl_e mem=16384 method=vigilb recall=0.2902 scored=5000
+stream=ctl_e mem=32768 method=bloom recall=0.0000 scored=5000
+stream=ctl_e mem=32768 method=cache:--csplit=0.25 recall=0.2752 scored=5000
+stream=ctl_e mem=32768 method=cache:--csplit=0.4 recall=0.1697 scored=5000
+stream=ctl_e mem=32768 method=filter:--hold=1 recall=0.0460 scored=5000
+stream=ctl_e mem=32768 method=filter:--hold=2 recall=0.0460 scored=5000
+stream=ctl_e mem=32768 method=hyper recall=0.0001 scored=5000
+stream=ctl_e mem=32768 method=onoff recall=0.0000 scored=5000
+stream=ctl_e mem=32768 method=pandora recall=0.3301 scored=5000
+stream=ctl_e mem=32768 method=stable recall=0.1525 scored=5000
+stream=ctl_e mem=32768 method=timeout:--hold=1 recall=0.3787 scored=5000
+stream=ctl_e mem=32768 method=timeout:--hold=2 recall=0.3787 scored=5000
+stream=ctl_e mem=32768 method=vigil recall=0.4662 scored=5000
+stream=ctl_e mem=32768 method=vigilb recall=0.5357 scored=5000
+stream=ctl_e mem=65536 method=bloom recall=0.0000 scored=5000
+stream=ctl_e mem=65536 method=cache:--csplit=0.25 recall=0.5221 scored=5000
+stream=ctl_e mem=65536 method=cache:--csplit=0.4 recall=0.3937 scored=5000
+stream=ctl_e mem=65536 method=filter:--hold=1 recall=0.1115 scored=5000
+stream=ctl_e mem=65536 method=filter:--hold=2 recall=0.1115 scored=5000
+stream=ctl_e mem=65536 method=hyper recall=0.0171 scored=5000
+stream=ctl_e mem=65536 method=onoff recall=0.0000 scored=5000
+stream=ctl_e mem=65536 method=pandora recall=0.6477 scored=5000
+stream=ctl_e mem=65536 method=stable recall=0.3588 scored=5000
+stream=ctl_e mem=65536 method=timeout:--hold=1 recall=0.6423 scored=5000
+stream=ctl_e mem=65536 method=timeout:--hold=2 recall=0.6423 scored=5000
+stream=ctl_e mem=65536 method=vigil recall=0.7503 scored=5000
+stream=ctl_e mem=65536 method=vigilb recall=0.8075 scored=5000
+stream=ctl_e mem=131072 method=bloom recall=0.0000 scored=5000
+stream=ctl_e mem=131072 method=cache:--csplit=0.25 recall=0.8630 scored=5000
+stream=ctl_e mem=131072 method=cache:--csplit=0.4 recall=0.8304 scored=5000
+stream=ctl_e mem=131072 method=filter:--hold=1 recall=0.7481 scored=5000
+stream=ctl_e mem=131072 method=filter:--hold=2 recall=0.7481 scored=5000
+stream=ctl_e mem=131072 method=hyper recall=0.1696 scored=5000
+stream=ctl_e mem=131072 method=onoff recall=0.0000 scored=5000
+stream=ctl_e mem=131072 method=pandora recall=0.8770 scored=5000
+stream=ctl_e mem=131072 method=stable recall=0.8108 scored=5000
+stream=ctl_e mem=131072 method=timeout:--hold=1 recall=0.8826 scored=5000
+stream=ctl_e mem=131072 method=timeout:--hold=2 recall=0.8826 scored=5000
+stream=ctl_e mem=131072 method=vigil recall=0.9221 scored=5000
+stream=ctl_e mem=131072 method=vigilb recall=0.9425 scored=5000
+stream=ctl_e mem=262144 method=bloom recall=0.0056 scored=5000
+stream=ctl_e mem=262144 method=cache:--csplit=0.25 recall=0.9775 scored=5000
+stream=ctl_e mem=262144 method=cache:--csplit=0.4 recall=0.9650 scored=5000
+stream=ctl_e mem=262144 method=filter:--hold=1 recall=0.9552 scored=5000
+stream=ctl_e mem=262144 method=filter:--hold=2 recall=0.9552 scored=5000
+stream=ctl_e mem=262144 method=hyper recall=0.9023 scored=5000
+stream=ctl_e mem=262144 method=onoff recall=0.0000 scored=5000
+stream=ctl_e mem=262144 method=pandora recall=0.9681 scored=5000
+stream=ctl_e mem=262144 method=stable recall=0.9796 scored=5000
+stream=ctl_e mem=262144 method=timeout:--hold=1 recall=0.9790 scored=5000
+stream=ctl_e mem=262144 method=timeout:--hold=2 recall=0.9790 scored=5000
+stream=ctl_e mem=262144 method=vigil recall=0.9809 scored=5000
+stream=ctl_e mem=262144 method=vigilb recall=0.9839 scored=5000
+stream=ctl_e mem=524288 method=bloom recall=0.2691 scored=5000
+stream=ctl_e mem=524288 method=cache:--csplit=0.25 recall=0.9969 scored=5000
+stream=ctl_e mem=524288 method=cache:--csplit=0.4 recall=0.9966 scored=5000
+stream=ctl_e mem=524288 method=filter:--hold=1 recall=0.9940 scored=5000
+stream=ctl_e mem=524288 method=filter:--hold=2 recall=0.9940 scored=5000
+stream=ctl_e mem=524288 method=hyper recall=0.9985 scored=5000
+stream=ctl_e mem=524288 method=onoff recall=0.7644 scored=5000
+stream=ctl_e mem=524288 method=pandora recall=0.9932 scored=5000
+stream=ctl_e mem=524288 method=stable recall=0.9959 scored=5000
+stream=ctl_e mem=524288 method=timeout:--hold=1 recall=0.9949 scored=5000
+stream=ctl_e mem=524288 method=timeout:--hold=2 recall=0.9949 scored=5000
+stream=ctl_e mem=524288 method=vigil recall=0.9950 scored=5000
+stream=ctl_e mem=524288 method=vigilb recall=0.9958 scored=5000
+stream=ctl_e mem=1048576 method=bloom recall=0.7630 scored=5000
+stream=ctl_e mem=1048576 method=cache:--csplit=0.25 recall=0.9997 scored=5000
+stream=ctl_e mem=1048576 method=cache:--csplit=0.4 recall=0.9998 scored=5000
+stream=ctl_e mem=1048576 method=filter:--hold=1 recall=0.9993 scored=5000
+stream=ctl_e mem=1048576 method=filter:--hold=2 recall=0.9993 scored=5000
+stream=ctl_e mem=1048576 method=hyper recall=1.0000 scored=5000
+stream=ctl_e mem=1048576 method=onoff recall=1.0000 scored=5000
+stream=ctl_e mem=1048576 method=pandora recall=0.9983 scored=5000
+stream=ctl_e mem=1048576 method=stable recall=0.9992 scored=5000
+stream=ctl_e mem=1048576 method=timeout:--hold=1 recall=0.9991 scored=5000
+stream=ctl_e mem=1048576 method=timeout:--hold=2 recall=0.9991 scored=5000
+stream=ctl_e mem=1048576 method=vigil recall=0.9985 scored=5000
+stream=ctl_e mem=1048576 method=vigilb recall=0.9992 scored=5000
+stream=ctl_f mem=16384 method=bloom recall=0.0000 scored=5000
+stream=ctl_f mem=16384 method=cache:--csplit=0.25 recall=0.1549 scored=5000
+stream=ctl_f mem=16384 method=cache:--csplit=0.4 recall=0.0884 scored=5000
+stream=ctl_f mem=16384 method=filter:--hold=1 recall=0.0237 scored=5000
+stream=ctl_f mem=16384 method=filter:--hold=2 recall=0.0237 scored=5000
+stream=ctl_f mem=16384 method=hyper recall=0.0000 scored=5000
+stream=ctl_f mem=16384 method=onoff recall=0.0000 scored=5000
+stream=ctl_f mem=16384 method=pandora recall=0.1261 scored=5000
+stream=ctl_f mem=16384 method=stable recall=0.0955 scored=5000
+stream=ctl_f mem=16384 method=timeout:--hold=1 recall=0.1891 scored=5000
+stream=ctl_f mem=16384 method=timeout:--hold=2 recall=0.1891 scored=5000
+stream=ctl_f mem=16384 method=vigil recall=0.2503 scored=5000
+stream=ctl_f mem=16384 method=vigilb recall=0.2931 scored=5000
+stream=ctl_f mem=32768 method=bloom recall=0.0000 scored=5000
+stream=ctl_f mem=32768 method=cache:--csplit=0.25 recall=0.3063 scored=5000
+stream=ctl_f mem=32768 method=cache:--csplit=0.4 recall=0.1957 scored=5000
+stream=ctl_f mem=32768 method=filter:--hold=1 recall=0.0460 scored=5000
+stream=ctl_f mem=32768 method=filter:--hold=2 recall=0.0460 scored=5000
+stream=ctl_f mem=32768 method=hyper recall=0.0026 scored=5000
+stream=ctl_f mem=32768 method=onoff recall=0.0000 scored=5000
+stream=ctl_f mem=32768 method=pandora recall=0.3339 scored=5000
+stream=ctl_f mem=32768 method=stable recall=0.1678 scored=5000
+stream=ctl_f mem=32768 method=timeout:--hold=1 recall=0.3545 scored=5000
+stream=ctl_f mem=32768 method=timeout:--hold=2 recall=0.3545 scored=5000
+stream=ctl_f mem=32768 method=vigil recall=0.4759 scored=5000
+stream=ctl_f mem=32768 method=vigilb recall=0.5455 scored=5000
+stream=ctl_f mem=65536 method=bloom recall=0.0000 scored=5000
+stream=ctl_f mem=65536 method=cache:--csplit=0.25 recall=0.5703 scored=5000
+stream=ctl_f mem=65536 method=cache:--csplit=0.4 recall=0.4382 scored=5000
+stream=ctl_f mem=65536 method=filter:--hold=1 recall=0.1115 scored=5000
+stream=ctl_f mem=65536 method=filter:--hold=2 recall=0.1115 scored=5000
+stream=ctl_f mem=65536 method=hyper recall=0.0335 scored=5000
+stream=ctl_f mem=65536 method=onoff recall=0.0000 scored=5000
+stream=ctl_f mem=65536 method=pandora recall=0.6601 scored=5000
+stream=ctl_f mem=65536 method=stable recall=0.4117 scored=5000
+stream=ctl_f mem=65536 method=timeout:--hold=1 recall=0.6076 scored=5000
+stream=ctl_f mem=65536 method=timeout:--hold=2 recall=0.6076 scored=5000
+stream=ctl_f mem=65536 method=vigil recall=0.7578 scored=5000
+stream=ctl_f mem=65536 method=vigilb recall=0.8124 scored=5000
+stream=ctl_f mem=131072 method=bloom recall=0.0000 scored=5000
+stream=ctl_f mem=131072 method=cache:--csplit=0.25 recall=0.8719 scored=5000
+stream=ctl_f mem=131072 method=cache:--csplit=0.4 recall=0.8305 scored=5000
+stream=ctl_f mem=131072 method=filter:--hold=1 recall=0.7481 scored=5000
+stream=ctl_f mem=131072 method=filter:--hold=2 recall=0.7481 scored=5000
+stream=ctl_f mem=131072 method=hyper recall=0.1695 scored=5000
+stream=ctl_f mem=131072 method=onoff recall=0.0000 scored=5000
+stream=ctl_f mem=131072 method=pandora recall=0.8967 scored=5000
+stream=ctl_f mem=131072 method=stable recall=0.8717 scored=5000
+stream=ctl_f mem=131072 method=timeout:--hold=1 recall=0.8600 scored=5000
+stream=ctl_f mem=131072 method=timeout:--hold=2 recall=0.8600 scored=5000
+stream=ctl_f mem=131072 method=vigil recall=0.9224 scored=5000
+stream=ctl_f mem=131072 method=vigilb recall=0.9426 scored=5000
+stream=ctl_f mem=262144 method=bloom recall=0.0059 scored=5000
+stream=ctl_f mem=262144 method=cache:--csplit=0.25 recall=0.9775 scored=5000
+stream=ctl_f mem=262144 method=cache:--csplit=0.4 recall=0.9650 scored=5000
+stream=ctl_f mem=262144 method=filter:--hold=1 recall=0.9552 scored=5000
+stream=ctl_f mem=262144 method=filter:--hold=2 recall=0.9552 scored=5000
+stream=ctl_f mem=262144 method=hyper recall=0.9009 scored=5000
+stream=ctl_f mem=262144 method=onoff recall=0.0000 scored=5000
+stream=ctl_f mem=262144 method=pandora recall=0.9733 scored=5000
+stream=ctl_f mem=262144 method=stable recall=0.9805 scored=5000
+stream=ctl_f mem=262144 method=timeout:--hold=1 recall=0.9755 scored=5000
+stream=ctl_f mem=262144 method=timeout:--hold=2 recall=0.9755 scored=5000
+stream=ctl_f mem=262144 method=vigil recall=0.9809 scored=5000
+stream=ctl_f mem=262144 method=vigilb recall=0.9839 scored=5000
+stream=ctl_f mem=524288 method=bloom recall=0.2673 scored=5000
+stream=ctl_f mem=524288 method=cache:--csplit=0.25 recall=0.9969 scored=5000
+stream=ctl_f mem=524288 method=cache:--csplit=0.4 recall=0.9966 scored=5000
+stream=ctl_f mem=524288 method=filter:--hold=1 recall=0.9940 scored=5000
+stream=ctl_f mem=524288 method=filter:--hold=2 recall=0.9940 scored=5000
+stream=ctl_f mem=524288 method=hyper recall=0.9985 scored=5000
+stream=ctl_f mem=524288 method=onoff recall=0.5146 scored=5000
+stream=ctl_f mem=524288 method=pandora recall=0.9944 scored=5000
+stream=ctl_f mem=524288 method=stable recall=0.9959 scored=5000
+stream=ctl_f mem=524288 method=timeout:--hold=1 recall=0.9947 scored=5000
+stream=ctl_f mem=524288 method=timeout:--hold=2 recall=0.9947 scored=5000
+stream=ctl_f mem=524288 method=vigil recall=0.9950 scored=5000
+stream=ctl_f mem=524288 method=vigilb recall=0.9958 scored=5000
+stream=ctl_f mem=1048576 method=bloom recall=0.7667 scored=5000
+stream=ctl_f mem=1048576 method=cache:--csplit=0.25 recall=0.9997 scored=5000
+stream=ctl_f mem=1048576 method=cache:--csplit=0.4 recall=0.9998 scored=5000
+stream=ctl_f mem=1048576 method=filter:--hold=1 recall=0.9993 scored=5000
+stream=ctl_f mem=1048576 method=filter:--hold=2 recall=0.9993 scored=5000
+stream=ctl_f mem=1048576 method=hyper recall=1.0000 scored=5000
+stream=ctl_f mem=1048576 method=onoff recall=1.0000 scored=5000
+stream=ctl_f mem=1048576 method=pandora recall=0.9986 scored=5000
+stream=ctl_f mem=1048576 method=stable recall=0.9992 scored=5000
+stream=ctl_f mem=1048576 method=timeout:--hold=1 recall=0.9991 scored=5000
+stream=ctl_f mem=1048576 method=timeout:--hold=2 recall=0.9991 scored=5000
+stream=ctl_f mem=1048576 method=vigil recall=0.9985 scored=5000
+stream=ctl_f mem=1048576 method=vigilb recall=0.9992 scored=5000
+stream=ctl_g mem=16384 method=bloom recall=0.0000 scored=5000
+stream=ctl_g mem=16384 method=cache:--csplit=0.25 recall=0.0908 scored=5000
+stream=ctl_g mem=16384 method=cache:--csplit=0.4 recall=0.0450 scored=5000
+stream=ctl_g mem=16384 method=filter:--hold=1 recall=0.0000 scored=5000
+stream=ctl_g mem=16384 method=filter:--hold=2 recall=0.0237 scored=5000
+stream=ctl_g mem=16384 method=hyper recall=0.0001 scored=5000
+stream=ctl_g mem=16384 method=onoff recall=0.0000 scored=5000
+stream=ctl_g mem=16384 method=pandora recall=0.1030 scored=5000
+stream=ctl_g mem=16384 method=stable recall=0.0879 scored=5000
+stream=ctl_g mem=16384 method=timeout:--hold=1 recall=0.1132 scored=5000
+stream=ctl_g mem=16384 method=timeout:--hold=2 recall=0.1581 scored=5000
+stream=ctl_g mem=16384 method=vigil recall=0.2401 scored=5000
+stream=ctl_g mem=16384 method=vigilb recall=0.2799 scored=5000
+stream=ctl_g mem=32768 method=bloom recall=0.0000 scored=5000
+stream=ctl_g mem=32768 method=cache:--csplit=0.25 recall=0.1963 scored=5000
+stream=ctl_g mem=32768 method=cache:--csplit=0.4 recall=0.1127 scored=5000
+stream=ctl_g mem=32768 method=filter:--hold=1 recall=0.0000 scored=5000
+stream=ctl_g mem=32768 method=filter:--hold=2 recall=0.0460 scored=5000
+stream=ctl_g mem=32768 method=hyper recall=0.0011 scored=5000
+stream=ctl_g mem=32768 method=onoff recall=0.0000 scored=5000
+stream=ctl_g mem=32768 method=pandora recall=0.2591 scored=5000
+stream=ctl_g mem=32768 method=stable recall=0.1557 scored=5000
+stream=ctl_g mem=32768 method=timeout:--hold=1 recall=0.2177 scored=5000
+stream=ctl_g mem=32768 method=timeout:--hold=2 recall=0.2967 scored=5000
+stream=ctl_g mem=32768 method=vigil recall=0.4503 scored=5000
+stream=ctl_g mem=32768 method=vigilb recall=0.5147 scored=5000
+stream=ctl_g mem=65536 method=bloom recall=0.0000 scored=5000
+stream=ctl_g mem=65536 method=cache:--csplit=0.25 recall=0.4275 scored=5000
+stream=ctl_g mem=65536 method=cache:--csplit=0.4 recall=0.2821 scored=5000
+stream=ctl_g mem=65536 method=filter:--hold=1 recall=0.0000 scored=5000
+stream=ctl_g mem=65536 method=filter:--hold=2 recall=0.1115 scored=5000
+stream=ctl_g mem=65536 method=hyper recall=0.0152 scored=5000
+stream=ctl_g mem=65536 method=onoff recall=0.0000 scored=5000
+stream=ctl_g mem=65536 method=pandora recall=0.4947 scored=5000
+stream=ctl_g mem=65536 method=stable recall=0.3619 scored=5000
+stream=ctl_g mem=65536 method=timeout:--hold=1 recall=0.3913 scored=5000
+stream=ctl_g mem=65536 method=timeout:--hold=2 recall=0.5147 scored=5000
+stream=ctl_g mem=65536 method=vigil recall=0.7304 scored=5000
+stream=ctl_g mem=65536 method=vigilb recall=0.7927 scored=5000
+stream=ctl_g mem=131072 method=bloom recall=0.0000 scored=5000
+stream=ctl_g mem=131072 method=cache:--csplit=0.25 recall=0.7561 scored=5000
+stream=ctl_g mem=131072 method=cache:--csplit=0.4 recall=0.7484 scored=5000
+stream=ctl_g mem=131072 method=filter:--hold=1 recall=0.0000 scored=5000
+stream=ctl_g mem=131072 method=filter:--hold=2 recall=0.7481 scored=5000
+stream=ctl_g mem=131072 method=hyper recall=0.1612 scored=5000
+stream=ctl_g mem=131072 method=onoff recall=0.0000 scored=5000
+stream=ctl_g mem=131072 method=pandora recall=0.7081 scored=5000
+stream=ctl_g mem=131072 method=stable recall=0.8225 scored=5000
+stream=ctl_g mem=131072 method=timeout:--hold=1 recall=0.6369 scored=5000
+stream=ctl_g mem=131072 method=timeout:--hold=2 recall=0.7842 scored=5000
+stream=ctl_g mem=131072 method=vigil recall=0.9196 scored=5000
+stream=ctl_g mem=131072 method=vigilb recall=0.9419 scored=5000
+stream=ctl_g mem=262144 method=bloom recall=0.0041 scored=5000
+stream=ctl_g mem=262144 method=cache:--csplit=0.25 recall=0.9547 scored=5000
+stream=ctl_g mem=262144 method=cache:--csplit=0.4 recall=0.9423 scored=5000
+stream=ctl_g mem=262144 method=filter:--hold=1 recall=0.0279 scored=5000
+stream=ctl_g mem=262144 method=filter:--hold=2 recall=0.9552 scored=5000
+stream=ctl_g mem=262144 method=hyper recall=0.6761 scored=5000
+stream=ctl_g mem=262144 method=onoff recall=0.0000 scored=5000
+stream=ctl_g mem=262144 method=pandora recall=0.8503 scored=5000
+stream=ctl_g mem=262144 method=stable recall=0.9803 scored=5000
+stream=ctl_g mem=262144 method=timeout:--hold=1 recall=0.8644 scored=5000
+stream=ctl_g mem=262144 method=timeout:--hold=2 recall=0.9543 scored=5000
+stream=ctl_g mem=262144 method=vigil recall=0.9809 scored=5000
+stream=ctl_g mem=262144 method=vigilb recall=0.9839 scored=5000
+stream=ctl_g mem=524288 method=bloom recall=0.2349 scored=5000
+stream=ctl_g mem=524288 method=cache:--csplit=0.25 recall=0.9875 scored=5000
+stream=ctl_g mem=524288 method=cache:--csplit=0.4 recall=0.9853 scored=5000
+stream=ctl_g mem=524288 method=filter:--hold=1 recall=0.0000 scored=5000
+stream=ctl_g mem=524288 method=filter:--hold=2 recall=0.9940 scored=5000
+stream=ctl_g mem=524288 method=hyper recall=0.9977 scored=5000
+stream=ctl_g mem=524288 method=onoff recall=0.5543 scored=5000
+stream=ctl_g mem=524288 method=pandora recall=0.9508 scored=5000
+stream=ctl_g mem=524288 method=stable recall=0.9959 scored=5000
+stream=ctl_g mem=524288 method=timeout:--hold=1 recall=0.9751 scored=5000
+stream=ctl_g mem=524288 method=timeout:--hold=2 recall=0.9934 scored=5000
+stream=ctl_g mem=524288 method=vigil recall=0.9950 scored=5000
+stream=ctl_g mem=524288 method=vigilb recall=0.9958 scored=5000
+stream=ctl_g mem=1048576 method=bloom recall=0.7422 scored=5000
+stream=ctl_g mem=1048576 method=cache:--csplit=0.25 recall=0.9983 scored=5000
+stream=ctl_g mem=1048576 method=cache:--csplit=0.4 recall=0.9974 scored=5000
+stream=ctl_g mem=1048576 method=filter:--hold=1 recall=0.0000 scored=5000
+stream=ctl_g mem=1048576 method=filter:--hold=2 recall=0.9993 scored=5000
+stream=ctl_g mem=1048576 method=hyper recall=0.9999 scored=5000
+stream=ctl_g mem=1048576 method=onoff recall=1.0000 scored=5000
+stream=ctl_g mem=1048576 method=pandora recall=0.9871 scored=5000
+stream=ctl_g mem=1048576 method=stable recall=0.9992 scored=5000
+stream=ctl_g mem=1048576 method=timeout:--hold=1 recall=0.9981 scored=5000
+stream=ctl_g mem=1048576 method=timeout:--hold=2 recall=0.9991 scored=5000
+stream=ctl_g mem=1048576 method=vigil recall=0.9985 scored=5000
+stream=ctl_g mem=1048576 method=vigilb recall=0.9992 scored=5000
+stream=ctl_h mem=16384 method=bloom recall=0.0000 scored=2500
+stream=ctl_h mem=16384 method=cache:--csplit=0.25 recall=0.0467 scored=2500
+stream=ctl_h mem=16384 method=cache:--csplit=0.4 recall=0.0396 scored=2500
+stream=ctl_h mem=16384 method=filter:--hold=1 recall=0.0000 scored=2500
+stream=ctl_h mem=16384 method=filter:--hold=2 recall=0.0000 scored=2500
+stream=ctl_h mem=16384 method=hyper recall=0.0001 scored=2500
+stream=ctl_h mem=16384 method=onoff recall=0.0000 scored=2500
+stream=ctl_h mem=16384 method=pandora recall=0.0215 scored=2500
+stream=ctl_h mem=16384 method=stable recall=0.0169 scored=2500
+stream=ctl_h mem=16384 method=timeout:--hold=1 recall=0.0276 scored=2500
+stream=ctl_h mem=16384 method=timeout:--hold=2 recall=0.0276 scored=2500
+stream=ctl_h mem=16384 method=vigil recall=0.0031 scored=2500
+stream=ctl_h mem=16384 method=vigilb recall=0.0067 scored=2500
+stream=ctl_h mem=32768 method=bloom recall=0.0000 scored=2500
+stream=ctl_h mem=32768 method=cache:--csplit=0.25 recall=0.1004 scored=2500
+stream=ctl_h mem=32768 method=cache:--csplit=0.4 recall=0.0932 scored=2500
+stream=ctl_h mem=32768 method=filter:--hold=1 recall=0.0000 scored=2500
+stream=ctl_h mem=32768 method=filter:--hold=2 recall=0.0000 scored=2500
+stream=ctl_h mem=32768 method=hyper recall=0.0027 scored=2500
+stream=ctl_h mem=32768 method=onoff recall=0.0000 scored=2500
+stream=ctl_h mem=32768 method=pandora recall=0.0613 scored=2500
+stream=ctl_h mem=32768 method=stable recall=0.0479 scored=2500
+stream=ctl_h mem=32768 method=timeout:--hold=1 recall=0.0812 scored=2500
+stream=ctl_h mem=32768 method=timeout:--hold=2 recall=0.0812 scored=2500
+stream=ctl_h mem=32768 method=vigil recall=0.0431 scored=2500
+stream=ctl_h mem=32768 method=vigilb recall=0.0715 scored=2500
+stream=ctl_h mem=65536 method=bloom recall=0.0000 scored=2500
+stream=ctl_h mem=65536 method=cache:--csplit=0.25 recall=0.2427 scored=2500
+stream=ctl_h mem=65536 method=cache:--csplit=0.4 recall=0.1817 scored=2500
+stream=ctl_h mem=65536 method=filter:--hold=1 recall=0.0000 scored=2500
+stream=ctl_h mem=65536 method=filter:--hold=2 recall=0.0000 scored=2500
+stream=ctl_h mem=65536 method=hyper recall=0.0077 scored=2500
+stream=ctl_h mem=65536 method=onoff recall=0.0000 scored=2500
+stream=ctl_h mem=65536 method=pandora recall=0.2269 scored=2500
+stream=ctl_h mem=65536 method=stable recall=0.1639 scored=2500
+stream=ctl_h mem=65536 method=timeout:--hold=1 recall=0.2825 scored=2500
+stream=ctl_h mem=65536 method=timeout:--hold=2 recall=0.2825 scored=2500
+stream=ctl_h mem=65536 method=vigil recall=0.2887 scored=2500
+stream=ctl_h mem=65536 method=vigilb recall=0.3879 scored=2500
+stream=ctl_h mem=131072 method=bloom recall=0.0000 scored=2500
+stream=ctl_h mem=131072 method=cache:--csplit=0.25 recall=0.5432 scored=2500
+stream=ctl_h mem=131072 method=cache:--csplit=0.4 recall=0.3892 scored=2500
+stream=ctl_h mem=131072 method=filter:--hold=1 recall=0.0000 scored=2500
+stream=ctl_h mem=131072 method=filter:--hold=2 recall=0.0000 scored=2500
+stream=ctl_h mem=131072 method=hyper recall=0.0116 scored=2500
+stream=ctl_h mem=131072 method=onoff recall=0.0000 scored=2500
+stream=ctl_h mem=131072 method=pandora recall=0.6085 scored=2500
+stream=ctl_h mem=131072 method=stable recall=0.5563 scored=2500
+stream=ctl_h mem=131072 method=timeout:--hold=1 recall=0.6427 scored=2500
+stream=ctl_h mem=131072 method=timeout:--hold=2 recall=0.6427 scored=2500
+stream=ctl_h mem=131072 method=vigil recall=0.6884 scored=2500
+stream=ctl_h mem=131072 method=vigilb recall=0.7565 scored=2500
+stream=ctl_h mem=262144 method=bloom recall=0.0029 scored=2500
+stream=ctl_h mem=262144 method=cache:--csplit=0.25 recall=0.8444 scored=2500
+stream=ctl_h mem=262144 method=cache:--csplit=0.4 recall=0.7745 scored=2500
+stream=ctl_h mem=262144 method=filter:--hold=1 recall=0.0000 scored=2500
+stream=ctl_h mem=262144 method=filter:--hold=2 recall=0.0000 scored=2500
+stream=ctl_h mem=262144 method=hyper recall=0.1304 scored=2500
+stream=ctl_h mem=262144 method=onoff recall=0.0000 scored=2500
+stream=ctl_h mem=262144 method=pandora recall=0.8748 scored=2500
+stream=ctl_h mem=262144 method=stable recall=0.9000 scored=2500
+stream=ctl_h mem=262144 method=timeout:--hold=1 recall=0.8987 scored=2500
+stream=ctl_h mem=262144 method=timeout:--hold=2 recall=0.8987 scored=2500
+stream=ctl_h mem=262144 method=vigil recall=0.9037 scored=2500
+stream=ctl_h mem=262144 method=vigilb recall=0.9311 scored=2500
+stream=ctl_h mem=524288 method=bloom recall=0.2084 scored=2500
+stream=ctl_h mem=524288 method=cache:--csplit=0.25 recall=0.9583 scored=2500
+stream=ctl_h mem=524288 method=cache:--csplit=0.4 recall=0.9375 scored=2500
+stream=ctl_h mem=524288 method=filter:--hold=1 recall=0.0000 scored=2500
+stream=ctl_h mem=524288 method=filter:--hold=2 recall=0.0000 scored=2500
+stream=ctl_h mem=524288 method=hyper recall=0.3455 scored=2500
+stream=ctl_h mem=524288 method=onoff recall=0.6124 scored=2500
+stream=ctl_h mem=524288 method=pandora recall=0.9667 scored=2500
+stream=ctl_h mem=524288 method=stable recall=0.9735 scored=2500
+stream=ctl_h mem=524288 method=timeout:--hold=1 recall=0.9724 scored=2500
+stream=ctl_h mem=524288 method=timeout:--hold=2 recall=0.9724 scored=2500
+stream=ctl_h mem=524288 method=vigil recall=0.9772 scored=2500
+stream=ctl_h mem=524288 method=vigilb recall=0.9804 scored=2500
+stream=ctl_h mem=1048576 method=bloom recall=0.7083 scored=2500
+stream=ctl_h mem=1048576 method=cache:--csplit=0.25 recall=0.9915 scored=2500
+stream=ctl_h mem=1048576 method=cache:--csplit=0.4 recall=0.9845 scored=2500
+stream=ctl_h mem=1048576 method=filter:--hold=1 recall=0.9871 scored=2500
+stream=ctl_h mem=1048576 method=filter:--hold=2 recall=0.9871 scored=2500
+stream=ctl_h mem=1048576 method=hyper recall=1.0000 scored=2500
+stream=ctl_h mem=1048576 method=onoff recall=1.0000 scored=2500
+stream=ctl_h mem=1048576 method=pandora recall=0.9913 scored=2500
+stream=ctl_h mem=1048576 method=stable recall=0.9897 scored=2500
+stream=ctl_h mem=1048576 method=timeout:--hold=1 recall=0.9939 scored=2500
+stream=ctl_h mem=1048576 method=timeout:--hold=2 recall=0.9939 scored=2500
+stream=ctl_h mem=1048576 method=vigil recall=0.9929 scored=2500
+stream=ctl_h mem=1048576 method=vigilb recall=0.9957 scored=2500
+stream=ctl_i mem=16384 method=bloom recall=0.0000 scored=15000
+stream=ctl_i mem=16384 method=cache:--csplit=0.25 recall=0.0770 scored=15000
+stream=ctl_i mem=16384 method=cache:--csplit=0.4 recall=0.0431 scored=15000
+stream=ctl_i mem=16384 method=filter:--hold=1 recall=0.0007 scored=15000
+stream=ctl_i mem=16384 method=filter:--hold=2 recall=0.0000 scored=15000
+stream=ctl_i mem=16384 method=hyper recall=0.0000 scored=15000
+stream=ctl_i mem=16384 method=onoff recall=0.0000 scored=15000
+stream=ctl_i mem=16384 method=pandora recall=0.0308 scored=15000
+stream=ctl_i mem=16384 method=stable recall=0.0138 scored=15000
+stream=ctl_i mem=16384 method=timeout:--hold=1 recall=0.0475 scored=15000
+stream=ctl_i mem=16384 method=timeout:--hold=2 recall=0.0401 scored=15000
+stream=ctl_i mem=16384 method=vigil recall=0.0260 scored=15000
+stream=ctl_i mem=16384 method=vigilb recall=0.0331 scored=15000
+stream=ctl_i mem=32768 method=bloom recall=0.0000 scored=15000
+stream=ctl_i mem=32768 method=cache:--csplit=0.25 recall=0.1623 scored=15000
+stream=ctl_i mem=32768 method=cache:--csplit=0.4 recall=0.1010 scored=15000
+stream=ctl_i mem=32768 method=filter:--hold=1 recall=0.0015 scored=15000
+stream=ctl_i mem=32768 method=filter:--hold=2 recall=0.0000 scored=15000
+stream=ctl_i mem=32768 method=hyper recall=0.0004 scored=15000
+stream=ctl_i mem=32768 method=onoff recall=0.0000 scored=15000
+stream=ctl_i mem=32768 method=pandora recall=0.0844 scored=15000
+stream=ctl_i mem=32768 method=stable recall=0.0362 scored=15000
+stream=ctl_i mem=32768 method=timeout:--hold=1 recall=0.0997 scored=15000
+stream=ctl_i mem=32768 method=timeout:--hold=2 recall=0.0844 scored=15000
+stream=ctl_i mem=32768 method=vigil recall=0.0651 scored=15000
+stream=ctl_i mem=32768 method=vigilb recall=0.0828 scored=15000
+stream=ctl_i mem=65536 method=bloom recall=0.0000 scored=15000
+stream=ctl_i mem=65536 method=cache:--csplit=0.25 recall=0.3434 scored=15000
+stream=ctl_i mem=65536 method=cache:--csplit=0.4 recall=0.2352 scored=15000
+stream=ctl_i mem=65536 method=filter:--hold=1 recall=0.0039 scored=15000
+stream=ctl_i mem=65536 method=filter:--hold=2 recall=0.0000 scored=15000
+stream=ctl_i mem=65536 method=hyper recall=0.0038 scored=15000
+stream=ctl_i mem=65536 method=onoff recall=0.0000 scored=15000
+stream=ctl_i mem=65536 method=pandora recall=0.2066 scored=15000
+stream=ctl_i mem=65536 method=stable recall=0.0845 scored=15000
+stream=ctl_i mem=65536 method=timeout:--hold=1 recall=0.1999 scored=15000
+stream=ctl_i mem=65536 method=timeout:--hold=2 recall=0.1750 scored=15000
+stream=ctl_i mem=65536 method=vigil recall=0.1770 scored=15000
+stream=ctl_i mem=65536 method=vigilb recall=0.2274 scored=15000
+stream=ctl_i mem=131072 method=bloom recall=0.0000 scored=15000
+stream=ctl_i mem=131072 method=cache:--csplit=0.25 recall=0.6736 scored=15000
+stream=ctl_i mem=131072 method=cache:--csplit=0.4 recall=0.6088 scored=15000
+stream=ctl_i mem=131072 method=filter:--hold=1 recall=0.0448 scored=15000
+stream=ctl_i mem=131072 method=filter:--hold=2 recall=0.0128 scored=15000
+stream=ctl_i mem=131072 method=hyper recall=0.0216 scored=15000
+stream=ctl_i mem=131072 method=onoff recall=0.0000 scored=15000
+stream=ctl_i mem=131072 method=pandora recall=0.4129 scored=15000
+stream=ctl_i mem=131072 method=stable recall=0.2526 scored=15000
+stream=ctl_i mem=131072 method=timeout:--hold=1 recall=0.4016 scored=15000
+stream=ctl_i mem=131072 method=timeout:--hold=2 recall=0.3662 scored=15000
+stream=ctl_i mem=131072 method=vigil recall=0.4512 scored=15000
+stream=ctl_i mem=131072 method=vigilb recall=0.5384 scored=15000
+stream=ctl_i mem=262144 method=bloom recall=0.0013 scored=15000
+stream=ctl_i mem=262144 method=cache:--csplit=0.25 recall=0.9272 scored=15000
+stream=ctl_i mem=262144 method=cache:--csplit=0.4 recall=0.9129 scored=15000
+stream=ctl_i mem=262144 method=filter:--hold=1 recall=0.1740 scored=15000
+stream=ctl_i mem=262144 method=filter:--hold=2 recall=0.1284 scored=15000
+stream=ctl_i mem=262144 method=hyper recall=0.1496 scored=15000
+stream=ctl_i mem=262144 method=onoff recall=0.0000 scored=15000
+stream=ctl_i mem=262144 method=pandora recall=0.6267 scored=15000
+stream=ctl_i mem=262144 method=stable recall=0.6895 scored=15000
+stream=ctl_i mem=262144 method=timeout:--hold=1 recall=0.6993 scored=15000
+stream=ctl_i mem=262144 method=timeout:--hold=2 recall=0.6703 scored=15000
+stream=ctl_i mem=262144 method=vigil recall=0.7768 scored=15000
+stream=ctl_i mem=262144 method=vigilb recall=0.8262 scored=15000
+stream=ctl_i mem=524288 method=bloom recall=0.1439 scored=15000
+stream=ctl_i mem=524288 method=cache:--csplit=0.25 recall=0.9838 scored=15000
+stream=ctl_i mem=524288 method=cache:--csplit=0.4 recall=0.9768 scored=15000
+stream=ctl_i mem=524288 method=filter:--hold=1 recall=0.3602 scored=15000
+stream=ctl_i mem=524288 method=filter:--hold=2 recall=0.3046 scored=15000
+stream=ctl_i mem=524288 method=hyper recall=0.4736 scored=15000
+stream=ctl_i mem=524288 method=onoff recall=0.4082 scored=15000
+stream=ctl_i mem=524288 method=pandora recall=0.7871 scored=15000
+stream=ctl_i mem=524288 method=stable recall=0.9294 scored=15000
+stream=ctl_i mem=524288 method=timeout:--hold=1 recall=0.9140 scored=15000
+stream=ctl_i mem=524288 method=timeout:--hold=2 recall=0.9018 scored=15000
+stream=ctl_i mem=524288 method=vigil recall=0.9340 scored=15000
+stream=ctl_i mem=524288 method=vigilb recall=0.9521 scored=15000
+stream=ctl_i mem=1048576 method=bloom recall=0.5748 scored=15000
+stream=ctl_i mem=1048576 method=cache:--csplit=0.25 recall=0.9965 scored=15000
+stream=ctl_i mem=1048576 method=cache:--csplit=0.4 recall=0.9941 scored=15000
+stream=ctl_i mem=1048576 method=filter:--hold=1 recall=0.6991 scored=15000
+stream=ctl_i mem=1048576 method=filter:--hold=2 recall=0.6594 scored=15000
+stream=ctl_i mem=1048576 method=hyper recall=0.9162 scored=15000
+stream=ctl_i mem=1048576 method=onoff recall=1.0000 scored=15000
+stream=ctl_i mem=1048576 method=pandora recall=0.8807 scored=15000
+stream=ctl_i mem=1048576 method=stable recall=0.9657 scored=15000
+stream=ctl_i mem=1048576 method=timeout:--hold=1 recall=0.9827 scored=15000
+stream=ctl_i mem=1048576 method=timeout:--hold=2 recall=0.9795 scored=15000
+stream=ctl_i mem=1048576 method=vigil recall=0.9833 scored=15000
+stream=ctl_i mem=1048576 method=vigilb recall=0.9877 scored=15000
+216 jobs
+36 jobs
+16 jobs
+events 1694662: gap 33.8%, finish 30.2%, kill 21.0%, abnormal 13.5%, gone 1.5%
+share of each cause from a task that vanished before: gap 97.1%, finish 5.1%, kill 16.2%, abnormal 70.2%, gone 7.4%
+mem=262144 method=bloom f1=0.0120 precision=1.0000 recall=0.0060 gap=0.0146 finish=0.0000 kill=0.0044 abnormal=0.0005 gone=0.0073
+mem=262144 method=cache:--csplit=0.25 f1=0.0648 precision=0.9991 recall=0.0335 gap=0.0906 finish=0.0000 kill=0.0118 abnormal=0.0007 gone=0.0202
+mem=262144 method=cache:--csplit=0.4 f1=0.0361 precision=0.9993 recall=0.0184 gap=0.0474 finish=0.0000 kill=0.0097 abnormal=0.0004 gone=0.0150
+mem=262144 method=filter:--hold=1 f1=0.0373 precision=0.9996 recall=0.0190 gap=0.0468 finish=0.0000 kill=0.0137 abnormal=0.0004 gone=0.0151
+mem=262144 method=filter:--hold=2 f1=0.0364 precision=0.9996 recall=0.0186 gap=0.0442 finish=0.0000 kill=0.0158 abnormal=0.0004 gone=0.0150
+mem=262144 method=hyper f1=0.0158 precision=0.5185 recall=0.0080 gap=0.0204 finish=0.0000 kill=0.0041 abnormal=0.0005 gone=0.0110
+mem=262144 method=onoff f1=0.0000 precision=1.0000 recall=0.0000 gap=0.0000 finish=0.0000 kill=0.0000 abnormal=0.0000 gone=0.0000
+mem=262144 method=pandora f1=0.0786 precision=1.0000 recall=0.0409 gap=0.1076 finish=0.0002 kill=0.0165 abnormal=0.0044 gone=0.0256
+mem=262144 method=stable f1=0.0902 precision=1.0000 recall=0.0472 gap=0.1228 finish=0.0000 kill=0.0243 abnormal=0.0016 gone=0.0250
+mem=262144 method=timeout:--hold=1 f1=0.0968 precision=1.0000 recall=0.0509 gap=0.1347 finish=0.0000 kill=0.0218 abnormal=0.0024 gone=0.0268
+mem=262144 method=timeout:--hold=2 f1=0.0935 precision=1.0000 recall=0.0491 gap=0.1270 finish=0.0000 kill=0.0256 abnormal=0.0023 gone=0.0265
+mem=262144 method=vigil f1=0.1201 precision=1.0000 recall=0.0639 gap=0.1786 finish=0.0000 kill=0.0132 abnormal=0.0020 gone=0.0289
+mem=262144 method=vigilb f1=0.1626 precision=1.0000 recall=0.0885 gap=0.2479 finish=0.0003 kill=0.0166 abnormal=0.0044 gone=0.0342
+mem=524288 method=bloom f1=0.0723 precision=1.0000 recall=0.0375 gap=0.0988 finish=0.0002 kill=0.0150 abnormal=0.0040 gone=0.0235
+mem=524288 method=cache:--csplit=0.25 f1=0.1954 precision=0.9936 recall=0.1083 gap=0.2935 finish=0.0018 kill=0.0294 abnormal=0.0126 gone=0.0424
+mem=524288 method=cache:--csplit=0.4 f1=0.1165 precision=0.9976 recall=0.0619 gap=0.1661 finish=0.0003 kill=0.0207 abnormal=0.0055 gone=0.0328
+mem=524288 method=filter:--hold=1 f1=0.1415 precision=0.9994 recall=0.0761 gap=0.2044 finish=0.0000 kill=0.0276 abnormal=0.0050 gone=0.0333
+mem=524288 method=filter:--hold=2 f1=0.1383 precision=0.9994 recall=0.0743 gap=0.1964 finish=0.0000 kill=0.0318 abnormal=0.0050 gone=0.0331
+mem=524288 method=hyper f1=0.0487 precision=0.5589 recall=0.0255 gap=0.0656 finish=0.0003 kill=0.0104 abnormal=0.0047 gone=0.0247
+mem=524288 method=onoff f1=0.0008 precision=0.8021 recall=0.0004 gap=0.0005 finish=0.0003 kill=0.0004 abnormal=0.0002 gone=0.0003
+mem=524288 method=pandora f1=0.2537 precision=1.0000 recall=0.1453 gap=0.3815 finish=0.0048 kill=0.0459 abnormal=0.0319 gone=0.0570
+mem=524288 method=stable f1=0.2622 precision=1.0000 recall=0.1509 gap=0.4036 finish=0.0001 kill=0.0485 abnormal=0.0251 gone=0.0489
+mem=524288 method=timeout:--hold=1 f1=0.2481 precision=1.0000 recall=0.1416 gap=0.3625 finish=0.0060 kill=0.0551 abnormal=0.0354 gone=0.0580
+mem=524288 method=timeout:--hold=2 f1=0.2362 precision=1.0000 recall=0.1339 gap=0.3417 finish=0.0035 kill=0.0561 abnormal=0.0350 gone=0.0545
+mem=524288 method=vigil f1=0.3147 precision=1.0000 recall=0.1867 gap=0.4953 finish=0.0106 kill=0.0478 abnormal=0.0364 gone=0.0675
+mem=524288 method=vigilb f1=0.3677 precision=1.0000 recall=0.2253 gap=0.5682 finish=0.0244 kill=0.0730 abnormal=0.0668 gone=0.0904
+mem=1048576 method=bloom f1=0.2503 precision=1.0000 recall=0.1430 gap=0.3757 finish=0.0048 kill=0.0451 abnormal=0.0313 gone=0.0561
+mem=1048576 method=cache:--csplit=0.25 f1=0.3475 precision=0.8627 recall=0.2175 gap=0.4479 finish=0.0579 kill=0.1316 abnormal=0.1400 gone=0.1363
+mem=1048576 method=cache:--csplit=0.4 f1=0.2438 precision=0.9233 recall=0.1404 gap=0.3107 finish=0.0235 kill=0.0797 abnormal=0.0755 gone=0.0862
+mem=1048576 method=filter:--hold=1 f1=0.2775 precision=0.9872 recall=0.1614 gap=0.4001 finish=0.0054 kill=0.0690 abnormal=0.0663 gone=0.0686
+mem=1048576 method=filter:--hold=2 f1=0.2631 precision=0.9941 recall=0.1516 gap=0.3751 finish=0.0030 kill=0.0681 abnormal=0.0636 gone=0.0637
+mem=1048576 method=hyper f1=0.0931 precision=0.6306 recall=0.0503 gap=0.1184 finish=0.0025 kill=0.0248 abnormal=0.0265 gone=0.0476
+mem=1048576 method=onoff f1=0.2574 precision=0.6960 recall=0.1579 gap=0.2078 finish=0.1124 kill=0.1572 abnormal=0.1356 gone=0.1580
+mem=1048576 method=pandora f1=0.4828 precision=1.0000 recall=0.3182 gap=0.7022 finish=0.0583 kill=0.1623 abnormal=0.1964 gone=0.1675
+mem=1048576 method=stable f1=0.4309 precision=1.0000 recall=0.2746 gap=0.6731 finish=0.0055 kill=0.1006 abnormal=0.1684 gone=0.0943
+mem=1048576 method=timeout:--hold=1 f1=0.4954 precision=1.0000 recall=0.3293 gap=0.6399 finish=0.1142 kill=0.2060 abnormal=0.2373 gone=0.2071
+mem=1048576 method=timeout:--hold=2 f1=0.4591 precision=1.0000 recall=0.2979 gap=0.6054 finish=0.0773 kill=0.1760 abnormal=0.2247 gone=0.1719
+mem=1048576 method=vigil f1=0.5694 precision=1.0000 recall=0.3980 gap=0.7672 finish=0.1613 kill=0.2439 abnormal=0.2574 gone=0.2601
+mem=1048576 method=vigilb f1=0.6381 precision=1.0000 recall=0.4685 gap=0.8156 finish=0.2406 kill=0.3257 abnormal=0.3445 gone=0.3422
+mem=2097152 method=bloom f1=0.4818 precision=1.0000 recall=0.3174 gap=0.7003 finish=0.0582 kill=0.1619 abnormal=0.1959 gone=0.1671
+mem=2097152 method=cache:--csplit=0.25 f1=0.5844 precision=0.6677 recall=0.5195 gap=0.7737 finish=0.3154 kill=0.4281 abnormal=0.4900 gone=0.4419
+mem=2097152 method=cache:--csplit=0.4 f1=0.5287 precision=0.7432 recall=0.4103 gap=0.6637 finish=0.2117 kill=0.3203 abnormal=0.3684 gone=0.3280
+mem=2097152 method=filter:--hold=1 f1=0.4624 precision=0.8830 recall=0.3132 gap=0.6348 finish=0.0636 kill=0.1830 abnormal=0.2825 gone=0.1822
+mem=2097152 method=filter:--hold=2 f1=0.4396 precision=0.9320 recall=0.2876 gap=0.5926 finish=0.0412 kill=0.1657 abnormal=0.2786 gone=0.1572
+mem=2097152 method=hyper f1=0.2044 precision=0.7258 recall=0.1190 gap=0.2460 finish=0.0088 kill=0.0731 abnormal=0.1212 gone=0.0934
+mem=2097152 method=onoff f1=0.6453 precision=0.5658 recall=0.7508 gap=0.8886 finish=0.6262 kill=0.7137 abnormal=0.7432 gone=0.7372
+mem=2097152 method=pandora f1=0.6952 precision=1.0000 recall=0.5328 gap=0.8984 finish=0.2314 kill=0.3921 abnormal=0.5225 gone=0.4168
+mem=2097152 method=stable f1=0.5802 precision=1.0000 recall=0.4086 gap=0.8624 finish=0.0437 kill=0.2038 abnormal=0.4280 gone=0.2110
+mem=2097152 method=timeout:--hold=1 f1=0.7833 precision=1.0000 recall=0.6438 gap=0.8679 finish=0.4758 kill=0.5540 abnormal=0.6062 gone=0.5658
+mem=2097152 method=timeout:--hold=2 f1=0.7435 precision=1.0000 recall=0.5918 gap=0.8490 finish=0.3858 kill=0.4876 abnormal=0.5806 gone=0.4955
+mem=2097152 method=vigil f1=0.8243 precision=1.0000 recall=0.7011 gap=0.9272 finish=0.5432 kill=0.6100 abnormal=0.6371 gone=0.6350
+mem=2097152 method=vigilb f1=0.8649 precision=1.0000 recall=0.7619 gap=0.9460 finish=0.6306 kill=0.6886 abnormal=0.7135 gone=0.7130
+mem=4194304 method=bloom f1=0.6950 precision=1.0000 recall=0.5326 gap=0.8979 finish=0.2314 kill=0.3919 abnormal=0.5223 gone=0.4167
+mem=4194304 method=cache:--csplit=0.25 f1=0.7001 precision=0.6048 recall=0.8310 gap=0.9504 finish=0.7324 kill=0.7886 abnormal=0.8215 gone=0.8023
+mem=4194304 method=cache:--csplit=0.4 f1=0.7319 precision=0.7041 recall=0.7620 gap=0.9148 finish=0.6374 kill=0.7065 abnormal=0.7491 gone=0.7180
+mem=4194304 method=filter:--hold=1 f1=0.6217 precision=0.9099 recall=0.4722 gap=0.8664 finish=0.1329 kill=0.3079 abnormal=0.5152 gone=0.3235
+mem=4194304 method=filter:--hold=2 f1=0.6136 precision=0.9130 recall=0.4621 gap=0.8442 finish=0.1257 kill=0.2997 abnormal=0.5263 gone=0.3111
+mem=4194304 method=hyper f1=0.4919 precision=0.7673 recall=0.3620 gap=0.7356 finish=0.0464 kill=0.1951 abnormal=0.4065 gone=0.2264
+mem=4194304 method=onoff f1=0.6235 precision=0.4620 recall=0.9590 gap=0.9972 finish=0.9189 kill=0.9501 abnormal=0.9668 gone=0.9570
+mem=4194304 method=pandora f1=0.8372 precision=1.0000 recall=0.7200 gap=0.9761 finish=0.4737 kill=0.6266 abnormal=0.7802 gone=0.6671
+mem=4194304 method=stable f1=0.6988 precision=1.0000 recall=0.5371 gap=0.9609 finish=0.1482 kill=0.3567 abnormal=0.6430 gone=0.3787
+mem=4194304 method=timeout:--hold=1 f1=0.9359 precision=1.0000 recall=0.8796 gap=0.9654 finish=0.8178 kill=0.8499 abnormal=0.8510 gone=0.8622
+mem=4194304 method=timeout:--hold=2 f1=0.9184 precision=1.0000 recall=0.8491 gap=0.9605 finish=0.7581 kill=0.8086 abnormal=0.8400 gone=0.8184
+mem=4194304 method=vigil f1=0.9430 precision=1.0000 recall=0.8922 gap=0.9834 finish=0.8260 kill=0.8551 abnormal=0.8714 gone=0.8777
+mem=4194304 method=vigilb f1=0.9562 precision=1.0000 recall=0.9162 gap=0.9892 finish=0.8628 kill=0.8865 abnormal=0.8999 gone=0.9050
+== 22:19 internals
+== 22:30 checks
+0 jobs
+0 jobs
+0 jobs
+== 22:30 speed
+546 jobs
+546 jobs

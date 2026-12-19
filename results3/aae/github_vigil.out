@@ -1,0 +1,1 @@
+method=vigil mem=262144 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=24213 events=67293 tp=24213 precision=1.000000 recall=0.359815 f1=0.529211 aae=6.8793 recall_steady=0.585187 recall_sparse=0.348263 recall_first=0.260908 recall_repeat=0.409135 early=0.000000 buckets=20164 bucket_bytes=13 mops=43.058 secs=1.197 extra=254881

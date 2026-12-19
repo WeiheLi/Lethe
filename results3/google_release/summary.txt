@@ -1,0 +1,1 @@
+mem=1048576 method=vigil:--release-now f1=0.3805 precision=1.0000 recall=0.2349 gap=0.3248 finish=0.1526 kill=0.2463 abnormal=0.1943 gone=0.3266
