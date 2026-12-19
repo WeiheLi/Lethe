@@ -68,7 +68,7 @@ python3 aae_common.py "$RES/aae" > "$RES/aae_common.txt"
 step speed
 for rep in 1 2 3; do
   python3 sweep.py --out "$RES/speed_kb50.txt" --tag rep$rep --streams $BASE --mems $KB --seeds 1 --jobs 1 \
-    --methods vigil,vigilb,pandora,stable,hyper,bloom,timeout,filter,onoff,cache:--csplit=0.25,vigil:--d=1,vigil:--d=4
+    --methods vigil,vigilb,pandora,stable,hyper,bloom,timeout,filter,onoff,cache:--csplit=0.25,vigil:--d=1,vigil:--d=4,vigil:--d=8
 done
 python3 sweep.py --out "$RES/exact.txt" --streams $BASE --mems 1048576 --seeds 1 --jobs 1 \
   --methods exact:--passtimes,exactwheel:--passtimes,vigil:--passtimes

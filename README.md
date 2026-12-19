@@ -65,12 +65,15 @@ reported entry at once), `--passtimes`, `--matches FILE`, `--reports FILE`.
 
 ```
 cd data && ./webdocs.sh && ./caida.sh && ./github.sh && ./google.sh && ./mawi.sh
-cd ../scripts && bash run_all.sh && bash run_extra.sh
-python3 report.py            # the numbers of the paper
-python3 figures.py OUTDIR    # its figures
+cd ../scripts && bash run_d2.sh                 # every run of the paper, into results2/
+python3 report.py ../results2                   # the numbers of the paper
+python3 figures.py ../results2 OUTDIR           # its figures
 ```
 
-`run_all.sh` lists every experiment with the section, figure or table it
+Every row-based scheme uses two rows (`--d 2`, the default of `bin/run`).
+`run_all.sh` and `run_extra.sh` are the earlier four-row runs in `results/`.
+
+`results2/README.md` lists every result file with the section or figure it
 feeds. All accuracy runs together take about a day on four cores; the
 throughput runs should be made alone on a quiet machine.
 
