@@ -592,3 +592,7 @@ mem=4194304 method=vigilb:--cap f1=0.9562 precision=1.0000 recall=0.9162 gap=0.9
 == 11:38 internals
 == 11:51 checks
 441 jobs
+270 jobs
+432 jobs
+== 12:13 speed
+504 jobs
