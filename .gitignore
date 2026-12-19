@@ -4,3 +4,5 @@ bin-dev/
 *.events
 __pycache__/
 bin-*/
+results2/**/*.bin
+results2/**/*.bin.out
