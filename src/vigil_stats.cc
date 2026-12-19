@@ -53,7 +53,7 @@ void Hooks::hit(uint32_t, uint64_t key, int c, bool) {
     if (it != S->pending.end()) {
         S->returns++; S->returns_found++;
         const int s = c - it->second.tau;
-        const int D = s - (int)std::floor(S->rho * it->second.P);
+        const int D = s - (int)std::floor(S->rho * std::min<uint32_t>(it->second.P, (uint32_t)S->L));
         if (D >= 1) { S->late_n[std::min(D, (int)S->late_n.size() - 1)]++; S->late_found[std::min(D, (int)S->late_n.size() - 1)]++; }
         S->pending.erase(it);
     }
@@ -73,7 +73,7 @@ void Hooks::miss(uint64_t key, int c, const VBucket*, const uint32_t*, int, doub
     if (it != S->pending.end()) {       // a return that does not find its ghost
         S->returns++;
         const int s = c - it->second.tau;
-        const int D = s - (int)std::floor(S->rho * it->second.P);
+        const int D = s - (int)std::floor(S->rho * std::min<uint32_t>(it->second.P, (uint32_t)S->L));
         if (D >= 1) S->late_n[std::min(D, (int)S->late_n.size() - 1)]++;
         S->pending.erase(it);
     }
