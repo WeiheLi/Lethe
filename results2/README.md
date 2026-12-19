@@ -22,6 +22,6 @@ Numbering follows the KDD version of the paper.
 | `ablation*.txt`, `sens_*.txt`, `timewin.txt` | Fig. 7 (Sec. 7.4), Fig. 17 (App. J) |
 | `controlled_w/`, `zipf.txt`, `years.txt`, `ghosts_years_*`, `long_caida.txt` | Fig. 13 (App. J) |
 | `internals_*`, `first_*`, `survival_*`, `model_*` | Sec. 4, Fig. 11 (App. D), Fig. 14 (App. J) |
-| `vigilt.txt` | Fig. 10, Sec. 8 |
+| `vigilt.txt`, `tofino_emulate_W400.txt` | Fig. 10, Sec. 8, App. I (P4 emulation equals the rule) |
 | `speed_kb50.txt`, `exact.txt` | Fig. 9 (Sec. 7.5), Figs. 16 and 17(b) (App. J) |
 | `clear.txt`, `filter_sweep.txt`, `cache_count1.txt`, `aae_common.txt` | checks of Sec. 7.1 and App. H |
