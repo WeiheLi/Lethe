@@ -570,8 +570,166 @@ def fig_large():
     fig.savefig(os.path.join(OUT, "fig_large.pdf"))
 
 
+
+# ---------------------------------------------------------------- figures that replace the result tables
+NAMES = {"vigil": "Vigil", "vigilb": "Vigil-B", "pandora": "Pandora+scan", "stable": "Stable+scan",
+         "hyper": "Hypersistent+scan", "bloom": "Persistent+Bloom", "timeout": "Timeout table",
+         "filter": "Filter+table", "onoff": "On-Off+scan", "cache": "SLRU/TinyLFU"}
+SCH10 = ["vigil", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"]
+
+
+def legend10(fig, keys, ncol, y=1.0, fs=6.3):
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder", "alpha")}) for k2 in keys]
+    fig.legend(h, [STY[k2]["label"] for k2 in keys], loc="upper center", ncol=ncol, frameon=False,
+               bbox_to_anchor=(0.5, y), fontsize=fs, handlelength=2.2, columnspacing=0.9, handletextpad=0.3)
+
+
+def dotplot(axs, vals, metrics, budgets, blabels, xlabels):
+    """One panel per metric; a row per scheme; a marker per budget (filled: first, hollow: second),
+    joined by a thin line. vals[(sch, metric, budget)]."""
+    ys = list(range(len(SCH10)))[::-1]
+    mk = ["o", "D"]
+    for ax, met, xl in zip(axs, metrics, xlabels):
+        for y, sch in zip(ys, SCH10):
+            c = STY[sch]["color"]
+            xs = [vals[(sch, met, b)] for b in budgets]
+            ax.plot(xs, [y] * len(xs), color=c, lw=0.8, alpha=0.6, zorder=2)
+            for i, (b, x) in enumerate(zip(budgets, xs)):
+                ax.plot([x], [y], marker=mk[i], ms=3.4 if sch in ("vigil", "vigilb") else 2.9, color=c,
+                        mfc=c if i == 0 else "white", mew=0.9, ls="none", zorder=3)
+            if sch in ("vigil", "vigilb"):
+                ax.axhspan(y - 0.45, y + 0.45, color="#fbe5d6", zorder=0, lw=0)
+        ax.set_yticks(ys); ax.set_ylim(-0.6, len(ys) - 0.4); ax.grid(axis="y", visible=False)
+        ax.set_xlim(-0.03, 1.03); ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["0", ".5", "1"])
+        ax.set_xlabel(xl, labelpad=1.5)
+    axs[0].set_yticklabels([NAMES[k] for k in SCH10], fontsize=6.2)
+    for ax in axs[1:]:
+        ax.tick_params(axis="y", labelleft=False)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], marker=mk[i], color="#555555", mfc="#555555" if i == 0 else "white", ls="none", ms=3.2)
+         for i in range(len(budgets))]
+    return h, blabels
+
+
+def google_vals(path, mems):
+    """F1, recall on telemetry gaps and on abnormal ends per scheme from a google.py summary, with the
+    timeout table, filter+table and the cache at their best variant by F1."""
+    best = {}
+    for line in open(path):
+        d = dict(kv.split("=", 1) for kv in line.split() if "=" in kv)
+        if "method" not in d:
+            continue
+        v = d["method"]; sch = v.split(":")[0]; m = int(d["mem"])
+        if ":" in v and sch not in ("timeout", "filter", "cache"):
+            sch = v  # capped variants kept apart
+        f = float(d["f1"])
+        if (sch, m) not in best or f > best[(sch, m)]["f1"]:
+            best[(sch, m)] = dict(f1=f, gap=float(d["gap"]), abnormal=float(d["abnormal"]))
+    return best
+
+
+def fig_google():
+    """Sec. 7.3 (was Table 1): the two-day cluster stream at 1 and 4 MB."""
+    b = google_vals(os.path.join(RES, "google", "summary.txt"), (1048576, 4194304))
+    vals = {(sch, met, m): b[(sch, m)][met] for sch in SCH10 for met in ("f1", "gap", "abnormal") for m in (1048576, 4194304)}
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 118 * PT))
+    h, l = dotplot(axs, vals, ["f1", "gap", "abnormal"], [1048576, 4194304], ["1 MB", "4 MB"],
+                   ["(a) $F_1$ score", "(b) Recall, gaps", "(c) Recall, abnormal"])
+    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.01), handletextpad=0.2)
+    fig.subplots_adjust(left=0.27, right=0.985, top=0.9, bottom=0.17, wspace=0.12)
+    fig.savefig(os.path.join(OUT, "fig_google.pdf"))
+
+
+def fig_firstrep():
+    """App. (was the first/repeated table): recall of first and of repeated vanishes, base streams."""
+    rows = R.load("acc.txt")
+    vals = {}
+    for met in ("recall_first", "recall_repeat"):
+        t = R.scheme_table(rows, met)
+        for sch in SCH10:
+            for m in (262144, 1048576):
+                v = [t[(s, m, sch)] for s in R.BASE if (s, m, sch) in t]
+                vals[(sch, met, m)] = sum(v) / len(v)
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 112 * PT))
+    h, l = dotplot(axs, vals, ["recall_first", "recall_repeat"], [262144, 1048576], ["256 KB", "1 MB"],
+                   ["(a) Recall, first vanishes", "(b) Recall, repeated vanishes"])
+    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.01), handletextpad=0.2)
+    fig.subplots_adjust(left=0.27, right=0.97, top=0.9, bottom=0.17, wspace=0.1)
+    fig.savefig(os.path.join(OUT, "fig_firstrep.pdf"))
+
+
+def fig_perstream():
+    """App. (was the two per-stream tables): F1 score on each stream from 50 KB to 4 MB, every scheme."""
+    t1 = R.scheme_table(R.load("acc_kb50.txt")); t2 = R.scheme_table(R.load("acc.txt"))
+    MS = [51200 * i for i in range(1, 7)] + [524288, 1048576, 2097152, 4194304]
+    def val(s, m, sch):
+        return (t1 if m <= 307200 else t2)[(s, m, sch)]
+    titles = {"webdocs": "WebDocs", "github": "GitHub", "caida15": "CAIDA-15", "caida16": "CAIDA-16",
+              "caida18": "CAIDA-18", "caida19": "CAIDA-19", "mawi19": "MAWI-19", "mawi25": "MAWI-25"}
+    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 205 * PT))
+    LB = {51200: "50K", 307200: "300K", 1048576: "1M", 4194304: "4M"}
+    for i, (ax, s) in enumerate(zip(axs.flat, R.ALL)):
+        for sch in SCH10[::-1]:
+            ax.plot(MS, [val(s, m, sch) for m in MS], **{k: v for k, v in thin(sch).items() if k != "label"})
+        memaxis(ax, MS, LB); ax.set_ylim(-0.03, 1.03)
+        ax.annotate("(%s) %s" % ("abcdefgh"[i], titles[s]), xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
+                    textcoords="offset points", ha="center", va="top")
+        if i % 4 == 0:
+            ax.set_ylabel("$F_1$ score")
+    legend10(fig, SCH10, 5, y=1.0)
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.87, bottom=0.1, wspace=0.22, hspace=0.42)
+    fig.savefig(os.path.join(OUT, "fig_perstream.pdf"))
+
+
+def fig_mawiyears():
+    """App. (was the MAWI-years table): F1 on four more years of MAWI, Vigil, Vigil-B and the best baseline."""
+    t = R.scheme_table(R.load("acc_mawi_years.txt"))
+    fig, axs = plt.subplots(1, 4, figsize=(242 * PT, 92 * PT), sharey=True)
+    for i, (ax, (s, y)) in enumerate(zip(axs, [("mawi15", 2015), ("mawi17", 2017), ("mawi21", 2021), ("mawi23", 2023)])):
+        ax.plot(MEMS, [max(t[(s, m, b)] for b in R.BASELINES) for m in MEMS], color="#555555", lw=1.0, ls="--",
+                marker="o", mfc="none", ms=2.4, label="Best baseline")
+        ax.plot(MEMS, [t[(s, m, "vigil")] for m in MEMS], **STY["vigil"])
+        ax.plot(MEMS, [t[(s, m, "vigilb")] for m in MEMS], **STY["vigilb"])
+        memaxis(ax, MEMS, {16384: "16K", 262144: "256K", 4194304: "4M"}); ax.set_ylim(-0.03, 1.03)
+        ax.tick_params(axis="x", labelsize=5.6)
+        ax.annotate("(%s) %d" % ("abcd"[i], y), xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -12),
+                    textcoords="offset points", ha="center", va="top")
+    axs[0].set_ylabel("$F_1$ score")
+    h, l = axs[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.55, 1.02), handlelength=2.2)
+    fig.subplots_adjust(left=0.12, right=0.985, top=0.83, bottom=0.25, wspace=0.12)
+    fig.savefig(os.path.join(OUT, "fig_mawiyears.pdf"))
+
+
+def fig_googleweek():
+    """App. (was the Google-week table): F1 on the week-long cluster stream against memory."""
+    MS = [262144, 524288, 1048576, 2097152, 4194304]
+    b = google_vals(os.path.join(RES, "google_week", "summary.txt"), MS)
+    fig, ax = plt.subplots(1, 1, figsize=(242 * PT, 128 * PT))
+    for sch in SCH10[::-1]:
+        ax.plot(MS, [b[(sch, m)]["f1"] for m in MS], **{k: v for k, v in thin(sch).items() if k != "label"})
+    for sch, base in (("vigil:--cap", "vigil"), ("vigilb:--cap", "vigilb")):
+        stl = {k: v for k, v in STY[base].items() if k not in ("label", "ls")}
+        stl.update(ls=":", mfc="white", lw=1.3)
+        ax.plot(MS, [b[(sch, m)]["f1"] for m in MS], **stl)
+    memaxis(ax, MS, {262144: "256K", 524288: "512K", 1048576: "1M", 2097152: "2M", 4194304: "4M"})
+    ax.set_ylim(-0.03, 1.03); ax.set_ylabel("$F_1$ score"); ax.set_xlabel("Memory", labelpad=1)
+    from matplotlib.lines import Line2D
+    keys = SCH10
+    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder", "alpha")}) for k2 in keys]
+    l = [STY[k]["label"] for k in keys]
+    for base, lab in (("vigil", "Vigil, cap"), ("vigilb", "Vigil-B, cap")):
+        stl = {k: v for k, v in STY[base].items() if k not in ("label", "ls", "zorder")}; stl.update(ls=":", mfc="white", lw=1.3)
+        h.append(Line2D([], [], **stl)); l.append(lab)
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), fontsize=6.0,
+               handlelength=2.2, columnspacing=0.8, handletextpad=0.3)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.7, bottom=0.15)
+    fig.savefig(os.path.join(OUT, "fig_googleweek.pdf"))
+
 if __name__ == "__main__":
-    fns = {"large": fig_large, "obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "tofino": fig_tofino, "tput": fig_tput}
+    fns = {"large": fig_large, "obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "tofino": fig_tofino, "tput": fig_tput, "google": fig_google, "firstrep": fig_firstrep,
+           "perstream": fig_perstream, "mawiyears": fig_mawiyears, "googleweek": fig_googleweek}
     for f in FIGS:
         try:
             fns[f]()
