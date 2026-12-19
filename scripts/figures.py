@@ -110,7 +110,7 @@ def fig_acc():
     MS = [m for m in MEMS if m <= 262144]
     LB = {16384: "16", 32768: "32", 65536: "64", 131072: "128", 262144: "256"}
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 152 * PT))
+    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 150 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
               ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
               ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
@@ -128,9 +128,8 @@ def fig_acc():
         memaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
-    mets = [("recall", "(f) Recall, all vanishes"), ("recall_first", "(g) Recall, first vanishes"),
-            ("recall_repeat", "(h) Recall, repeated vanishes"), ("precision", "(i) Precision"), ("aae", "(j) AAE (windows)")]
-    for ax, (met, title) in zip(axs[1], mets):
+    mets = [("recall", "(f) Recall"), ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
+    for ax, (met, title) in zip(axs[1][1:], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             xs, ys = [], []
             for m in MS:
@@ -149,10 +148,9 @@ def fig_acc():
             ax.set_ylim(-0.05, 1.08)
         else:
             top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-    axs[1][0].set_ylabel("Recall")
     # (e) gain in F1 over the best baseline at each point (grey: each stream; points where every scheme
     # scores below 0.01 left out)
-    ax = axs[0][4]
+    ax = axs[1][0]
     tb = R.scheme_table(rows)
     gains = defaultdict(dict)
     for s_ in R.ALL:
@@ -176,7 +174,7 @@ def fig_acc():
         h.append(Line2D([], [], **kw))
     l = [STY[k2]["label"] for k2 in leg]
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.062, right=0.985, top=0.82, bottom=0.13, hspace=0.66, wspace=0.38)
+    fig.subplots_adjust(left=0.055, right=0.985, top=0.82, bottom=0.13, hspace=0.66, wspace=0.27)
     fig.savefig(os.path.join(OUT, "fig8.pdf"))
 
 
@@ -542,26 +540,18 @@ def fig_large():
     tb = R.scheme_table(rows)
     MS = [524288, 1048576, 2097152, 4194304]
     LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
-    fig, (ax, ax2) = plt.subplots(1, 2, figsize=(242 * PT, 98 * PT))
+    fig, ax = plt.subplots(1, 1, figsize=(242 * PT, 84 * PT))
     for sch in ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]:
         ys = [st.mean(tb[(s, m, sch)] for s in R.ALL) for m in MS]
         ax.plot(MS, ys, **thin(sch))
     memaxis(ax, MS, LB); ax.set_ylim(0.15, 1.04); ax.set_ylabel("Mean $F_1$")
-    ax.annotate("(a) Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
-    gains = defaultdict(dict)
-    for s_ in R.ALL:
-        for m in MS:
-            best = max(tb[(s_, m, b_)] for b_ in R.BASELINES)
-            for sch in ("vigil", "vigilb"):
-                gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - best) / best
-    gain_bars(ax2, gains, MS, LB); ax2.set_ylabel("$F_1$ gain (%)", labelpad=1)
-    ax2.annotate("(b) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    ax.annotate("Memory (MB)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "hyper", "timeout"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
-    fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.02),
+    fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="center left", ncol=1, frameon=False, bbox_to_anchor=(0.6, 0.55),
                fontsize=5.8, handlelength=2.0, columnspacing=0.8, handletextpad=0.3)
-    fig.subplots_adjust(left=0.115, right=0.985, top=0.73, bottom=0.2, wspace=0.34)
+    fig.subplots_adjust(left=0.14, right=0.6, top=0.95, bottom=0.27)
     fig.savefig(os.path.join(OUT, "fig_large.pdf"))
 
 
