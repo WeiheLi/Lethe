@@ -1,6 +1,6 @@
 """Fig. 4 of the paper: the workflow of Vigil-T on Tofino 1 (hw/tofino/vigil_t.p4, 11 of 12 ingress stages at
-4,096 buckets a row). Top: the ingress tables, in stage order, the registers they access, the dormancy test, and
-the reports the controller receives. Bottom: the switch pipeline and the resubmission.
+4,096 buckets a row). Top: the switch pipeline, the resubmission and the digest to the controller. Bottom: the
+ingress, stage by stage: the table of each group of stages and the registers or computation it holds.
 
 usage: python3 fig_tofino.py OUT.pdf
 """
@@ -9,124 +9,112 @@ import sys
 import matplotlib
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt
-from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle, Polygon
+from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle
 
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
                      "font.size": 6.0, "pdf.fonttype": 42, "mathtext.fontset": "dejavusans"})
-W, H = 243.0, 124.0
+W, H = 243.0, 122.0
 fig = plt.figure(figsize=(W / 72, H / 72))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
-INK = "#1a1a1a"
-PEACH, CORAL = "#fbe5d5", "#e8762c"
-GREYP, YELLOWP = "#ececec", "#fbf1c0"
-REG_ID, REG_TAU, REG_P, REG_R = "#f6b93b", "#f3a5ae", "#b9dff2", "#d9d9d9"
-GREENP, GREENE, STAGE, TRAP = "#dbe9d4", "#a9c99a", "#3fa7df", "#c8e6b8"
-PORTG, PORTP, ORANGE, BLUEA, RED, DARK = "#dddddd", "#f9e1d6", "#d35f2a", "#4a8fd0", "#c0392b", "#5a5a5a"
+# the paper's palette
+VIG, VIGB, BLU, BLUL, SLATE, GRY = "#e8762c", "#b5520c", "#1f6fb4", "#9dc3e6", "#3d4a5c", "#9aa3ad"
+INK, MUTED = "#22303c", "#5f6b77"
+STRIP, STRIP_E, DETAIL, DETAIL_E = "#eaf2fa", "#9dc3e6", "#f7f8fa", "#cfd6de"
+C_ID, C_TAU, C_P, C_R = ("#cfe2f3", BLU), ("#e3e7ec", GRY), ("#fbdcc4", VIG), ("#f1dccc", VIGB)
 
 
-def box(x, y, w, h, fc, ec="none", lw=0.7, r=2.5, ls="-", z=2):
+def box(x, y, w, h, fc, ec="none", lw=0.7, r=2.0, ls="-", z=2):
     ax.add_patch(FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0,rounding_size=%g" % r, fc=fc, ec=ec, lw=lw, ls=ls, zorder=z))
 
 
-def arrow(x0, y0, x1, y1, color=INK, lw=0.7, ls="-", z=6, ms=5.5):
-    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=ms, lw=lw, color=color, ls=ls,
+def arrow(x0, y0, x1, y1, color=INK, lw=0.7, ls="-", z=6):
+    ax.add_patch(FancyArrowPatch((x0, y0), (x1, y1), arrowstyle="-|>", mutation_scale=5, lw=lw, color=color, ls=ls,
                                  zorder=z, shrinkA=0, shrinkB=0))
 
 
-def fat(x0, y, x1, color):
-    """a short thick arrow, as at the ports"""
-    ax.add_patch(FancyArrowPatch((x0, y), (x1, y), arrowstyle="simple,head_width=4.5,head_length=3.5,tail_width=2.2",
-                                 mutation_scale=1, fc=color, ec="none", zorder=4))
+def line(xs, ys, color, ls="-", lw=0.7, z=5):
+    ax.plot(xs, ys, color=color, lw=lw, ls=ls, zorder=z, solid_capstyle="butt", dash_capstyle="butt")
 
 
-# ---------------- Apply Tables ----------------
-box(2, 66, 86, 56, PEACH, r=5, z=0)
-ax.text(45, 117, "Apply Tables", ha="center", va="center", weight="bold", fontsize=6.6)
-tables = [("\u2460", "key_cmp"), ("\u2461", "tau_read"), ("\u2462", "silence_halve"), ("\u2463", "cnt_test"),
-          ("\u2464", "t_ovd, t_due"), ("\u2465", "flag, resubmit")]
-TY = {}
-for i, (n, t) in enumerate(tables):
-    y = 109.5 - i * 7.6
-    ax.text(9, y, n, ha="center", va="center", fontsize=6.6, family="DejaVu Sans")
-    box(15, y - 3.0, 68, 6.0, CORAL, r=1.0, z=3)
-    ax.text(49, y - 0.1, t, ha="center", va="center", color="white", weight="bold", style="italic", fontsize=5.6, zorder=4)
-    TY[i] = y
-
-# ---------------- Registers (rows of the first two tables' arrows) ----------------
-RX, RW_ = 92, 84
-box(RX, 94.5, RW_, 29, GREYP, r=5, z=0)
-ax.text(RX + RW_ - 4.5, 108.5, "Registers", rotation=270, ha="center", va="center", weight="bold", fontsize=5.6)
-cols = [("$id$", REG_ID, 12), ("$\\tau$", REG_TAU, 8), ("$\\widehat{P}$", REG_P, 8), ("$r$", REG_R, 8)]
-x = RX + 6
-for lab, col, w in cols:
+def stack(x, y, w, cols, label):
+    fc, ec = cols
     for k in range(4):
-        ax.add_patch(Rectangle((x, 97 + k * 4.6), w, 4.6, fc=col, ec=INK, lw=0.6, zorder=3))
-    ax.text(x + w / 2, 118.6, lab, ha="center", va="center", weight="bold", fontsize=6.4)
+        ax.add_patch(Rectangle((x, y + k * 3.6), w, 3.6, fc=fc, ec=ec, lw=0.5, zorder=3))
+    ax.text(x + w / 2, y - 3.0, label, ha="center", va="center", fontsize=5.2, color=INK)
+
+
+# ---------------- top: the switch pipeline ----------------
+SY0, SY1 = 86, 104
+box(2, 96, 28, 10, "white", SLATE, lw=0.6); ax.text(16, 101, "In port", ha="center", va="center", fontsize=5.6)
+box(2, 83, 28, 10, "white", SLATE, lw=0.6); ax.text(16, 88, "Pkt. gen.", ha="center", va="center", fontsize=5.6)
+IX0, IX1 = 38, 168
+box(IX0, SY0 - 3, IX1 - IX0, SY1 - SY0 + 6, STRIP, STRIP_E, lw=0.7, r=3, z=1)
+for xx, lab in ((IX0 + 3, "P"), (IX1 - 10, "D")):
+    box(xx, SY0, 7, SY1 - SY0, "white", SLATE, lw=0.6, r=1.5)
+    ax.text(xx + 3.5, (SY0 + SY1) / 2, {"P": "Parser", "D": "Deparser"}[lab], rotation=90, ha="center", va="center", fontsize=4.6, zorder=3)
+S0, SW = IX0 + 13, 7.6
+for k in range(12):
+    used = k < 11
+    ax.add_patch(Rectangle((S0 + k * (SW + 0.9), SY0 + 2), SW, SY1 - SY0 - 4, fc=BLUL if used else "white",
+                           ec=BLU if used else GRY, lw=0.5, ls="-" if used else (0, (1.5, 1)), zorder=2))
+    ax.text(S0 + k * (SW + 0.9) + SW / 2, (SY0 + SY1) / 2, str(k), ha="center", va="center", fontsize=4.8,
+            color=INK if used else GRY, zorder=3)
+ax.text((IX0 + IX1) / 2, SY1 + 6.5, "ingress: 11 of 12 stages", ha="center", va="center", fontsize=5.6, weight="bold")
+EX0, EX1 = 175, 205
+box(EX0, SY0 - 3, EX1 - EX0, SY1 - SY0 + 6, "#eef0f3", "#c3c9d0", lw=0.7, r=3, z=1)
+ax.text((EX0 + EX1) / 2, (SY0 + SY1) / 2, "egress", ha="center", va="center", fontsize=5.6)
+box(212, 90, 29, 10, "white", SLATE, lw=0.6); ax.text(226.5, 95, "Out port", ha="center", va="center", fontsize=5.6)
+arrow(30, 101, IX0, 98); arrow(30, 88, IX0, 91)
+arrow(IX1, 95, EX0, 95); arrow(EX1, 95, 212, 95)
+# resubmission (over the strip) and digest
+line([IX1 - 6.5, IX1 - 6.5, IX0 + 6.5], [SY1 + 3, 116, 116], VIGB, ls=(0, (3, 1.5)), lw=0.8)
+arrow(IX0 + 6.5, 116, IX0 + 6.5, SY1 + 3.1, color=VIGB, ls=(0, (3, 1.5)), lw=0.8)
+ax.text((IX0 + IX1) / 2, 118.4, "resubmit: the second pass writes the bucket", ha="center", va="center", fontsize=5.2, color=VIGB)
+box(186, 109, 55, 11, SLATE, SLATE, r=2.5, z=3)
+ax.text(213.5, 114.5, "controller: reports", ha="center", va="center", fontsize=5.6, color="white", weight="bold", zorder=4)
+line([IX1 - 3.5, IX1 - 3.5, 180], [SY1 + 3, 112, 112], SLATE, ls=(0, (2, 1.4)), lw=0.7)
+arrow(180, 112, 186, 112, color=SLATE, lw=0.7)
+ax.text(175, 114.3, "digest", ha="center", va="center", fontsize=5.0, color=SLATE)
+
+# ---------------- bottom: the ingress, stage by stage ----------------
+DY0, DY1 = 3, 70
+box(2, DY0, 239, DY1 - DY0, DETAIL, DETAIL_E, lw=0.6, r=4, z=0)
+# zoom from the strip's used stages to the detail panel
+line([S0, 2.5], [SY0 - 3, DY1], GRY, ls=(0, (2.5, 1.5)), lw=0.5, z=0)
+line([S0 + 11 * (SW + 0.9) - 0.9, 240.5], [SY0 - 3, DY1], GRY, ls=(0, (2.5, 1.5)), lw=0.5, z=0)
+groups = [("0", "hash", 19), ("1\u20132", "key_cmp", 31), ("3", "tau", 22), ("4\u20135", "silence", 34),
+          ("6", "cnt_test", 42), ("7\u20138", "ranges", 29), ("9", "flag", 22), ("10", "decide", 24)]
+GX = {}
+x = 4.5
+for st, name, w in groups:
+    box(x, DY0 + 2, w, DY1 - DY0 - 4, "white", DETAIL_E, lw=0.5, r=2.5, z=1)
+    box(x + 1.5, DY1 - 10.5, w - 3, 6.2, VIG, VIG, r=3.1, z=2)
+    ax.text(x + w / 2, DY1 - 7.4, name, ha="center", va="center", color="white", weight="bold", style="italic", fontsize=5.0, zorder=3)
+    ax.text(x + w / 2, DY0 + 5.5, "stage " + st if w >= 22 else st, ha="center", va="center", fontsize=4.8, color=MUTED)
+    GX[name] = (x, w)
     x += w + 1.2
-REND = x - 1.2
-ax.add_patch(Rectangle((REND + 4, 99.5), 12, 12, fc="none", ec=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=2))
-ax.add_patch(Rectangle((REND + 6.5, 102), 7, 7, fc=REG_R, ec=INK, lw=0.6, zorder=3))
-ax.text(REND + 10, 118.6, "$c$", ha="center", va="center", weight="bold", style="italic", fontsize=6.4)
-for i in (0, 1):
-    arrow(83, TY[i], RX + 6, TY[i])
-
-# ---------------- the dormancy test (the count table's arrow) ----------------
-box(RX, 80, RW_, 13, YELLOWP, r=4, z=0)
-ax.text(RX + 5, TY[3], "$s'=\\lfloor (s{+}1)/2\\rfloor\\,>$", ha="left", va="center", fontsize=5.9)
-ax.add_patch(Rectangle((RX + 52, TY[3] - 4.2), 29, 8.4, fc="none", ec=INK, lw=0.6, ls=(0, (2, 1.5)), zorder=3))
-ax.text(RX + 66.5, TY[3], "$\\min(\\widehat{P},L)$", ha="center", va="center", fontsize=6.2, weight="bold")
-arrow(83, TY[3], RX - 0.4, TY[3])
-
-# ---------------- reports at the controller: the flag table's arrow enters the newest row ----------------
-TX, TW = 182, 59
-rows = [("$f_7$", "389", "81"), ("\u2026", "\u2026", "\u2026"), ("$f_1$", "10", "5"), ("$f_1$", "6", "4")]
-RH = 9.0
-TOP = TY[5] + RH / 2 + 3 * RH + 10
-ax.text(TX + TW / 2, TOP + 4.2, "controller: digests", ha="center", va="center", fontsize=5.4, style="italic")
-ax.add_patch(Rectangle((TX, TOP - 10), TW, 10, fc=DARK, ec=DARK, lw=0.6, zorder=2))
-cx = (TX + 9.5, TX + 29.5, TX + 49.5)
-for xx, t in zip(cx, ("Key", "$\\tau{+}g$", "$\\widehat{P}$")):
-    ax.text(xx, TOP - 5, t, ha="center", va="center", color="white", weight="bold", fontsize=6.2, zorder=3)
-for i, r in enumerate(rows):
-    y = TOP - 10 - RH / 2 - i * RH
-    ax.add_patch(Rectangle((TX, y - RH / 2), TW, RH, fc="white", ec=INK, lw=0.5, zorder=2))
-    for xx, t in zip(cx, r):
-        ax.text(xx, y, t, ha="center", va="center", weight="bold", fontsize=6.0, zorder=3)
-for xx in (TX + 19.5, TX + 39.5):
-    ax.plot([xx, xx], [TOP - 10 - 4 * RH, TOP], color=INK, lw=0.5, zorder=3)
-ax.add_patch(Rectangle((TX + 0.5, TY[5] - RH / 2 + 0.5), TW - 1.0, RH - 1.0, fc="none", ec=RED, lw=0.9, zorder=4))
-arrow(83, TY[5], TX - 0.3, TY[5])
-
-# ---------------- the pipeline ----------------
-def pipe(x0, title):
-    box(x0, 11, 76, 43, GREENP, r=4, z=0)
-    for xx, lab in ((x0 + 4, "Parser"), (x0 + 55, "Deparser")):
-        box(xx, 20.5, 12, 30, "white", INK, lw=0.7, r=1.8, z=2)
-        ax.text(xx + 6, 35.5, lab, rotation=270, ha="center", va="center", weight="bold", fontsize=5.6, zorder=3)
-    box(x0 + 22, 20.5, 27, 30, "white", INK, lw=0.7, r=1.0, z=2)
-    for k in range(4):
-        y = 22.8 + k * 6.7
-        ax.add_patch(Rectangle((x0 + 24.5, y), 14, 4.8, fc=STAGE, ec=INK, lw=0.5, zorder=3))
-        ax.add_patch(Polygon([(x0 + 40, y), (x0 + 46, y + 0.9), (x0 + 46, y + 3.9), (x0 + 40, y + 4.8)], closed=True,
-                             fc=TRAP, ec=INK, lw=0.4, zorder=3))
-    arrow(x0 + 16, 35.5, x0 + 22, 35.5, lw=0.6); arrow(x0 + 49, 35.5, x0 + 55, 35.5, lw=0.6)
-    ax.text(x0 + 38, 15.7, title, ha="center", va="center", weight="bold", fontsize=6.0)
-
-
-box(2, 38, 32, 12, PORTG, r=2.5); ax.text(18, 44, "In Port", ha="center", va="center", weight="bold", fontsize=6.0)
-box(2, 19, 32, 14, PORTP, r=2.5); ax.text(18, 26, "Pkt. gen.\nport", ha="center", va="center", weight="bold", fontsize=5.6, linespacing=0.95)
-fat(35, 44, 45, BLUEA); fat(35, 26, 45, ORANGE)
-pipe(46, "Ingress Pipeline")
-arrow(122, 35.5, 129, 35.5)
-pipe(129, "Egress Pipeline")
-box(216, 38, 25, 12, PORTG, r=2.5); ax.text(228.5, 44, "Out Port", ha="center", va="center", weight="bold", fontsize=5.6)
-fat(206, 44, 215, ORANGE)
-# the ingress, zoomed: a frame around the tables and registers, and a funnel to the ingress pipeline
-box(0.6, 63.5, 177.6, 60, "none", "#8c8c8c", lw=0.6, r=6, ls=(0, (2.5, 1.5)), z=0)
-ax.plot([6, 50], [63.5, 54], color="#8c8c8c", lw=0.6, ls=(0, (2.5, 1.5)), zorder=0)
-ax.plot([172.8, 118], [63.5, 54], color="#8c8c8c", lw=0.6, ls=(0, (2.5, 1.5)), zorder=0)
-# resubmission: from the ingress deparser, under the pipeline, back into its parser
-ax.plot([111, 111, 56, 56], [20.5, 6, 6, 12], color=ORANGE, lw=0.8, ls=(0, (3, 1.6)), zorder=5)
-arrow(56, 12, 56, 20.3, color=ORANGE, lw=0.8)
-ax.text(84, 4.6, "Resubmission", ha="center", va="top", color=ORANGE, weight="bold", fontsize=5.8, zorder=6)
+def gx(name):
+    return GX[name][0], GX[name][1]
+# hash
+x0, w = gx("hash"); ax.text(x0 + w / 2, 38, "$h_1(f)$\n$h_2(f)$", ha="center", va="center", fontsize=5.6, linespacing=1.4)
+# keys: id of both rows
+x0, w = gx("key_cmp"); stack(x0 + 4, 28, 11, C_ID, "$id_0$"); stack(x0 + w - 15, 28, 11, C_ID, "$id_1$")
+ax.text(x0 + w / 2, 50, "$= f$ ?", ha="center", va="center", fontsize=5.6)
+# tau
+x0, w = gx("tau"); stack(x0 + 3, 28, 7, C_TAU, "$\\tau_0$"); stack(x0 + w - 10, 28, 7, C_TAU, "$\\tau_1$")
+ax.text(x0 + w / 2, 50, "read", ha="center", va="center", fontsize=5.4, color=MUTED)
+# silence
+x0, w = gx("silence"); ax.text(x0 + w / 2, 38, "$s=c-\\tau$\n$s'=\\lfloor(s{+}1)/2\\rfloor$", ha="center", va="center", fontsize=5.1, linespacing=1.6)
+# count: the dormancy test
+x0, w = gx("cnt_test"); stack(x0 + 7, 37, 7, C_P, "$\\widehat{P}_0$"); stack(x0 + w - 14, 37, 7, C_P, "$\\widehat{P}_1$")
+box(x0 + 2.5, 16, w - 5, 11, "#fff4d6", VIG, lw=0.7, r=2, z=3)
+ax.text(x0 + w / 2, 21.5, "$s'>\\min(\\widehat{P},L)$", ha="center", va="center", fontsize=5.4, weight="bold", zorder=4)
+ax.text(x0 + w / 2, 55.5, "$+1$ on a hit", ha="center", va="center", fontsize=5.0, color=MUTED)
+# overdue / due ranges
+x0, w = gx("ranges"); ax.text(x0 + w / 2, 38, "TCAM\n$s\\geq g$", ha="center", va="center", fontsize=5.6, linespacing=1.4)
+# flag
+x0, w = gx("flag"); stack(x0 + 3, 28, 7, C_R, "$r_0$"); stack(x0 + w - 10, 28, 7, C_R, "$r_1$")
+ax.text(x0 + w / 2, 50, "clear,\nmark", ha="center", va="center", fontsize=5.0, color=MUTED, linespacing=1.0)
+# decide
+x0, w = gx("decide"); ax.text(x0 + w / 2, 38, "hit\ntake\nreport", ha="center", va="center", fontsize=5.6, linespacing=1.4)
 fig.savefig(sys.argv[1] if len(sys.argv) > 1 else "fig5.pdf")
