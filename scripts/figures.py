@@ -510,7 +510,7 @@ def fig_model():
         base = os.path.basename(f)[len("internals_"):-4]
         if base.endswith("_surv"):
             continue
-        parts = base.split("_"); m = int(parts[1]); d = int(parts[2][1:]) if len(parts) > 2 else 4
+        parts = base.split("_"); m = int(parts[1]); d = int(parts[2][1:]) if len(parts) > 2 else 2
         dd = dict(kv.split("=", 1) for kv in open(f).read().split() if "=" in kv)
         if "model_meas" not in dd:
             continue
@@ -542,7 +542,7 @@ def fig_model():
     h, l = [], []
     for m in (65536, 262144, 1048576, 4194304, 16777216):
         h.append(plt.Line2D([], [], color=cols[m], marker="o", ls="-")); l.append(labs[m])
-    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
+    fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
     fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.88))
     fig.savefig(os.path.join(OUT, "fig7.pdf"))
 
