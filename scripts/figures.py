@@ -632,23 +632,50 @@ def google_vals(path, mems):
     return best
 
 
+def google_pr(path, mems):
+    """F1, recall and precision per scheme from a google.py summary (timeout table, filter+table and the cache
+    at their best variant by F1)."""
+    best = {}
+    for line in open(path):
+        d = dict(kv.split("=", 1) for kv in line.split() if "=" in kv)
+        v = d["method"]; sch = v.split(":")[0]; m = int(d["mem"])
+        if m not in mems or (":" in v and sch not in ("timeout", "filter", "cache")):
+            continue
+        f = float(d["f1"])
+        if (sch, m) not in best or f > best[(sch, m)]["f1"]:
+            best[(sch, m)] = dict(f1=f, recall=float(d["recall"]), precision=float(d["precision"]))
+    return best
+
+
 def fig_google():
-    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB, every scheme: F1 score and the recall of
-    telemetry gaps and of abnormal ends (timeout table, filter+table and cache at their best variant by F1)."""
+    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB: F1 score and recall (log axes) and precision."""
     MS = [262144, 524288, 1048576, 2097152]
-    b = google_vals(os.path.join(RES, "google", "summary.txt"), MS)
-    KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "filter", "onoff", "cache"]
+    b = google_pr(os.path.join(RES, "google", "summary.txt"), MS)
+    KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "cache", "onoff"]
     fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 108 * PT))
-    LB = {262144: "256K", 524288: "512K", 1048576: "1M", 2097152: "2M"}
-    for ax, (met, lab) in zip(axs, (("f1", "(a) $F_1$ score"), ("gap", "(b) Recall, gaps"), ("abnormal", "(c) Recall, abn. ends"))):
+    LB = {262144: ".25", 524288: ".5", 1048576: "1", 2097152: "2"}
+    from matplotlib.ticker import FixedLocator as FL, NullFormatter
+    base = [k for k in SCH10 if k not in ("vigil", "vigilb")]
+    gains = {sch: {("google", m): 100 * (b[(sch, m)]["f1"] / max(b[(k, m)]["f1"] for k in base) - 1) for m in MS}
+             for sch in ("vigil", "vigilb")}
+    gain_bars(axs[0], gains, MS, LB); axs[0].tick_params(axis="x", labelsize=5.6)
+    axs[0].annotate("(a) $F_1$ gain (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    for ax, (met, lab) in zip(axs[1:], (("recall", "(b) Recall"), ("precision", "(c) Precision"))):
         for sch in KEYS[::-1]:
-            ax.plot(MS, [b[(sch, m)][met] for m in MS], **{k: v for k, v in thin(sch).items() if k != "label"})
-        memaxis(ax, MS, LB); ax.set_ylim(-0.03, 1.03); ax.set_yticks([0, 0.5, 1])
-        ax.tick_params(axis="x", labelsize=5.6)
+            ys = [b[(sch, m)][met] for m in MS]
+            if met != "precision":
+                ys = [y if y >= 0.02 else float("nan") for y in ys]
+            ax.plot(MS, ys, **{k: v for k, v in thin(sch).items() if k != "label"})
+        memaxis(ax, MS, LB); ax.tick_params(axis="x", labelsize=5.6)
+        if met == "precision":
+            ax.set_ylim(0.4, 1.04); ax.set_yticks([0.4, 0.6, 0.8, 1.0])
+        else:
+            ax.set_yscale("log"); ax.set_ylim(0.025, 1.05)
+            ax.yaxis.set_major_locator(FL([0.03, 0.1, 0.3, 1])); ax.set_yticklabels(["0.03", "0.1", "0.3", "1"])
+            ax.yaxis.set_minor_formatter(NullFormatter())
         ax.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
-    axs[0].set_ylabel("Score")
     legend10(fig, KEYS, 4, y=1.01, fs=5.9)
-    fig.subplots_adjust(left=0.1, right=0.975, top=0.76, bottom=0.19, wspace=0.3)
+    fig.subplots_adjust(left=0.1, right=0.98, top=0.76, bottom=0.19, wspace=0.42)
     fig.savefig(os.path.join(OUT, "fig_google.pdf"))
 
 
