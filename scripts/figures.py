@@ -376,11 +376,11 @@ def fig_robust():
 
 def fig_tput():
     """Throughput (Sec. 7.5): (a) update speed of every scheme, median of three runs, mean over the base
-    streams and five budgets (one session, speed_all.txt); (b), (c) the exact table, scanning or with a timer
+    streams and the six budgets from 50 to 300 KB (one session, speed_kb50.txt); (b), (c) the exact table, scanning or with a timer
     wheel, against Vigil at 1 MB on each base stream (exact.txt): update speed and median window-boundary pass."""
     rows = R.load("speed_kb50.txt") or R.load("speed_all2.txt") or R.load("speed_all.txt")
     g = defaultdict(list)
-    alias = {"vigil:--d=1": "vigil_d1", "vigil:--d=4": "vigil_d4", "cache:--csplit=0.25": "cache"}
+    alias = {"vigil:--d=1": "vigil_d1", "vigil:--d=4": "vigil_d4", "vigil:--d=8": "vigil_d8", "cache:--csplit=0.25": "cache"}
     for r in rows:
         v = r["variant"]
         g[(alias.get(v, v.split(":")[0] if v.startswith("cache") else v), r["stream"], int(r["mem"]))].append(float(r["mops"]))
