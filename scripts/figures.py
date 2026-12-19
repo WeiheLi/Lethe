@@ -388,9 +388,9 @@ def fig_tput():
     for (sch, s, m), v in g.items():
         if ":" not in sch:
             per[sch].append(st.median(v))
-    order = [k for k in ["vigil", "vigil_d1", "vigil_d4", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 94 * PT))
-    ax = fig.add_axes([0.3, 0.2, 0.66, 0.77])
+    order = [k for k in ["vigil", "vigil_d1", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
+    fig = plt.figure(figsize=(242 * PT, 88 * PT))
+    ax = fig.add_axes([0.3, 0.25, 0.66, 0.73])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
     ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
