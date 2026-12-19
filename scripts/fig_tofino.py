@@ -121,8 +121,10 @@ arrow(122, 35.5, 129, 35.5)
 pipe(129, "Egress Pipeline")
 box(216, 38, 25, 12, PORTG, r=2.5); ax.text(228.5, 44, "Out Port", ha="center", va="center", weight="bold", fontsize=5.6)
 fat(206, 44, 215, ORANGE)
-ax.plot([46, 2], [54, 66], color=INK, lw=0.6, ls=(0, (2.5, 1.5)), zorder=0)
-ax.plot([122, 88], [54, 66], color=INK, lw=0.6, ls=(0, (2.5, 1.5)), zorder=0)
+# the ingress, zoomed: a frame around the tables and registers, and a funnel to the ingress pipeline
+box(0.6, 63.5, 177.6, 60, "none", "#8c8c8c", lw=0.6, r=6, ls=(0, (2.5, 1.5)), z=0)
+ax.plot([6, 50], [63.5, 54], color="#8c8c8c", lw=0.6, ls=(0, (2.5, 1.5)), zorder=0)
+ax.plot([172.8, 118], [63.5, 54], color="#8c8c8c", lw=0.6, ls=(0, (2.5, 1.5)), zorder=0)
 # resubmission: from the ingress deparser, under the pipeline, back into its parser
 ax.plot([111, 111, 56, 56], [20.5, 6, 6, 12], color=ORANGE, lw=0.8, ls=(0, (3, 1.6)), zorder=5)
 arrow(56, 12, 56, 20.3, color=ORANGE, lw=0.8)
