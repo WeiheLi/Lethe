@@ -51,6 +51,13 @@ MEMS = R.MEMS
 KB = {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"}
 
 
+def linaxis(ax, mems, labels):
+    """linear memory axis for evenly spaced budgets"""
+    step = mems[1] - mems[0]
+    ax.set_xticks(mems); ax.set_xticklabels([labels[m] for m in mems]); ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xlim(mems[0] - 0.4 * step, mems[-1] + 0.4 * step)
+
+
 def memaxis(ax, mems=MEMS, labels=KB):
     ax.set_xscale("log", base=2)
     ax.xaxis.set_major_locator(FixedLocator([m for m in mems if m in labels]))
@@ -106,9 +113,9 @@ def thin(sch):
 
 
 def fig_acc():
-    rows = R.load("acc.txt")
-    MS = [m for m in MEMS if m <= 262144]
-    LB = {16384: "16", 32768: "32", 65536: "64", 131072: "128", 262144: "256"}
+    rows = R.load("acc_kb50.txt")          # the main comparison: 50 to 300 KB
+    MS = [51200, 102400, 153600, 204800, 256000, 307200]
+    LB = {m: str(m // 1024) for m in MS}
     ch = chosen_rows(rows)
     fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 150 * PT))
     panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
@@ -125,7 +132,7 @@ def fig_acc():
                 ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **thin(sch))
             else:
                 ax.plot(xs, ys, **thin(sch))
-        memaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
+        linaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     axs[0][0].set_ylabel("$F_1$ score")
     mets = [("recall", "(f) Recall"), ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
@@ -140,7 +147,7 @@ def fig_acc():
                 if v:
                     xs.append(m); ys.append(st.mean(v))
             ax.plot(xs, ys, **thin(sch))
-        memaxis(ax, MS, LB)
+        linaxis(ax, MS, LB)
         ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
         if met == "aae":
             top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(0, top * 1.12)
