@@ -1,0 +1,3 @@
+events 545019: gap 26.8%, finish 23.8%, kill 24.2%, abnormal 22.9%, gone 2.3%
+share of each cause from a task that vanished before: gap 91.9%, finish 4.8%, kill 17.6%, abnormal 65.9%, gone 14.0%
+mem=1048576 method=vigil:--release-now f1=0.3805 precision=1.0000 recall=0.2349 gap=0.3248 finish=0.1526 kill=0.2463 abnormal=0.1943 gone=0.3266
