@@ -370,16 +370,18 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 150 * PT))
-    ax = fig.add_axes([0.31, 0.565, 0.64, 0.425])
+    fig = plt.figure(figsize=(242 * PT, 104 * PT))
+    ax = fig.add_axes([0.3, 0.2, 0.66, 0.77])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
     ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
     for y, v in zip(ys, vals):
         ax.text(v + 0.6, y, "%.1f" % v, va="center", fontsize=6)
-    ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=5.6); ax.set_ylim(-0.6, len(order) - 0.4)
+    ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=6.3); ax.set_ylim(-0.6, len(order) - 0.4)
     ax.set_xlim(0, max(vals) * 1.18); ax.grid(axis="y", visible=False)
-    ax.set_xlabel("(a) Update speed (Mops)", labelpad=2)
+    ax.set_xlabel("Update speed (Mops)", labelpad=2)
+    fig.savefig(os.path.join(OUT, "fig11.pdf"))
+    fig = plt.figure(figsize=(242 * PT, 84 * PT))
     ex, last = [], None
     for line in open(os.path.join(RES, "exact.txt")):
         d = dict(kv.split("=", 1) for kv in line.split() if "=" in kv)
@@ -390,7 +392,7 @@ def fig_tput():
     names = [("webdocs", "WebD."), ("github", "GitHub"), ("caida15", "C-15"), ("caida16", "C-16"), ("caida18", "C-18"),
              ("caida19", "C-19"), ("mawi19", "M-19")]
     kinds = [("exact", "Exact (scan)", "#9aa3ad"), ("exactwheel", "Exact (wheel)", "#3d4a5c"), ("vigil", "Vigil", STY["vigil"]["color"])]
-    axb = fig.add_axes([0.10, 0.235, 0.37, 0.14]); axc = fig.add_axes([0.61, 0.235, 0.37, 0.14])
+    axb = fig.add_axes([0.1, 0.36, 0.38, 0.47]); axc = fig.add_axes([0.6, 0.36, 0.38, 0.47])
     for j, (meth, lab, col) in enumerate(kinds):
         sp, pt = [], []
         for s, _ in names:
@@ -400,14 +402,14 @@ def fig_tput():
         xs = [k + (j - 1) * 0.27 for k in range(len(names))]
         axb.bar(xs, sp, width=0.27, color=col, edgecolor="none", label=lab)
         axc.bar(xs, pt, width=0.27, color=col, edgecolor="none")
-    for a, lab in ((axb, "(b) Speed at 1 MB (Mops)"), (axc, "(c) Boundary pass (ms)")):
-        a.set_xticks(range(len(names))); a.set_xticklabels([n for _, n in names], fontsize=6, rotation=45, ha="right", rotation_mode="anchor")
+    for a, lab in ((axb, "(a) Speed at 1 MB (Mops)"), (axc, "(b) Boundary pass (ms)")):
+        a.set_xticks(range(len(names))); a.set_xticklabels([n for _, n in names], fontsize=6.3, rotation=35, ha="right", rotation_mode="anchor")
         a.grid(axis="x", visible=False); a.set_xlim(-0.6, len(names) - 0.4)
         a.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -21), textcoords="offset points", ha="center", va="top")
     axb.set_ylim(0, max(p.get_height() for p in axb.patches) * 1.15)
     axc.set_yscale("log"); axc.set_ylim(0.005, 400)
-    axb.legend(loc="lower center", bbox_to_anchor=(1.12, 1.04), ncol=3, frameon=False, fontsize=6.3, handlelength=1.2, columnspacing=1.0, borderaxespad=0)
-    fig.savefig(os.path.join(OUT, "fig11.pdf"))
+    axb.legend(loc="lower center", bbox_to_anchor=(1.13, 1.03), ncol=3, frameon=False, fontsize=6.3, handlelength=1.2, columnspacing=1.0, borderaxespad=0)
+    fig.savefig(os.path.join(OUT, "fig11x.pdf"))
 
 
 def long_data():
