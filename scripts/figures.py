@@ -255,26 +255,29 @@ def fig_abl():
     ax.set_xlabel("(a) Design choice", labelpad=2)
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
-    sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed.txt")
+    sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed_kb50.txt")
     fig.savefig(os.path.join(OUT, "fig9.pdf"))
     fig = plt.figure(figsize=(242 * PT, 64 * PT))
     fig.set_size_inches(242 * PT / 72 if False else fig.get_size_inches()[0], 72 * PT); axb = fig.add_axes([0.12, 0.3, 0.22, 0.5]); axc = fig.add_axes([0.44, 0.3, 0.2, 0.5]); axd = fig.add_axes([0.73, 0.3, 0.255, 0.5])
     ds = (1, 2, 4, 8)
     for j, m in enumerate(mems):
-        v = [R.mean_over(acc if d == 4 else sd, "vigil" if d == 4 else "vigil:--d=%d" % d, m) or 0 for d in ds]
+        v = [R.mean_over(acc if d == 2 else sd, "vigil" if d == 2 else "vigil:--d=%d" % d, m) or 0 for d in ds]
         axb.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
     axb.set_xticks(range(4)); axb.set_xticklabels([str(d) for d in ds]); axb.set_ylabel("$F_1$ score"); axb.set_xlabel("(a) $F_1$ score vs. $d$")
     if speed:
+        # one bar per d: median of three runs per point, mean over the base streams and 50 to 300 KB
         g = defaultdict(list)
         for r in speed:
-            g[(r["variant"], int(r["mem"]))].append(float(r["mops"]))
-        for j, m in enumerate(mems):
-            v = []
-            for d in ds:
-                key = "vigil" if d == 4 else "vigil:--d=%d" % d
-                xs = [x for (vv, mm), arr in g.items() if vv == key and mm == m for x in arr]
-                v.append(st.mean(xs) if xs else 0)
-            axc.bar([k + (j - 1) * 0.27 for k in range(4)], v, width=0.27, color=cols[j])
+            g[(r["variant"], r["stream"], int(r["mem"]))].append(float(r["mops"]))
+        v = []
+        for d in ds:
+            key = "vigil" if d == 2 else "vigil:--d=%d" % d
+            xs = [st.median(arr) for (vv, s_, mm), arr in g.items() if vv == key]
+            v.append(st.mean(xs) if xs else 0)
+        axc.bar(range(4), v, width=0.55, color="#9aa3ad")
+        for k, x in enumerate(v):
+            if x:
+                axc.text(k, x, "%.0f" % x, ha="center", va="bottom", fontsize=5.6)
     axc.set_xticks(range(4)); axc.set_xticklabels([str(d) for d in ds]); axc.set_ylabel("Mops"); axc.set_xlabel("(b) Speed vs. $d$")
     rhos = ("0.5", "1", "1.5", "2", "3", "4", "8")
     for j, m in enumerate(mems):

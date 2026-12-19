@@ -269,7 +269,7 @@ def ablation():
 def sensitivity():
     ref = load("acc.txt")
     d = load("sens_d.txt")
-    for D in (1, 2, 8):
+    for D in (1, 4, 8):
         print("d=%d" % D, " ".join("%+.1f%%" % (change(d, "vigil:--d=%d" % D, ref, m) or 0) for m in (65536, 262144, 1048576)))
     r = load("sens_rho.txt")
     for rho in ("0.5", "1", "1.5", "3", "4", "8"):
