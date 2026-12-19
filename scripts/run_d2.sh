@@ -10,7 +10,7 @@ METHODS=vigil,vigilb,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=
 step() { echo "== $(date +%H:%M) $*"; }
 step main; python3 sweep.py --out "$RES/acc_kb50.txt" --streams $ALL --mems $KB --methods $METHODS --jobs $J
 step full; python3 sweep.py --out "$RES/acc.txt" --streams $ALL --mems $MEMS --methods $METHODS,vigil:--cap,vigilb:--cap --jobs $J
-step google; python3 google.py "$RES/google" --jobs $J --methods $METHODS,vigil:--cap,vigilb:--cap
+step google; python3 google.py "$RES/google" --jobs $J --mems 262144,524288,1048576,2097152,4194304 --methods $METHODS,vigil:--cap,vigilb:--cap
 step ablation; AB=65536,262144,1048576
 python3 sweep.py --out "$RES/ablation.txt" --streams $BASE --mems $AB --jobs $J \
   --methods vigil:--no-ladder,vigil:--aging,vigil:--decay-scan,vigil:--release-now,vigil:--no-identity,vigil:--cap,vigil:--drain-any

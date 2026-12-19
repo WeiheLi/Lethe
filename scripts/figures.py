@@ -633,37 +633,22 @@ def google_vals(path, mems):
 
 
 def fig_google():
-    """Sec. 7.3: the two-day cluster stream at 1 and 4 MB. Per metric, Vigil, Vigil-B and the baseline that
-    scores highest on that metric (named on its bar)."""
-    b = google_vals(os.path.join(RES, "google", "summary.txt"), (1048576, 4194304))
-    mets = [("f1", "$F_1$ score"), ("gap", "Recall:\ngaps"), ("abnormal", "Recall:\nabnormal ends")]
-    short = {"pandora": "Pandora", "stable": "Stable", "hyper": "Hypers.", "bloom": "Bloom", "timeout": "Timeout",
-             "filter": "Filter", "onoff": "On-Off", "cache": "Cache"}
-    base = [k for k in SCH10 if k not in ("vigil", "vigilb")]
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 104 * PT), sharey=True)
-    BW = 0.26
-    for ax, m, title in zip(axs, (1048576, 4194304), ("(a) 1 MB", "(b) 4 MB")):
-        for j, (met, lab) in enumerate(mets):
-            bb = max(base, key=lambda k: b[(k, m)][met])
-            vals = [(b[("vigil", m)][met], STY["vigil"]["color"], None), (b[("vigilb", m)][met], STY["vigilb"]["color"], None),
-                    (b[(bb, m)][met], "#9aa3ad", short[bb])]
-            for k, (v, c, name) in enumerate(vals):
-                x = j + (k - 1) * BW
-                ax.bar(x, v, width=BW * 0.92, color=c, edgecolor="none")
-                if name and v < 0.4:
-                    ax.text(x, v + 0.02, "%.2f %s" % (v, name), ha="center", va="bottom", fontsize=5.0, rotation=90)
-                else:
-                    ax.text(x, v + 0.02, "%.2f" % v, ha="center", va="bottom", fontsize=5.0, rotation=90)
-                    if name:
-                        ax.text(x, 0.03, name, ha="center", va="bottom", fontsize=5.0, rotation=90, color="white")
-        ax.set_xticks(range(len(mets))); ax.set_xticklabels([l for _, l in mets], fontsize=6.0, linespacing=1.0)
-        ax.set_xlim(-0.5, len(mets) - 0.5); ax.set_ylim(0, 1.22); ax.set_yticks([0, 0.5, 1]); ax.grid(axis="x", visible=False)
-        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -22), textcoords="offset points", ha="center", va="top")
-    from matplotlib.patches import Patch
-    fig.legend([Patch(color=STY["vigil"]["color"]), Patch(color=STY["vigilb"]["color"]), Patch(color="#9aa3ad")],
-               ["Vigil", "Vigil-B", "best baseline on that metric"], loc="upper center", ncol=3, frameon=False,
-               bbox_to_anchor=(0.53, 1.02), handlelength=1.2, columnspacing=1.0, fontsize=6.0)
-    fig.subplots_adjust(left=0.09, right=0.99, top=0.86, bottom=0.27, wspace=0.08)
+    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB, every scheme: F1 score and the recall of
+    telemetry gaps and of abnormal ends (timeout table, filter+table and cache at their best variant by F1)."""
+    MS = [262144, 524288, 1048576, 2097152]
+    b = google_vals(os.path.join(RES, "google", "summary.txt"), MS)
+    KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "filter", "onoff", "cache"]
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 108 * PT))
+    LB = {262144: "256K", 524288: "512K", 1048576: "1M", 2097152: "2M"}
+    for ax, (met, lab) in zip(axs, (("f1", "(a) $F_1$ score"), ("gap", "(b) Recall, gaps"), ("abnormal", "(c) Recall, abn. ends"))):
+        for sch in KEYS[::-1]:
+            ax.plot(MS, [b[(sch, m)][met] for m in MS], **{k: v for k, v in thin(sch).items() if k != "label"})
+        memaxis(ax, MS, LB); ax.set_ylim(-0.03, 1.03); ax.set_yticks([0, 0.5, 1])
+        ax.tick_params(axis="x", labelsize=5.6)
+        ax.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    axs[0].set_ylabel("Score")
+    legend10(fig, KEYS, 4, y=1.01, fs=5.9)
+    fig.subplots_adjust(left=0.1, right=0.975, top=0.76, bottom=0.19, wspace=0.3)
     fig.savefig(os.path.join(OUT, "fig_google.pdf"))
 
 
