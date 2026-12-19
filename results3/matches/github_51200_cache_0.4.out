@@ -1,0 +1,1 @@
+method=cache mem=51200 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=13908 events=67293 tp=3880 precision=0.278976 recall=0.057658 f1=0.095565 aae=32.6276 recall_steady=0.133496 recall_sparse=0.053771 recall_first=0.052700 recall_repeat=0.060131 early=0.000000 buckets=2362 bucket_bytes=13 mops=55.791 secs=0.924 extra=0

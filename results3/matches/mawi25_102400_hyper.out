@@ -1,0 +1,1 @@
+method=hyper mem=102400 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=6192 events=51323 tp=220 precision=0.035530 recall=0.004287 f1=0.007650 aae=48.2818 recall_steady=0.029974 recall_sparse=0.002615 recall_first=0.007708 recall_repeat=0.002867 early=0.600000 buckets=3408 bucket_bytes=12 mops=58.266 secs=3.503 extra=0

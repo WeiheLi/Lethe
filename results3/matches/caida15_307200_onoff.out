@@ -1,0 +1,1 @@
+method=onoff mem=307200 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=2247 events=29702 tp=1819 precision=0.809524 recall=0.061242 f1=0.113869 aae=49.2534 recall_steady=0.247328 recall_sparse=0.014253 recall_first=0.116712 recall_repeat=0.018332 early=0.000000 buckets=24544 bucket_bytes=12.5156 mops=60.673 secs=3.273 extra=0
