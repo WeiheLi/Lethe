@@ -243,7 +243,7 @@ def ablation():
     ref = load("acc.txt") + load("ablation.txt")
     rows = load("ablation.txt")
     for var in ["vigil:--no-ladder", "vigil:--aging", "vigil:--decay-scan", "vigil:--release-now",
-                "vigil:--no-identity", "vigil:--cap", "vigil:--drain-any"]:
+                "vigil:--no-identity", "vigil:--no-cap", "vigil:--drain-any"]:
         print("%-22s" % var, " ".join("%+.1f%%" % (change(rows, var, ref, m) or 0) for m in (65536, 262144, 1048576)))
     ref1 = [r for r in ref if r["seed"] == "1"]          # the grace and hold sweeps use seed 1
     g = load("ablation_grace.txt")
@@ -257,8 +257,8 @@ def ablation():
         a = per_stream(rows, "vigil:--drain-any", m); b = per_stream(ref, "vigil", m)
         print("drain-any", m, {s: round(100 * (a[s] - b[s]) / b[s], 2) for s in a if s in b and b[s]})
     for m in (65536, 262144, 1048576):
-        a = per_stream(rows, "vigil:--cap", m); b = per_stream(ref, "vigil", m)
-        print("cap", m, "max |change| %.2f%%" % max(abs(100 * (a[s] - b[s]) / b[s]) for s in a if s in b and b[s]))
+        a = per_stream(rows, "vigil:--no-cap", m); b = per_stream(ref, "vigil", m)
+        print("no-cap", m, "max |change| %.2f%%" % max(abs(100 * (a[s] - b[s]) / b[s]) for s in a if s in b and b[s]))
     # first/repeat of release-now
     for m in (262144, 1048576):
         for met in ("recall_first", "recall_repeat"):
@@ -333,7 +333,7 @@ def robustness():
         t = scheme_table(y)
         for m in (262144, 1048576):
             print("years %d:" % m, {sch: round(t[("caida_years", m, sch)], 3) for sch in ["vigil", "vigilb"] + BASELINES if ("caida_years", m, sch) in t})
-            for v in ("vigil:--cap", "vigil:--hold=64", "vigil:--hold=128", "vigil:--hold=256"):
+            for v in ("vigil:--no-cap", "vigil:--hold=64", "vigil:--hold=128", "vigil:--hold=256"):
                 print("   ", v, round(mean_over(y, v, m, streams=["caida_years"]) or 0, 3))
     ym = load("acc_mawi_years.txt")
     if ym:

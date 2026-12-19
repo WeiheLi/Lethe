@@ -235,7 +235,8 @@ def fig_abl():
     ax = fig.add_axes([0.12, 0.36, 0.86, 0.45])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
-             ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity")]
+             ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity"),
+             ("vigil:--no-cap", "Hold\n$\\rho\\widehat{P}$")]
     mems = (65536, 262144, 1048576); cols = ("#f4b183", "#e8762c", "#8a3b00")
     # the best fixed grace at each budget, against Vigil with the same seed (1)
     ref1 = [r for r in ref if r["seed"] == "1"]
@@ -245,13 +246,13 @@ def fig_abl():
             v = bestG[m][0] if var == "best-grace" else R.change(abl, var, ref, m)
             ax.bar(i + (j - 1) * 0.27, v or 0, width=0.27, color=cols[j], edgecolor="none",
                    label=("%s" % {65536: "64 KB", 262144: "256 KB", 1048576: "1 MB"}[m]) if i == 0 else None)
-    ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 5.5, color="#fdf0e2", zorder=0)
+    ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 6.5, color="#fdf0e2", zorder=0)
     lo = min(0, *[p.get_height() for p in ax.patches]) * 1.08
     ax.set_ylim(lo, 34)
     ax.text(1.5, 17, "Protective Ladder", ha="center", va="center", color="#1f6fb4", fontsize=6.5)
-    ax.text(4.5, 17, "Ghost Release", ha="center", va="center", color="#c05a10", fontsize=6.5)
+    ax.text(5.0, 17, "Ghost Release", ha="center", va="center", color="#c05a10", fontsize=6.5)
     ax.set_xticks(range(len(vars_))); ax.set_xticklabels([v[1] for v in vars_], fontsize=6)
-    ax.set_xlim(-0.5, 5.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
+    ax.set_xlim(-0.5, 6.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
     ax.set_xlabel("(a) Design choice", labelpad=2)
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
@@ -438,26 +439,20 @@ def long_data():
     for l in open(os.path.join(RES, "google_week", "summary.txt")):
         d = dict(kv.split("=", 1) for kv in l.split())
         m = int(d["mem"]); sch = d["method"]
-        key = sch if sch in ("vigil:--cap", "vigilb:--cap") else sch.split(":")[0]
+        key = sch.split(":")[0]
         gw[key][m] = max(float(d["f1"]), gw[key].get(m, -1))
     return ch, ca, gw
 
 
-CAPSTY = dict(STY["vigil"], lw=0.9, ls=(0, (2, 1)), marker=None, label="Vigil, capped", zorder=8)
-
-
 def draw_long(ax, which, data, title):
     ch, ca, gw = data
-    for sch in ORDER + ["vigil:--cap"]:
+    for sch in ORDER:
         if which == "caida":
-            if sch == "vigil:--cap":
-                pts = sorted((int(r["mem"]), float(r["f1"])) for r in ca if r["variant"] == "vigil:--cap")
-            else:
-                pts = sorted((m, float(rs[0]["f1"])) for (s_, m, k), rs in ch.items() if k == sch)
+            pts = sorted((m, float(rs[0]["f1"])) for (s_, m, k), rs in ch.items() if k == sch)
         else:
             pts = sorted(gw.get(sch, {}).items())
         if pts:
-            ax.plot([q[0] for q in pts], [q[1] for q in pts], **(CAPSTY if sch == "vigil:--cap" else STY[sch]))
+            ax.plot([q[0] for q in pts], [q[1] for q in pts], **STY[sch])
     mems = sorted(set(k[1] for k in ch)) if which == "caida" else sorted(set(m for v in gw.values() for m in v))
     memaxis(ax, mems, {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"})
     ax.set_ylim(-0.07, 1.1)
@@ -650,34 +645,22 @@ def google_pr(path, mems):
 
 
 def fig_google():
-    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB. (a) F1 gain over the best baseline of Vigil and
-    Vigil-B with the cap (bars) and without it (markers); (b) recall (log) and (c) precision."""
+    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB: (a) F1 gain of Vigil and Vigil-B over the best
+    baseline; (b) recall (log) and (c) precision."""
     MS = [262144, 524288, 1048576, 2097152]
     b = google_pr(os.path.join(RES, "google", "summary.txt"), MS)
     base = [k for k in SCH10 if k not in ("vigil", "vigilb")]
     LB = {262144: ".25", 524288: ".5", 1048576: "1", 2097152: "2"}
     fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 110 * PT))
-    ax = axs[0]
-    top = 0
-    for j, sch in enumerate(("vigil", "vigilb")):
-        for k, m in enumerate(MS):
-            bt = max(b[(x, m)]["f1"] for x in base)
-            gc = 100 * (b[(sch + ":--cap", m)]["f1"] / bt - 1); g0 = 100 * (b[(sch, m)]["f1"] / bt - 1)
-            x = k + (j - 0.5) * 0.4
-            ax.bar(x, gc, width=0.4, color=STY[sch]["color"], edgecolor="none", zorder=2)
-            ax.plot([x - 0.15, x + 0.15], [g0, g0], color="black", lw=0.9, zorder=3)
-            ax.text(x, max(gc, g0) + 1.5, "%d" % round(gc), ha="center", va="bottom", fontsize=5.4)
-            top = max(top, gc)
-    ax.axhline(0, color="k", lw=0.6)
-    ax.set_xticks(range(len(MS))); ax.set_xticklabels([LB[m] for m in MS]); ax.set_xlim(-0.6, len(MS) - 0.4)
-    ax.set_ylim(-5, top * 1.2); ax.grid(axis="x", visible=False); ax.tick_params(axis="x", labelsize=5.6)
-    ax.annotate("(a) $F_1$ gain (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    gains = {sch: {("google", m): 100 * (b[(sch, m)]["f1"] / max(b[(k, m)]["f1"] for k in base) - 1) for m in MS}
+             for sch in ("vigil", "vigilb")}
+    gain_bars(axs[0], gains, MS, LB); axs[0].tick_params(axis="x", labelsize=5.6)
+    axs[0].annotate("(a) $F_1$ gain (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "cache", "onoff"]
     from matplotlib.ticker import FixedLocator as FL, NullFormatter
     for ax, (met, lab) in zip(axs[1:], (("recall", "(b) Recall"), ("precision", "(c) Precision"))):
         for sch in KEYS[::-1]:
-            key = sch + ":--cap" if sch in ("vigil", "vigilb") else sch
-            ys = [b[(key, m)][met] for m in MS]
+            ys = [b[(sch, m)][met] for m in MS]
             if met != "precision":
                 ys = [y if y >= 0.02 else float("nan") for y in ys]
             ax.plot(MS, ys, **{k: v for k, v in thin(sch).items() if k != "label"})
@@ -689,12 +672,7 @@ def fig_google():
             ax.yaxis.set_major_locator(FL([0.03, 0.1, 0.3, 1])); ax.set_yticklabels(["0.03", "0.1", "0.3", "1"])
             ax.yaxis.set_minor_formatter(NullFormatter())
         ax.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
-    from matplotlib.lines import Line2D
-    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder", "alpha")}) for k2 in KEYS]
-    l = ["Vigil, cap", "Vigil-B, cap"] + [STY[k]["label"] for k in KEYS[2:]]
-    h.append(Line2D([], [], color="black", lw=0.9)); l.append("no cap (a)")
-    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), fontsize=5.9,
-               handlelength=2.2, columnspacing=0.9, handletextpad=0.3)
+    legend10(fig, KEYS, 4, y=1.01, fs=5.9)
     fig.subplots_adjust(left=0.08, right=0.98, top=0.76, bottom=0.19, wspace=0.42)
     fig.savefig(os.path.join(OUT, "fig_google.pdf"))
 
@@ -767,19 +745,12 @@ def fig_googleweek():
     fig, ax = plt.subplots(1, 1, figsize=(242 * PT, 102 * PT))
     for sch in SCH10[::-1]:
         ax.plot(MS, [b[(sch, m)]["f1"] for m in MS], **{k: v for k, v in thin(sch).items() if k != "label"})
-    for sch, base in (("vigil:--cap", "vigil"), ("vigilb:--cap", "vigilb")):
-        stl = {k: v for k, v in STY[base].items() if k not in ("label", "ls")}
-        stl.update(ls=":", mfc="white", lw=1.3)
-        ax.plot(MS, [b[(sch, m)]["f1"] for m in MS], **stl)
     memaxis(ax, MS, {262144: "256K", 524288: "512K", 1048576: "1M", 2097152: "2M", 4194304: "4M"})
     ax.set_ylim(-0.03, 1.03); ax.set_ylabel("$F_1$ score"); ax.set_xlabel("Memory", labelpad=1)
     from matplotlib.lines import Line2D
     keys = SCH10
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder", "alpha")}) for k2 in keys]
     l = [STY[k]["label"] for k in keys]
-    for base, lab in (("vigil", "Vigil, cap"), ("vigilb", "Vigil-B, cap")):
-        stl = {k: v for k, v in STY[base].items() if k not in ("label", "ls", "zorder")}; stl.update(ls=":", mfc="white", lw=1.3)
-        h.append(Line2D([], [], **stl)); l.append(lab)
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), fontsize=6.0,
                handlelength=2.2, columnspacing=0.8, handletextpad=0.3)
     fig.subplots_adjust(left=0.12, right=0.98, top=0.7, bottom=0.22)
