@@ -24,7 +24,7 @@
 struct Args {
     std::string stream, events, method = "vigil", bounds, matches, reports;
     uint64_t mem = 262144, seed = 1, limit = 0, distinct = 0;
-    int W = 400, L = 80, g = 8, d = 4, thr = -1, frows = 2;
+    int W = 400, L = 80, g = 8, d = 2, thr = -1, frows = 2;
     double rho = 2.0, hold = 0, split = 0.4, csplit = 0.1, cinit = 1.0; int age = 0;
     bool passtimes = false, clear = false;
     VigilOpt vo;

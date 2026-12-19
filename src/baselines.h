@@ -3,9 +3,9 @@
 // keeps its key and count (flag rep) and stays under the scheme's own
 // replacement policy; a later arrival of its item clears the flag.
 //
-//   PandoraScan      Pandora (PACMMOD'25): 4 rows, install with prob.
+//   PandoraScan      Pandora (PACMMOD'25): 2 rows, install with prob.
 //                    1/(count*max(1,50-cold)+1), 14-byte buckets
-//   StableScan       Stable-Sketch (WWW'24): 4 rows, decay with prob.
+//   StableScan       Stable-Sketch (WWW'24): 2 rows, decay with prob.
 //                    1/(count*stable+1), 14-byte buckets
 //   HyperScan        Hypersistent: two filter layers and a keyed hot store,
 //                    12-byte keyed entries
@@ -22,7 +22,7 @@
 // ---------------------------------------------------------------- Pandora
 class PandoraScan {
 public:
-    static constexpr int ROWS = 4, DEFAULT_VALUE = 50;
+    static constexpr int ROWS = 2, DEFAULT_VALUE = 50;
     static constexpr double BYTES = 14;   // key 8, count 2, cold 2, window/flags 2
     struct B { uint64_t id; uint16_t count, cold; uint16_t tau; uint8_t status, rep; };
     int L, g;
@@ -82,7 +82,7 @@ public:
 // ---------------------------------------------------------------- Stable-Sketch
 class StableScan {
 public:
-    static constexpr int ROWS = 4;
+    static constexpr int ROWS = 2;
     static constexpr double BYTES = 14;   // key 8, count 2, stable 2, window/flags 2
     struct B { uint64_t id; uint16_t count, stable; uint16_t tau; uint8_t status, rep; };
     int L, g;

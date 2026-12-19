@@ -87,7 +87,7 @@ void Hooks::report(uint32_t, const VBucket& b, int) {
 int main(int argc, char** argv) {
     std::string stream, events, bounds, modelf, survf, ghostf;
     uint64_t mem = 262144, seed = 1;
-    int W = 400, L = 80, g = 8, d = 4; double rho = 2.0; bool first = false;
+    int W = 400, L = 80, g = 8, d = 2; double rho = 2.0; bool first = false;
     for (int i = 1; i < argc; i++) {
         std::string k = argv[i];
         if (k == "--stream") stream = argv[++i];

@@ -5,7 +5,7 @@
 #include "common.h"
 
 struct VigilOpt {
-    int d = 4;
+    int d = 2;
     double rho = 2.0;
     int L = 80, g = 8, W = 400;
     // --- ablation and robustness variants (all off by default) ---
