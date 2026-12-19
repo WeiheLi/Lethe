@@ -634,13 +634,15 @@ def google_vals(path, mems):
 
 def google_pr(path, mems):
     """F1, recall and precision per scheme from a google.py summary (timeout table, filter+table and the cache
-    at their best variant by F1)."""
+    at their best variant by F1; Vigil and Vigil-B with the cap kept apart)."""
     best = {}
     for line in open(path):
         d = dict(kv.split("=", 1) for kv in line.split() if "=" in kv)
         v = d["method"]; sch = v.split(":")[0]; m = int(d["mem"])
-        if m not in mems or (":" in v and sch not in ("timeout", "filter", "cache")):
+        if m not in mems:
             continue
+        if ":" in v and sch not in ("timeout", "filter", "cache"):
+            sch = v
         f = float(d["f1"])
         if (sch, m) not in best or f > best[(sch, m)]["f1"]:
             best[(sch, m)] = dict(f1=f, recall=float(d["recall"]), precision=float(d["precision"]))
@@ -648,21 +650,34 @@ def google_pr(path, mems):
 
 
 def fig_google():
-    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB: F1 score and recall (log axes) and precision."""
+    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB. (a) F1 gain over the best baseline of Vigil and
+    Vigil-B with the cap (bars) and without it (markers); (b) recall (log) and (c) precision."""
     MS = [262144, 524288, 1048576, 2097152]
     b = google_pr(os.path.join(RES, "google", "summary.txt"), MS)
-    KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "cache", "onoff"]
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 108 * PT))
-    LB = {262144: ".25", 524288: ".5", 1048576: "1", 2097152: "2"}
-    from matplotlib.ticker import FixedLocator as FL, NullFormatter
     base = [k for k in SCH10 if k not in ("vigil", "vigilb")]
-    gains = {sch: {("google", m): 100 * (b[(sch, m)]["f1"] / max(b[(k, m)]["f1"] for k in base) - 1) for m in MS}
-             for sch in ("vigil", "vigilb")}
-    gain_bars(axs[0], gains, MS, LB); axs[0].tick_params(axis="x", labelsize=5.6)
-    axs[0].annotate("(a) $F_1$ gain (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    LB = {262144: ".25", 524288: ".5", 1048576: "1", 2097152: "2"}
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 110 * PT))
+    ax = axs[0]
+    top = 0
+    for j, sch in enumerate(("vigil", "vigilb")):
+        for k, m in enumerate(MS):
+            bt = max(b[(x, m)]["f1"] for x in base)
+            gc = 100 * (b[(sch + ":--cap", m)]["f1"] / bt - 1); g0 = 100 * (b[(sch, m)]["f1"] / bt - 1)
+            x = k + (j - 0.5) * 0.4
+            ax.bar(x, gc, width=0.4, color=STY[sch]["color"], edgecolor="none", zorder=2)
+            ax.plot([x - 0.15, x + 0.15], [g0, g0], color="black", lw=0.9, zorder=3)
+            ax.text(x, max(gc, g0) + 1.5, "%d" % round(gc), ha="center", va="bottom", fontsize=5.4)
+            top = max(top, gc)
+    ax.axhline(0, color="k", lw=0.6)
+    ax.set_xticks(range(len(MS))); ax.set_xticklabels([LB[m] for m in MS]); ax.set_xlim(-0.6, len(MS) - 0.4)
+    ax.set_ylim(-5, top * 1.2); ax.grid(axis="x", visible=False); ax.tick_params(axis="x", labelsize=5.6)
+    ax.annotate("(a) $F_1$ gain (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "cache", "onoff"]
+    from matplotlib.ticker import FixedLocator as FL, NullFormatter
     for ax, (met, lab) in zip(axs[1:], (("recall", "(b) Recall"), ("precision", "(c) Precision"))):
         for sch in KEYS[::-1]:
-            ys = [b[(sch, m)][met] for m in MS]
+            key = sch + ":--cap" if sch in ("vigil", "vigilb") else sch
+            ys = [b[(key, m)][met] for m in MS]
             if met != "precision":
                 ys = [y if y >= 0.02 else float("nan") for y in ys]
             ax.plot(MS, ys, **{k: v for k, v in thin(sch).items() if k != "label"})
@@ -674,8 +689,13 @@ def fig_google():
             ax.yaxis.set_major_locator(FL([0.03, 0.1, 0.3, 1])); ax.set_yticklabels(["0.03", "0.1", "0.3", "1"])
             ax.yaxis.set_minor_formatter(NullFormatter())
         ax.annotate(lab, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
-    legend10(fig, KEYS, 4, y=1.01, fs=5.9)
-    fig.subplots_adjust(left=0.1, right=0.98, top=0.76, bottom=0.19, wspace=0.42)
+    from matplotlib.lines import Line2D
+    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder", "alpha")}) for k2 in KEYS]
+    l = ["Vigil, cap", "Vigil-B, cap"] + [STY[k]["label"] for k in KEYS[2:]]
+    h.append(Line2D([], [], color="black", lw=0.9)); l.append("no cap (a)")
+    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), fontsize=5.9,
+               handlelength=2.2, columnspacing=0.9, handletextpad=0.3)
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.76, bottom=0.19, wspace=0.42)
     fig.savefig(os.path.join(OUT, "fig_google.pdf"))
 
 
