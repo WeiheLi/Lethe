@@ -1,0 +1,7 @@
+stream=webdocs W=400 L=80 g=8 rowsize=4096 rule_reports=1230 p4_reports=1230 identical=1 resubmitted=11979 rule_taken=11979
+stream=github W=400 L=80 g=8 rowsize=4096 rule_reports=11616 p4_reports=11616 identical=1 resubmitted=75528 rule_taken=75528
+stream=caida15 W=400 L=80 g=8 rowsize=4096 rule_reports=8253 p4_reports=8253 identical=1 resubmitted=68163 rule_taken=68163
+stream=caida16 W=400 L=80 g=8 rowsize=4096 rule_reports=4833 p4_reports=4833 identical=1 resubmitted=28597 rule_taken=28597
+stream=caida18 W=400 L=80 g=8 rowsize=4096 rule_reports=8842 p4_reports=8842 identical=1 resubmitted=37242 rule_taken=37242
+stream=caida19 W=400 L=80 g=8 rowsize=4096 rule_reports=5992 p4_reports=5992 identical=1 resubmitted=41528 rule_taken=41528
+stream=mawi19 W=400 L=80 g=8 rowsize=4096 rule_reports=2820 p4_reports=2820 identical=1 resubmitted=612891 rule_taken=612891

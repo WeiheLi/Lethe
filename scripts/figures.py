@@ -297,7 +297,7 @@ def fig_abl():
 
 
 def fig_robust():
-    fig = plt.figure(figsize=(506 * PT, 145 * PT))
+    fig = plt.figure(figsize=(506 * PT, 124 * PT))
     gt = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.77, bottom=0.585, wspace=0.3)
     gb = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.39, bottom=0.16, wspace=0.3)
     axs = [[fig.add_subplot(gt[0, i]) for i in range(5)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
@@ -400,7 +400,7 @@ def fig_tput():
     ax.set_xlim(0, max(vals) * 1.18); ax.grid(axis="y", visible=False)
     ax.set_xlabel("Update speed (Mops)", labelpad=2)
     fig.savefig(os.path.join(OUT, "fig11.pdf"))
-    fig = plt.figure(figsize=(242 * PT, 84 * PT))
+    fig = plt.figure(figsize=(242 * PT, 76 * PT))
     ex, last = [], None
     for line in open(os.path.join(RES, "exact.txt")):
         d = dict(kv.split("=", 1) for kv in line.split() if "=" in kv)
@@ -502,7 +502,7 @@ def fig_tofino():
 
 def fig_model():
     import glob
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 118 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 94 * PT))
     mk = {4: "o", 2: "s", 1: "^"}
     cols = {65536: "#1f6fb4", 262144: "#2a9d8f", 1048576: "#d96bc0", 4194304: "#e0a000", 16777216: "#e8762c"}
     labs = {65536: "64KB", 262144: "256KB", 1048576: "1MB", 4194304: "4MB", 16777216: "16MB"}
@@ -654,7 +654,7 @@ def fig_firstrep():
             for m in (262144, 1048576):
                 v = [t[(s, m, sch)] for s in R.BASE if (s, m, sch) in t]
                 vals[(sch, met, m)] = sum(v) / len(v)
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 112 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 102 * PT))
     h, l = dotplot(axs, vals, ["recall_first", "recall_repeat"], [262144, 1048576], ["256 KB", "1 MB"],
                    ["(a) Recall, first vanishes", "(b) Recall, repeated vanishes"])
     fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.01), handletextpad=0.2)
@@ -670,7 +670,7 @@ def fig_perstream():
         return (t1 if m <= 307200 else t2)[(s, m, sch)]
     titles = {"webdocs": "WebDocs", "github": "GitHub", "caida15": "CAIDA-15", "caida16": "CAIDA-16",
               "caida18": "CAIDA-18", "caida19": "CAIDA-19", "mawi19": "MAWI-19", "mawi25": "MAWI-25"}
-    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 205 * PT))
+    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 162 * PT))
     LB = {51200: "50K", 307200: "300K", 1048576: "1M", 4194304: "4M"}
     for i, (ax, s) in enumerate(zip(axs.flat, R.ALL)):
         for sch in SCH10[::-1]:
@@ -681,14 +681,14 @@ def fig_perstream():
         if i % 4 == 0:
             ax.set_ylabel("$F_1$ score")
     legend10(fig, SCH10, 5, y=1.0)
-    fig.subplots_adjust(left=0.065, right=0.99, top=0.87, bottom=0.1, wspace=0.22, hspace=0.42)
+    fig.subplots_adjust(left=0.065, right=0.99, top=0.86, bottom=0.14, wspace=0.22, hspace=0.58)
     fig.savefig(os.path.join(OUT, "fig_perstream.pdf"))
 
 
 def fig_mawiyears():
     """App. (was the MAWI-years table): F1 on four more years of MAWI, Vigil, Vigil-B and the best baseline."""
     t = R.scheme_table(R.load("acc_mawi_years.txt"))
-    fig, axs = plt.subplots(1, 4, figsize=(242 * PT, 92 * PT), sharey=True)
+    fig, axs = plt.subplots(1, 4, figsize=(242 * PT, 84 * PT), sharey=True)
     for i, (ax, (s, y)) in enumerate(zip(axs, [("mawi15", 2015), ("mawi17", 2017), ("mawi21", 2021), ("mawi23", 2023)])):
         ax.plot(MEMS, [max(t[(s, m, b)] for b in R.BASELINES) for m in MEMS], color="#555555", lw=1.0, ls="--",
                 marker="o", mfc="none", ms=2.4, label="Best baseline")
@@ -709,7 +709,7 @@ def fig_googleweek():
     """App. (was the Google-week table): F1 on the week-long cluster stream against memory."""
     MS = [262144, 524288, 1048576, 2097152, 4194304]
     b = google_vals(os.path.join(RES, "google_week", "summary.txt"), MS)
-    fig, ax = plt.subplots(1, 1, figsize=(242 * PT, 128 * PT))
+    fig, ax = plt.subplots(1, 1, figsize=(242 * PT, 102 * PT))
     for sch in SCH10[::-1]:
         ax.plot(MS, [b[(sch, m)]["f1"] for m in MS], **{k: v for k, v in thin(sch).items() if k != "label"})
     for sch, base in (("vigil:--cap", "vigil"), ("vigilb:--cap", "vigilb")):
@@ -727,7 +727,7 @@ def fig_googleweek():
         h.append(Line2D([], [], **stl)); l.append(lab)
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), fontsize=6.0,
                handlelength=2.2, columnspacing=0.8, handletextpad=0.3)
-    fig.subplots_adjust(left=0.12, right=0.98, top=0.7, bottom=0.15)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.7, bottom=0.22)
     fig.savefig(os.path.join(OUT, "fig_googleweek.pdf"))
 
 if __name__ == "__main__":
