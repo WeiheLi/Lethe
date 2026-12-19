@@ -16,11 +16,15 @@ plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "
 W, H = 243.0, 128.0
 fig = plt.figure(figsize=(W / 72, H / 72))
 ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
-INK, MUTED = "#22303c", "#5f6b77"
-TEAL, TEAL_BG = "#2a8c82", "#e4f3f1"
-BLUE, GREY, ORANGE, PURPLE = "#6fa8dc", "#b8c2cc", "#f0a35e", "#a58bd0"
-PIPE_BG, PIPE_E = "#eef2f7", "#9fb0c2"
-RED = "#d1495b"
+INK, MUTED = "#26323f", "#5f6b77"
+# the paper's palette: Vigil orange and dark orange, the baselines' blues, slate, grey
+VIG, VIGD, VIGL, VIGBG = "#e8762c", "#b5520c", "#f4b183", "#fdf0e2"
+BLU, BLUL, BLUBG = "#1f6fb4", "#9dc3e6", "#eaf2fa"
+SLATE, GREYC = "#3d4a5c", "#9aa3ad"
+TEAL, TEAL_BG = VIG, VIGBG
+BLUE, GREY, ORANGE, PURPLE = BLU, BLUL, VIG, GREYC
+PIPE_BG, PIPE_E = BLUBG, BLUL
+RED = SLATE
 
 
 def box(x, y, w, h, fc, ec, lw=0.7, r=2.0, ls="-", z=2):
@@ -33,20 +37,20 @@ def arrow(x0, y0, x1, y1, color=INK, ls="-", lw=0.7, rad=0.0, z=5, ms=5.5):
 
 
 def num(x, y, n):
-    ax.add_patch(Circle((x, y), 3.4, fc="white", ec=INK, lw=0.6, zorder=6))
-    ax.text(x, y - 0.15, str(n), ha="center", va="center", fontsize=5.2, weight="bold", zorder=7)
+    ax.add_patch(Circle((x, y), 3.4, fc=VIG, ec=VIG, lw=0.6, zorder=6))
+    ax.text(x, y - 0.15, str(n), ha="center", va="center", fontsize=5.2, weight="bold", color="white", zorder=7)
 
 
 # ---------------- top: the ingress steps and the registers they access ----------------
-box(2, 66, 239, 60, TEAL_BG, "#bfe0dc", lw=0.6, r=3, z=0)
+box(2, 66, 239, 60, VIGBG, VIGL, lw=0.6, r=3, z=0)
 ax.text(8, 120.5, "Ingress steps", ha="left", va="center", weight="bold", fontsize=6.2, color=INK)
 steps = ["hash: both buckets", "keys: compare / write", "window $\\tau$; silence $s$, $s'$",
          "count $\\widehat{P}$: $+1$ or $s'>\\min(\\widehat{P},L)$", "$s\\geq g$ (TCAM): overdue, due", "flag $r$; hit, take (resubmit), report"]
 for i, t in enumerate(steps):
     y = 113 - i * 8.0
     num(8.5, y, i + 1)
-    box(14, y - 3.2, 88, 6.4, TEAL, TEAL, r=3.2, z=3)
-    ax.text(58, y - 0.1, t, ha="center", va="center", color="white", fontsize=5.3, zorder=4)
+    box(14, y - 3.2, 88, 6.4, "white", VIG, lw=0.8, r=3.2, z=3)
+    ax.text(58, y - 0.1, t, ha="center", va="center", color=INK, fontsize=5.3, zorder=4)
 
 # registers: two rows of (key hi, key lo, tau, P, r), drawn as stacked cells
 RX0 = 126
@@ -62,7 +66,7 @@ for row, y0 in ((0, 94), (1, 76)):
             ax.text(x + 3.5 * w, y0 + 17.5, lab, ha="center", va="center", fontsize=5.8)
         x += 7 * w + 2.5
     ax.text(x + 1, y0 + 7, "$\\cdots$", ha="left", va="center", fontsize=6, color=MUTED)
-ax.add_patch(Rectangle((RX0 - 14, 69), 7, 4.4, fc="#ffd166", ec="white", lw=0.5, zorder=3))
+ax.add_patch(Rectangle((RX0 - 14, 69), 7, 4.4, fc=VIGL, ec="white", lw=0.5, zorder=3))
 ax.text(RX0 - 4, 71.2, "$c$: current window", ha="left", va="center", fontsize=5.0, color=MUTED)
 # accesses from the steps to the registers
 for i, tgt in ((1, "$id$"), (2, "$\\tau$"), (3, "$\\widehat{P}$"), (5, "$r$")):
@@ -70,9 +74,9 @@ for i, tgt in ((1, "$id$"), (2, "$\\tau$"), (3, "$\\widehat{P}$"), (5, "$r$")):
 
 
 # controller: digests
-box(196, 84, 43, 26, "white", INK, r=2.5, z=3)
-ax.text(217.5, 102, "Controller", ha="center", va="center", weight="bold", fontsize=6.0)
-ax.text(217.5, 92.5, "reports\n$(f,\\tau{+}g,\\widehat{P})$", ha="center", va="center", fontsize=5.0, color=MUTED, linespacing=1.0)
+box(196, 84, 43, 26, SLATE, SLATE, r=2.5, z=3)
+ax.text(217.5, 102, "Controller", ha="center", va="center", weight="bold", fontsize=6.0, color="white", zorder=4)
+ax.text(217.5, 92.5, "reports\n$(f,\\tau{+}g,\\widehat{P})$", ha="center", va="center", fontsize=5.0, color="#e6ebf0", linespacing=1.0, zorder=4)
 
 # ---------------- bottom: the switch pipeline ----------------
 def pipe(x0, w, title, stages):
@@ -83,7 +87,7 @@ def pipe(x0, w, title, stages):
     ax.text(x0 + w - 6, 28, "Deparser", rotation=90, ha="center", va="center", fontsize=5.2, zorder=3)
     sx = x0 + 12; sw = (w - 24 - (stages - 1) * 1.2) / stages
     for k in range(stages):
-        fc = TEAL if k < 11 and stages == 12 else ("white" if stages == 12 else "#d4dbe3")
+        fc = BLU if k < 11 and stages == 12 else ("white" if stages == 12 else GREYC)
         ax.add_patch(Rectangle((sx + k * (sw + 1.2), 16), sw, 24, fc=fc, ec="white" if fc != "white" else "#9aa5b1", lw=0.5, zorder=2,
                                ls="-" if fc != "white" else (0, (1.5, 1))))
     ax.text(x0 + w / 2, 4.5, title, ha="center", va="center", fontsize=5.6, color=INK, weight="bold")
@@ -101,9 +105,9 @@ ax.plot([38, 2], [48, 66], color=MUTED, lw=0.5, ls=(0, (2, 1.5)), zorder=0)
 ax.plot([160, 241], [48, 66], color=MUTED, lw=0.5, ls=(0, (2, 1.5)), zorder=0)
 # resubmission: deparser back to parser
 ax.annotate("", xy=(44, 12), xytext=(154, 12), zorder=6,
-            arrowprops=dict(arrowstyle="-|>", mutation_scale=5.5, lw=0.8, color=ORANGE, ls=(0, (3, 1.5)),
+            arrowprops=dict(arrowstyle="-|>", mutation_scale=5.5, lw=0.9, color=VIGD, ls=(0, (3, 1.5)),
                             connectionstyle="arc3,rad=0.35", shrinkA=0, shrinkB=0))
-ax.text(99, 20.5, "resubmit", ha="center", va="center", color="#b5651d", fontsize=5.6, weight="bold", zorder=7,
+ax.text(99, 20.5, "resubmit", ha="center", va="center", color=VIGD, fontsize=5.6, weight="bold", zorder=7,
         bbox=dict(boxstyle="round,pad=0.15", fc=PIPE_BG, ec="none"))
 # digest to the controller
 arrow(154, 44, 200, 84, color=RED, ls=(0, (3, 1.5)), lw=0.8, rad=-0.15)
