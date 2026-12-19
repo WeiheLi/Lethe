@@ -9,7 +9,7 @@
 //                   --no-identity --cap --drain-any
 //   --matches FILE  write one byte per ground-truth event: 1 if matched
 //   --reports FILE  write the reports (key, td, phat)
-// methods: vigil vigilb vigilt vigilcl pandora stable lasso hyper bloom timeout filter onoff cache exact exactwheel
+// methods: vigil vigilb vigilt vigilcl pandora stable hyper bloom timeout filter onoff cache exact exactwheel
 #include <algorithm>
 #include <chrono>
 #include <string>
@@ -118,7 +118,6 @@ int main(int argc, char** argv) {
     else if (m == "onoff") { OnOffScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "cache") { CacheTinyLFU x(a.mem, a.d, a.L, a.g, a.hold > 0 ? (int)a.hold : 32, a.seed, a.csplit, a.age); x.init = a.cinit; secs = timed(x, s, out); buckets = x.buckets(); bb = 13; }
     else if (m == "pandora") { PandoraScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
-    else if (m == "lasso") { LassoScan x(a.mem, a.L, a.g, a.W, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "stable") { StableScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "hyper") { HyperScan x(a.mem, a.L, a.g, a.seed); x.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }
     else if (m == "bloom") { PersistentBloom x(a.mem, a.L, a.g, a.seed); x.pan.clear = a.clear; secs = timed(x, s, out); buckets = x.buckets(); bb = x.bucket_bytes(); }

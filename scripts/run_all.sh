@@ -11,7 +11,7 @@ mkdir -p "$RES"
 BASE=webdocs,github,caida15,caida16,caida18,caida19,mawi19        # the seven base streams
 ALL=$BASE,mawi25
 MEMS=16384,32768,65536,131072,262144,524288,1048576,2097152,4194304
-METHODS=vigil,vigilb,pandora,stable,lasso,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
+METHODS=vigil,vigilb,pandora,stable,hyper,bloom,timeout:--hold=1,timeout:--hold=2,filter:--hold=1,filter:--hold=2,onoff,cache:--csplit=0.25,cache:--csplit=0.4
 
 step() { echo "== $*" >&2; }
 
@@ -112,7 +112,7 @@ done
 # Fig. 11(a): every scheme, and Vigil with vectorized ranking, in one session
 for rep in 1 2 3; do
   python3 sweep.py --out "$RES/speed_all2.txt" --tag rep$rep --streams $BASE --mems $TM --seeds 1 --jobs 1 \
-    --methods vigil,vigilsimd,vigilb,pandora,stable,lasso,hyper,bloom,timeout,filter,onoff,cache:--csplit=0.25
+    --methods vigil,vigilsimd,vigilb,pandora,stable,hyper,bloom,timeout,filter,onoff,cache:--csplit=0.25
 done
 python3 sweep.py --out "$RES/exact.txt" --streams $BASE --mems 1048576 --seeds 1 --jobs 1 \
   --methods exact:--passtimes,exactwheel:--passtimes,vigil:--passtimes

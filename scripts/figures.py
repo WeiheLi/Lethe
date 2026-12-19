@@ -36,7 +36,6 @@ STY = {
     "vigil":   dict(color="#e8762c", lw=2.0, ls="-", marker="D", ms=3.2, label="Vigil", zorder=5),
     "vigilb":  dict(color="#b5520c", lw=1.8, ls=(0, (4, 1.5)), marker="s", ms=3.0, label="Vigil-B", zorder=6),
     "stable":  dict(color="#2a9d8f", ls="-.", marker="^", mfc="none", label="Stable+scan"),
-    "lasso":   dict(color="#1b7837", ls="--", marker="h", mfc="none", label="Lasso+scan"),
     "hyper":   dict(color="#d96bc0", ls=(0, (3, 2)), marker="x", label="Hypersistent+scan"),
     "pandora": dict(color="#1f6fb4", ls="-", marker="s", mfc="none", label="Pandora+scan"),
     "bloom":   dict(color="#e0b000", ls=":", marker="D", mfc="none", label="Persistent+Bloom"),
@@ -47,7 +46,7 @@ STY = {
     "cache":   dict(color="#6a3d9a", ls="--", marker="P", label="SLRU/TinyLFU"),
     "vigilt":  dict(color="#4a2000", lw=1.4, ls="-", marker="^", ms=3.4, label="Vigil-T", zorder=7),
 }
-ORDER = ["vigil", "vigilb", "lasso", "stable", "hyper", "pandora", "bloom", "timeout", "filter", "onoff", "cache"]
+ORDER = ["vigil", "vigilb", "stable", "hyper", "pandora", "bloom", "timeout", "filter", "onoff", "cache"]
 MEMS = R.MEMS
 KB = {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"}
 
@@ -289,7 +288,7 @@ def fig_robust():
     axs[0][0].set_ylabel("$F_1$ at 256 KB")
     # (e) Vigil-T against Vigil and the strongest baselines, mean over the base streams
     ax = axs[0][4]; vt = R.load("vigilt.txt"); ch = chosen_rows(acc)
-    for sch in ("vigil", "vigilt", "lasso", "stable", "pandora", "cache"):
+    for sch in ("vigil", "vigilt", "stable", "pandora", "cache"):
         pts = []
         for m in MEMS:
             if sch == "vigilt":
@@ -340,7 +339,7 @@ def fig_tput():
     for (sch, s, m), v in g.items():
         if ":" not in sch:
             per[sch].append(st.median(v))
-    order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "lasso", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
+    order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
     fig = plt.figure(figsize=(242 * PT, 162 * PT))
     ax = fig.add_axes([0.31, 0.585, 0.64, 0.405])
     ys = list(range(len(order)))[::-1]
@@ -426,7 +425,7 @@ def fig_tofino():
         return st.mean(v) if v else None
     for ax, mems, labels, title in ((axs[0], [16384, 32768, 65536, 131072, 262144], {16384: "16", 65536: "64", 262144: "256"}, "(a) Memory (KB)"),
                                     (axs[1], [524288, 1048576, 2097152, 4194304], {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}, "(b) Memory (MB)")):
-        for sch in ("vigil", "vigilt", "lasso", "stable", "pandora", "cache"):
+        for sch in ("vigil", "vigilt", "stable", "pandora", "cache"):
             pts = [(m, mean_sch(sch, m)) for m in mems if mean_sch(sch, m) is not None]
             if pts:
                 ax.plot([p[0] for p in pts], [p[1] for p in pts], **STY[sch])

@@ -12,11 +12,11 @@ RES = sys.argv[1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else "/hom
 SECTIONS = [a for a in sys.argv[1:] if not os.path.isdir(a)] or ["all"]
 BASE = ["webdocs", "github", "caida15", "caida16", "caida18", "caida19", "mawi19"]
 ALL = BASE + ["mawi25"]
-BASELINES = ["pandora", "stable", "lasso", "hyper", "bloom", "timeout", "filter", "onoff", "cache"]
+BASELINES = ["pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"]
 # OLDBASE=1 leaves out On-Off+scan and the SLRU/TinyLFU cache (the comparison before they were added)
 if os.environ.get("OLDBASE") == "1":
-    BASELINES = [b for b in BASELINES if b not in ("onoff", "cache", "lasso")]
-NAMES = {"vigil": "Vigil", "vigilb": "Vigil-B", "pandora": "Pandora+scan", "stable": "Stable+scan", "lasso": "Lasso+scan",
+    BASELINES = BASELINES[:6]
+NAMES = {"vigil": "Vigil", "vigilb": "Vigil-B", "pandora": "Pandora+scan", "stable": "Stable+scan",
          "hyper": "Hypersistent+scan", "bloom": "Persistent+Bloom", "timeout": "Timeout table",
          "filter": "Filter+table", "onoff": "On-Off+scan", "cache": "SLRU/TinyLFU cache"}
 MEMS = [16384, 32768, 65536, 131072, 262144, 524288, 1048576, 2097152, 4194304]
