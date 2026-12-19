@@ -231,7 +231,7 @@ def fig_obs():
 def fig_abl():
     acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
     ref = acc + abl
-    fig = plt.figure(figsize=(242 * PT, 80 * PT))
+    fig = plt.figure(figsize=(242 * PT, 72 * PT))
     ax = fig.add_axes([0.12, 0.36, 0.86, 0.45])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
@@ -389,7 +389,7 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigil_d1", "vigil_d4", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 104 * PT))
+    fig = plt.figure(figsize=(242 * PT, 94 * PT))
     ax = fig.add_axes([0.3, 0.2, 0.66, 0.77])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
@@ -467,7 +467,7 @@ def draw_long(ax, which, data, title):
 def fig_tofino():
     acc = R.load("acc.txt"); vt = R.load("vigilt.txt")
     ch = chosen_rows(acc)
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 104 * PT))
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 96 * PT))
     def mean_sch(sch, m):
         if sch == "vigilt":
             v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]

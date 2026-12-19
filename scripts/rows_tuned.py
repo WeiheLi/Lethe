@@ -84,3 +84,15 @@ for s in R.ALL:
         if vg < bt:
             tr3.append((s, m, round(vg, 4), round(bt, 4)))
 print("vs fixed-row baselines: mean gain %.3f min %.3f median %.3f; trails at" % (st.mean(g3), min(g3), st.median(g3)), tr3)
+
+# both tuned per point: Vigil also takes its best of 1, 2 or 4 rows
+g4, tr4 = [], []
+for s in R.ALL:
+    for m in MS:
+        bt = max(f for (ss, mm, k), f in pt.items() if ss == s and mm == m)
+        vg = max([base[(s, m, "vigil")]] + [rows[(s, m, "vigil:--d=%d" % d)] for d in (1, 4) if (s, m, "vigil:--d=%d" % d) in rows])
+        if bt >= 0.01 or vg >= 0.01:
+            g4.append(vg / bt - 1)
+        if vg < bt:
+            tr4.append((s, m, round(vg, 4), round(bt, 4)))
+print("both tuned per point: mean gain %.3f median %.3f min %.3f; Vigil trails at" % (st.mean(g4), st.median(g4), min(g4)), tr4)

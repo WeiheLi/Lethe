@@ -25,3 +25,6 @@ Numbering follows the KDD version of the paper.
 | `vigilt.txt`, `tofino_emulate_W400.txt` | Fig. 10, Sec. 8, App. I (P4 emulation equals the rule) |
 | `speed_kb50.txt`, `exact.txt` | Fig. 9 (Sec. 7.5), Figs. 16 and 17(b) (App. J) |
 | `clear.txt`, `filter_sweep.txt`, `cache_count1.txt`, `aae_common.txt` | checks of Sec. 7.1 and App. H |
+| `acc_kb50_rows.txt` (`scripts/rows_tuned.py`) | baselines and Vigil with 1 and 4 rows, Sec. 7.1, App. H |
+| `acc_kb50_adaptive.txt`, `acc_adaptive.txt` (`scripts/adaptive_cmp.py`) | adaptive timeout table, Sec. 7.1, App. H |
+| (`scripts/stats_kb50.py` on `acc_kb50.txt`) | per-seed wins and bootstrap interval, Sec. 7.1 |
