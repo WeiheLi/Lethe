@@ -53,6 +53,46 @@ MEMS = R.MEMS
 KB = {16384: "16K", 65536: "64K", 262144: "256K", 1048576: "1M", 4194304: "4M"}
 
 
+def finish(fig, name, pad=1.5, gap=2.5, fit=True):
+    """Save a figure after fitting its axes block to the canvas: every label, tick and panel caption ends
+    `pad` pt inside the canvas (nothing clipped, no wasted margin), and the axes stop `gap` pt below a
+    figure legend. Then check that no two panels' decorations overlap; report problems."""
+    from matplotlib.transforms import Bbox
+    W, H = fig.get_size_inches() * 72
+    for _ in range(4 if fit else 0):
+        r = fig._get_renderer()
+        axs = [a for a in fig.axes if a.get_visible()]
+        tb = Bbox.union([a.get_tightbbox(r) for a in axs])        # display units (pt at dpi 72)
+        tb = Bbox.from_extents(*(v * 72 / fig.dpi for v in tb.extents))
+        ab = Bbox.union([a.get_position() for a in axs])           # figure fraction
+        ab = Bbox.from_extents(ab.x0 * W, ab.y0 * H, ab.x1 * W, ab.y1 * H)
+        top = H - pad
+        for lg in fig.legends:
+            lb = lg.get_window_extent(r); top = min(top, lb.y0 * 72 / fig.dpi - gap)
+        dl, dr, db, dt = ab.x0 - tb.x0, tb.x1 - ab.x1, ab.y0 - tb.y0, tb.y1 - ab.y1
+        nx0, nx1, ny0, ny1 = pad + dl, W - pad - dr, pad + db, top - dt
+        if max(abs(nx0 - ab.x0), abs(nx1 - ab.x1), abs(ny0 - ab.y0), abs(ny1 - ab.y1)) < 0.2:
+            break
+        for a in axs:
+            p_ = a.get_position()
+            fx = lambda x: nx0 + (x * W - ab.x0) * (nx1 - nx0) / ab.width
+            fy = lambda y: ny0 + (y * H - ab.y0) * (ny1 - ny0) / ab.height
+            a.set_position([fx(p_.x0) / W, fy(p_.y0) / H, (fx(p_.x1) - fx(p_.x0)) / W, (fy(p_.y1) - fy(p_.y0)) / H])
+    r = fig._get_renderer()
+    bbs = [(a, a.get_tightbbox(r)) for a in fig.axes if a.get_visible()]
+    bad = []
+    for i in range(len(bbs)):
+        for j in range(i + 1, len(bbs)):
+            if bbs[i][0] in bbs[j][0].get_shared_y_axes().get_siblings(bbs[i][0]) and False:
+                continue
+            ov = Bbox.intersection(bbs[i][1], bbs[j][1])
+            if ov is not None and ov.width > 1 and ov.height > 1:
+                bad.append((i, j, round(ov.width * 72 / fig.dpi, 1), round(ov.height * 72 / fig.dpi, 1)))
+    if bad:
+        print("  overlap in", name, bad)
+    fig.savefig(os.path.join(OUT, name))
+
+
 def linaxis(ax, mems, labels):
     """linear memory axis for evenly spaced budgets"""
     step = mems[1] - mems[0]
@@ -179,12 +219,12 @@ def fig_acc():
         h.append(Line2D([], [], **kw))
     l = [STY[k2]["label"] for k2 in leg]
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.055, right=0.985, top=0.82, bottom=0.13, hspace=0.66, wspace=0.27)
-    fig.savefig(os.path.join(OUT, "fig8.pdf"))
+    fig.subplots_adjust(left=0.055, right=0.985, top=0.82, bottom=0.13, hspace=0.58, wspace=0.22)
+    finish(fig, "fig8.pdf")
 
 
 def fig_obs():
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 120 * PT))
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 108 * PT))
     names = {"webdocs": "WebDocs", "github": "GitHub", "caida15": "CAIDA-15", "caida16": "CAIDA-16",
              "caida18": "CAIDA-18", "caida19": "CAIDA-19", "mawi19": "MAWI-19"}
     cols = {"webdocs": "#e8762c", "github": "#444444", "caida15": "#2a9d8f", "caida16": "#1f6fb4",
@@ -221,7 +261,7 @@ def fig_obs():
     l = [names[s] for s in R.BASE]
     fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.04), handlelength=2.4, columnspacing=0.9)
     fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.78))
-    fig.savefig(os.path.join(OUT, "fig2.pdf"))
+    finish(fig, "fig2.pdf")
 
 
 def fig_abl():
@@ -252,7 +292,7 @@ def fig_abl():
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
     sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed_kb50.txt")
-    fig.savefig(os.path.join(OUT, "fig9.pdf"))
+    finish(fig, "fig9.pdf")
     fig = plt.figure(figsize=(242 * PT, 64 * PT))
     fig.set_size_inches(242 * PT / 72 if False else fig.get_size_inches()[0], 72 * PT); axb = fig.add_axes([0.12, 0.3, 0.22, 0.5]); axc = fig.add_axes([0.44, 0.3, 0.2, 0.5]); axd = fig.add_axes([0.73, 0.3, 0.255, 0.5])
     ds = (1, 2, 4, 8)
@@ -385,7 +425,7 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 80 * PT))
+    fig = plt.figure(figsize=(242 * PT, 74 * PT))
     ax = fig.add_axes([0.3, 0.27, 0.66, 0.71])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
@@ -395,7 +435,7 @@ def fig_tput():
     ax.set_yticks(ys); ax.set_yticklabels([STY[k]["label"] for k in order], fontsize=6.3); ax.set_ylim(-0.6, len(order) - 0.4)
     ax.set_xlim(0, max(vals) * 1.18); ax.grid(axis="y", visible=False)
     ax.set_xlabel("Update speed (Mops)", labelpad=2)
-    fig.savefig(os.path.join(OUT, "fig11.pdf"))
+    finish(fig, "fig11.pdf")
     fig = plt.figure(figsize=(242 * PT, 76 * PT))
     ex, last = [], None
     for line in open(os.path.join(RES, "exact.txt")):
@@ -424,7 +464,7 @@ def fig_tput():
     axb.set_ylim(0, max(p.get_height() for p in axb.patches) * 1.15)
     axc.set_yscale("log"); axc.set_ylim(0.005, 400)
     axb.legend(loc="lower center", bbox_to_anchor=(1.13, 1.03), ncol=3, frameon=False, fontsize=6.3, handlelength=1.2, columnspacing=1.0, borderaxespad=0)
-    fig.savefig(os.path.join(OUT, "fig11x.pdf"))
+    finish(fig, "fig11x.pdf")
 
 
 def long_data():
@@ -457,7 +497,7 @@ def draw_long(ax, which, data, title):
 def fig_tofino():
     acc = R.load("acc.txt"); vt = R.load("vigilt.txt")
     ch = chosen_rows(acc)
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 88 * PT))
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 94 * PT))
     def mean_sch(sch, m):
         if sch == "vigilt":
             v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]
@@ -485,9 +525,10 @@ def fig_tofino():
         memaxis(axs[2], ms, {16384: "16K", 262144: "256K", 4194304: "4M"})
     axs[2].set_xlabel("(c) Memory"); axs[2].set_ylabel("Resubmitted (%)")
     h, l = axs[0].get_legend_handles_labels()
-    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), handlelength=2.4, columnspacing=0.9)
+    fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.02), handlelength=2.2,
+               columnspacing=0.9, labelspacing=0.25, fontsize=6.0)
     fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.74))
-    fig.savefig(os.path.join(OUT, "fig12.pdf"))
+    finish(fig, "fig12.pdf")
 
 
 def fig_model():
@@ -534,7 +575,7 @@ def fig_model():
         h.append(plt.Line2D([], [], color=cols[m], marker="o", ls="-")); l.append(labs[m])
     fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
     fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.88))
-    fig.savefig(os.path.join(OUT, "fig7.pdf"))
+    finish(fig, "fig7.pdf")
 
 
 def fig_robust_body():
@@ -566,7 +607,7 @@ def fig_robust_body():
     best_base = st.mean(max(tb[(s_, M, b)] for b in R.BASELINES) for s_ in R.BASE)
     BB = dict(color="#555555", lw=1.0, ls="--", marker="o", mfc="none", ms=2.6, label="Best baseline")
     sty = {"vigil": STY["vigil"], "vigilb": STY["vigilb"], "best": BB}
-    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 184 * PT))
+    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 172 * PT))
     def lab(ax, t):
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -12), textcoords="offset points", ha="center", va="top")
     sens = [(axs[0][0], sl, "L", "webdocs", "(a) $L$, WebDocs", [40, 60, 80, 100, 120]),
@@ -619,8 +660,8 @@ def fig_robust_body():
     order = [2, 1, 0]
     fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", ncol=3, frameon=False,
                bbox_to_anchor=(0.5, 1.01), handlelength=2.4, columnspacing=1.4)
-    fig.subplots_adjust(left=0.125, right=0.985, top=0.915, bottom=0.1, wspace=0.5, hspace=0.72)
-    fig.savefig(os.path.join(OUT, "fig_robust.pdf"))
+    fig.subplots_adjust(left=0.125, right=0.985, top=0.915, bottom=0.1, wspace=0.4, hspace=0.68)
+    finish(fig, "fig_robust.pdf")
 
 
 def fig_large():
@@ -629,7 +670,7 @@ def fig_large():
     tb = R.scheme_table(rows)
     MS = [524288, 1048576, 2097152, 4194304]
     LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 100 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 92 * PT))
     groups = [(["caida15", "caida16", "caida18", "caida19"], "(a) CAIDA, 4 traces"), (["mawi19", "mawi25"], "(b) MAWI, 2 traces")]
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter"]
     for ax, (ss, title) in zip(axs, groups):
@@ -646,7 +687,7 @@ def fig_large():
     fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.02),
                fontsize=6.2, handlelength=2.0, columnspacing=0.9, handletextpad=0.3)
     fig.subplots_adjust(left=0.12, right=0.985, top=0.78, bottom=0.2, wspace=0.28)
-    fig.savefig(os.path.join(OUT, "fig_large.pdf"))
+    finish(fig, "fig_large.pdf")
 
 
 
@@ -762,12 +803,12 @@ def fig_firstrep():
             for m in (262144, 1048576):
                 v = [t[(s, m, sch)] for s in R.BASE if (s, m, sch) in t]
                 vals[(sch, met, m)] = sum(v) / len(v)
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 84 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 96 * PT))
     h, l = dotplot(axs, vals, ["recall_first", "recall_repeat"], [262144, 1048576], ["256 KB", "1 MB"],
                    ["(a) Recall, first vanishes", "(b) Recall, repeated vanishes"])
     fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.03), handletextpad=0.2)
     fig.subplots_adjust(left=0.27, right=0.97, top=0.87, bottom=0.245, wspace=0.1)
-    fig.savefig(os.path.join(OUT, "fig_firstrep.pdf"))
+    finish(fig, "fig_firstrep.pdf")
 
 
 def fig_perstream():
@@ -810,7 +851,7 @@ def fig_mawiyears():
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.55, 1.02), handlelength=2.2)
     fig.subplots_adjust(left=0.12, right=0.985, top=0.83, bottom=0.25, wspace=0.12)
-    fig.savefig(os.path.join(OUT, "fig_mawiyears.pdf"))
+    finish(fig, "fig_mawiyears.pdf")
 
 
 def fig_googleweek():

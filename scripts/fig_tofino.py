@@ -14,8 +14,9 @@ from matplotlib.patches import FancyBboxPatch, FancyArrowPatch, Rectangle, Polyg
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Arial", "Liberation Sans", "DejaVu Sans"],
                      "font.size": 6.0, "pdf.fonttype": 42, "mathtext.fontset": "dejavusans"})
 W, H = 243.0, 124.0
-fig = plt.figure(figsize=(W / 72, H / 72))
-ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(0, W); ax.set_ylim(0, H); ax.axis("off")
+M = 1.4  # blank border, so the frames are not cut at the canvas edge
+fig = plt.figure(figsize=((W + 2 * M) / 72, (H + 2 * M) / 72))
+ax = fig.add_axes([0, 0, 1, 1]); ax.set_xlim(-M, W + M); ax.set_ylim(-M, H + M); ax.axis("off")
 INK = "#1a1a1a"
 PEACH, CORAL = "#fbe5d5", "#e8762c"
 GREYP, YELLOWP = "#ececec", "#fbf1c0"
