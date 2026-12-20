@@ -4,3 +4,4 @@ software vigil d=2 16384 buckets seeds 1-3: f1=0.468525 0.469796 0.475361
 RTL vs model, caida15 first 3M arrivals, W=400, 4096 buckets: 1529 reports identical at both widths
 P4 register emulation vs rule, every base stream at W=400 L=80 g=8, 4096/row: identical (tofino_emulate_W400.txt)
 bf-p4c 1.2.5.20: 11/11/12 stages at 4096/16384/65536 buckets a row; SRAM 29/45/123, TCAM 5/5/4, 11 stateful ALUs, hash bits 134/154/174, 62 logical tables (unchanged)
+RTL report ports, caida15 first 3M arrivals, W=400, 4096 buckets: 120 from returning arrivals (port A), 1409 from the scan (port B)

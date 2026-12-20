@@ -1,0 +1,4 @@
+caida15 3M W=64 L=20 g=4 rule_reports=1228 p4_reports=1228 identical=1 resubmitted=44530 rule_taken=44530
+caida15 3M W=128 L=40 g=8 rule_reports=438 p4_reports=438 identical=1 resubmitted=76795 rule_taken=76795
+github 3M W=64 L=20 g=4 rule_reports=1027 p4_reports=1027 identical=1 resubmitted=79105 rule_taken=79105
+github 3M W=128 L=40 g=8 rule_reports=173 p4_reports=173 identical=1 resubmitted=161698 rule_taken=161698
