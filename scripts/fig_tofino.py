@@ -43,7 +43,7 @@ def fat(x0, y, x1, color):
 # ---------------- Apply Tables ----------------
 box(2, 66, 86, 56, PEACH, r=5, z=0)
 ax.text(45, 117, "Apply Tables", ha="center", va="center", weight="bold", fontsize=6.6)
-tables = [("\u2460", "key_cmp"), ("\u2461", "tau_read"), ("\u2462", "silence_halve"), ("\u2463", "cnt_test"),
+tables = [("\u2460", "key_cmp"), ("\u2461", "tau_update"), ("\u2462", "silence_halve"), ("\u2463", "cnt_test"),
           ("\u2464", "t_ovd, t_due"), ("\u2465", "flag, resubmit")]
 TY = {}
 for i, (n, t) in enumerate(tables):

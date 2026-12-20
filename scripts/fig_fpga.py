@@ -58,29 +58,30 @@ ax.text(24, 97, "Arrival key $f$", ha="center", va="center")
 arrow(24, 93.5, 24, 88)
 box(1, 67, 48, 21, GREYP, r=3, z=0)
 pill(3, 79, 44, 6.4, r"fold $f_{hi}\oplus f_{lo}$", fs=5.1)
-pill(3, 70.5, 44, 6.4, "hash $h_0,h_1$ (DSP)", fs=5.0)
+pill(3, 70.5, 44, 6.4, "hash $h_1,h_2$ (DSP)", fs=5.0)
 arrow(49, 77.5, 54, 77.5)
 pill(4, 34, 40, 8, "Report A", fc=DARK, fs=5.6)
-ax.text(24, 29, r"$(f,$" + PH + r"$,\tau{+}g)$", ha="center", va="center", fontsize=5.2)
+ax.text(24, 29, r"$(f,\tau{+}g,$" + PH + r"$)$", ha="center", va="center", fontsize=5.2)
 arrow(54, 38, 44, 38)
 
 # ---------------- arrival logic (port A side) ----------------
 box(54, 26, 52, 70, PEACH, r=4, z=0)
 ax.text(80, 91, "Arrival (port A)", ha="center", va="center", weight="bold", fontsize=6.0)
-steps_a = ["key match, 2 rows", "hit: update entry", "overdue: report", "miss: replace"]
+steps_a = ["key match, 2 rows", "hit: update entry", "overdue: report", "miss: rank rows"]
 for k, t in enumerate(steps_a):
     pill(57, 80 - k * 8.6, 46, 6.4, t)
-box(57, 28.5, 46, 21, YELLOWP, ec=INK, lw=0.5, r=1.5, z=3)
-ax.text(80, 45.0, "empty or dormant:", ha="center", va="center", fontsize=5.2, zorder=4)
-ax.text(80, 38.6, r"$s>2\min($" + PH + r"$,L)$", ha="center", va="center", fontsize=5.8, zorder=4)
-ax.text(80, 32.0, "write $(f,1,c,0)$", ha="center", va="center", fontsize=5.1, zorder=4)
-arrow(80, 54.2, 80, 49.5)
+box(55, 27, 50, 24, YELLOWP, ec=INK, lw=0.5, r=1.5, z=3)
+ax.text(80, 46.4, r"dormant: $s>2\min($" + PH + r"$,L)$", ha="center", va="center", fontsize=4.7, zorder=4)
+ax.text(80, 40.8, "empty / dormant ghost:", ha="center", va="center", fontsize=4.7, zorder=4)
+ax.text(80, 35.9, "install $(f,1,c,0)$", ha="center", va="center", fontsize=4.7, zorder=4)
+ax.text(80, 30.6, "dormant climber: " + PH + "$-1$", ha="center", va="center", fontsize=4.7, zorder=4)
+arrow(80, 54.2, 80, 51)
 
 # ---------------- the two BRAM rows ----------------
 BX, BW = 117, 30
 for j, y0 in enumerate((61, 27)):
     box(BX - 3, y0 - 2, BW + 6, 31, BLUEP, ec=BLUEE, lw=0.7, r=3, z=0)
-    ax.text(BX + BW / 2, y0 + 24.5, "Row %d BRAM" % j, ha="center", va="center", weight="bold", fontsize=5.6,
+    ax.text(BX + BW / 2, y0 + 24.5, "Row %d BRAM" % (j + 1), ha="center", va="center", weight="bold", fontsize=5.6,
             color="#1f4e79")
     x = BX
     for w, c in zip([10, 6.6, 6.6, 6.8], [REG_ID, REG_TAU, REG_P, REG_R]):
@@ -100,7 +101,7 @@ for lab, x in (("$id$", BX + 5), (r"$\tau$", BX + 13.3), (PH, BX + 19.9), ("$r$"
 # ---------------- scan logic (port B side) ----------------
 box(158, 26, 50, 70, PEACH, r=4, z=0)
 ax.text(183, 91, "Scan (port B)", ha="center", va="center", weight="bold", fontsize=6.0)
-steps_b = ["read bucket $i$", "established, $r{=}0$?", r"$s\geq g$: flag, report"]
+steps_b = ["read bucket $i$", "established, $r{=}0$?", "silent $g$ at $c{-}1$?", "flag, report"]
 for k, t in enumerate(steps_b):
     pill(160, 80 - k * 8.6, 46, 6.4, t, fs=4.9)
 box(160, 29, 46, 17.5, "white", ec=RED, lw=0.6, ls=(0, (2, 1.2)), r=1.5, z=3)
@@ -108,7 +109,7 @@ ax.text(183, 37.8, "port A writes the\nsame bucket: retry\nin the next slot", ha
         fontsize=5.0, color=RED, linespacing=1.15, zorder=4)
 pill(211, 59.4, 31, 8, "Report B", fc=DARK, fs=5.6)
 arrow(208, 63.4, 211, 63.4)
-ax.text(226.5, 54, r"$(f,$" + PH + r"$,\tau{+}g)$", ha="center", va="center", fontsize=5.2)
+ax.text(226.5, 54, r"$(f,\tau{+}g,$" + PH + r"$)$", ha="center", va="center", fontsize=5.2)
 
 # ---------------- slot timing ----------------
 TY0 = 3
