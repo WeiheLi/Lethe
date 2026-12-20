@@ -232,11 +232,10 @@ def fig_abl():
     acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
     ref = acc + abl
     fig = plt.figure(figsize=(242 * PT, 72 * PT))
-    ax = fig.add_axes([0.12, 0.36, 0.86, 0.45])
+    ax = fig.add_axes([0.12, 0.40, 0.86, 0.42])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
-             ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity"),
-             ("vigil:--no-cap", "Hold\n$\\rho\\widehat{P}$")]
+             ("vigil:--release-now", "Release\nat once"), ("vigil:--no-identity", "No\nidentity")]
     mems = (65536, 262144, 1048576); cols = ("#f4b183", "#e8762c", "#8a3b00")
     # the best fixed grace at each budget, against Vigil with the same seed (1)
     ref1 = [r for r in ref if r["seed"] == "1"]
@@ -246,14 +245,14 @@ def fig_abl():
             v = bestG[m][0] if var == "best-grace" else R.change(abl, var, ref, m)
             ax.bar(i + (j - 1) * 0.27, v or 0, width=0.27, color=cols[j], edgecolor="none",
                    label=("%s" % {65536: "64 KB", 262144: "256 KB", 1048576: "1 MB"}[m]) if i == 0 else None)
-    ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 6.5, color="#fdf0e2", zorder=0)
+    ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 5.5, color="#fdf0e2", zorder=0)
     lo = min(0, *[p.get_height() for p in ax.patches]) * 1.08
     ax.set_ylim(lo, 34)
     ax.text(1.5, 17, "Protective Ladder", ha="center", va="center", color="#1f6fb4", fontsize=6.5)
-    ax.text(5.0, 17, "Ghost Release", ha="center", va="center", color="#c05a10", fontsize=6.5)
+    ax.text(4.5, 17, "Ghost Release", ha="center", va="center", color="#c05a10", fontsize=6.5)
     ax.set_xticks(range(len(vars_))); ax.set_xticklabels([v[1] for v in vars_], fontsize=6)
-    ax.set_xlim(-0.5, 6.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
-    ax.set_xlabel("(a) Design choice", labelpad=2)
+    ax.set_xlim(-0.5, 5.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
+    ax.set_xlabel("Design choice", labelpad=1)
     ax.legend(loc="lower center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), fontsize=6.5, borderaxespad=0.2)
     # (b), (c), (d)
     sd = R.load("sens_d.txt"); sr = R.load("sens_rho.txt"); speed = R.load("speed_kb50.txt")
