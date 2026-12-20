@@ -89,4 +89,5 @@ it at the paper's three sizes and prints its resources (results/tofino_resources
 bf-p4c is open source: build p4lang/p4c with `-DENABLE_TOFINO=ON` (the paper used
 p4c 1.2.5.20). `emulate.cc` replays the program's register actions on a stream
 and checks them against the rule in `src/variants.h`. `scripts/fig_tofino.py`
-draws Fig. 6 from the compiler's placement.
+draws the Tofino workflow figure from the compiler's placement, and
+`scripts/fig_fpga.py` the FPGA core's layout (appendix).

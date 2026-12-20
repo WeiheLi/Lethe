@@ -384,9 +384,9 @@ def fig_tput():
     for (sch, s, m), v in g.items():
         if ":" not in sch:
             per[sch].append(st.median(v))
-    order = [k for k in ["vigil", "vigil_d1", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 88 * PT))
-    ax = fig.add_axes([0.3, 0.25, 0.66, 0.73])
+    order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
+    fig = plt.figure(figsize=(242 * PT, 80 * PT))
+    ax = fig.add_axes([0.3, 0.27, 0.66, 0.71])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
     ax.barh(ys, vals, height=0.66, color=[STY[k]["color"] for k in order], edgecolor="none")
@@ -457,7 +457,7 @@ def draw_long(ax, which, data, title):
 def fig_tofino():
     acc = R.load("acc.txt"); vt = R.load("vigilt.txt")
     ch = chosen_rows(acc)
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 96 * PT))
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 88 * PT))
     def mean_sch(sch, m):
         if sch == "vigilt":
             v = [float(r["f1"]) for r in vt if int(r["mem"]) == m and r["stream"] in R.BASE]
@@ -486,7 +486,7 @@ def fig_tofino():
     axs[2].set_xlabel("(c) Memory"); axs[2].set_ylabel("Resubmitted (%)")
     h, l = axs[0].get_legend_handles_labels()
     fig.legend(h, l, loc="upper center", ncol=3, frameon=False, bbox_to_anchor=(0.5, 1.03), handlelength=2.4, columnspacing=0.9)
-    fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.78))
+    fig.tight_layout(pad=0.2, w_pad=0.4, rect=(0, 0, 1, 0.74))
     fig.savefig(os.path.join(OUT, "fig12.pdf"))
 
 
@@ -535,6 +535,92 @@ def fig_model():
     fig.legend(h, l, loc="upper center", ncol=5, frameon=False, bbox_to_anchor=(0.5, 1.04), columnspacing=0.8)
     fig.tight_layout(pad=0.2, w_pad=0.6, rect=(0, 0, 1, 0.88))
     fig.savefig(os.path.join(OUT, "fig7.pdf"))
+
+
+def fig_robust_body():
+    """Sec. 7.4 (body): F1 at 256 KB against L, g, rho and d; update speed against d; recall on two
+    controlled streams. Vigil, Vigil-B and the best of the eight baselines at each point."""
+    sl, sg, acc = R.load("sens_L.txt"), R.load("sens_g.txt"), R.load("acc.txt")
+    sd, sr, speed = R.load("sens_d.txt"), R.load("sens_rho.txt"), R.load("speed_kb50.txt")
+    M = 262144
+    def best_by(rows, name, stream):
+        out = {}
+        for r in rows + [x for x in acc if x["stream"] == stream and int(x["mem"]) == M]:
+            if r["stream"] != stream or int(r["mem"]) != M:
+                continue
+            out.setdefault((r["variant"], int(r[name])), []).append(float(r["f1"]))
+        best = {}
+        for (var, k), v in out.items():
+            sch = var.split(":")[0]
+            if ":" in var and sch not in ("timeout", "filter", "cache"):
+                continue
+            key = (sch if sch in ("vigil", "vigilb") else "best", k)
+            best[key] = max(best.get(key, -1), st.mean(v))
+        return best
+    ctl = defaultdict(dict)
+    for l in open(os.path.join(RES, "controlled_w", "summary.txt")):
+        d = dict(kv.split("=", 1) for kv in l.split())
+        sch = d["method"].split(":")[0]; sch = sch if sch in ("vigil", "vigilb") else "best"
+        m = int(d["mem"]); ctl[(d["stream"], sch)][m] = max(float(d["recall"]), ctl[(d["stream"], sch)].get(m, -1))
+    tb = R.scheme_table(acc)
+    best_base = st.mean(max(tb[(s_, M, b)] for b in R.BASELINES) for s_ in R.BASE)
+    BB = dict(color="#555555", lw=1.0, ls="--", marker="o", mfc="none", ms=2.6, label="Best baseline")
+    sty = {"vigil": STY["vigil"], "vigilb": STY["vigilb"], "best": BB}
+    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 184 * PT))
+    def lab(ax, t):
+        ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -12), textcoords="offset points", ha="center", va="top")
+    sens = [(axs[0][0], sl, "L", "webdocs", "(a) $L$, WebDocs", [40, 60, 80, 100, 120]),
+            (axs[0][1], sl, "L", "caida19", "(b) $L$, CAIDA-19", [40, 60, 80, 100, 120]),
+            (axs[1][0], sg, "g", "webdocs", "(d) $g$, WebDocs", [4, 6, 8, 12, 16]),
+            (axs[1][1], sg, "g", "caida19", "(e) $g$, CAIDA-19", [4, 6, 8, 12, 16])]
+    for ax, rows, name, s_, title, xs in sens:
+        b = best_by(rows, name, s_)
+        for sch in ("best", "vigilb", "vigil"):
+            ax.plot(xs, [b[(sch, x)] for x in xs], **sty[sch])
+        ax.set_xticks(xs); ax.tick_params(axis="x", labelsize=5.6)
+        ax.set_ylim(0, ax.get_ylim()[1] * 1.08); lab(ax, title)
+    # (c) rho and (f) d: Vigil, mean over the base streams at 256 KB; flat line: mean best baseline
+    def vig(rows, var):
+        return R.mean_over(acc, "vigil", M) if var is None else R.mean_over(rows, var, M)
+    rhos = [0.5, 1, 1.5, 2, 3, 4, 8]
+    ax = axs[0][2]
+    ax.plot(rhos, [vig(sr, None if r == 2 else "vigil:--rho=%g" % r) for r in rhos], **sty["vigil"])
+    ax.plot(rhos, [best_base] * len(rhos), **{k: v for k, v in BB.items() if k != "marker"})
+    ax.set_xscale("log", base=2); ax.xaxis.set_major_locator(FixedLocator([0.5, 1, 2, 4, 8]))
+    ax.set_xticklabels(["0.5", "1", "2", "4", "8"]); ax.xaxis.set_minor_locator(NullLocator())
+    ax.tick_params(axis="x", labelsize=5.6); ax.set_ylim(0, 0.6); ax.set_yticks([0, 0.25, 0.5]); lab(ax, "(c) $\\rho$, base streams")
+    ds = [1, 2, 4, 8]
+    ax = axs[1][2]
+    ax.plot(ds, [vig(sd, None if d == 2 else "vigil:--d=%d" % d) for d in ds], **sty["vigil"])
+    ax.plot(ds, [best_base] * len(ds), **{k: v for k, v in BB.items() if k != "marker"})
+    ax.set_xscale("log", base=2); ax.xaxis.set_major_locator(FixedLocator(ds)); ax.set_xticklabels([str(d) for d in ds])
+    ax.xaxis.set_minor_locator(NullLocator()); ax.tick_params(axis="x", labelsize=5.6)
+    ax.set_ylim(0, 0.6); ax.set_yticks([0, 0.25, 0.5]); lab(ax, "(f) $d$, base streams")
+    g = defaultdict(list)
+    for r in speed:
+        g[(r["variant"], r["stream"], int(r["mem"]))].append(float(r["mops"]))
+    sp = []
+    for d in ds:
+        key = "vigil" if d == 2 else "vigil:--d=%d" % d
+        sp.append(st.mean(st.median(arr) for (vv, _, _), arr in g.items() if vv == key))
+    ax = axs[2][0]
+    ax.plot(ds, sp, **sty["vigil"])
+    ax.set_xscale("log", base=2); ax.xaxis.set_major_locator(FixedLocator(ds)); ax.set_xticklabels([str(d) for d in ds])
+    ax.xaxis.set_minor_locator(NullLocator()); ax.tick_params(axis="x", labelsize=5.6)
+    ax.set_ylim(0, 90); ax.set_yticks([0, 40, 80]); ax.set_ylabel("Mops", labelpad=1); lab(ax, "(g) Speed vs. $d$")
+    cm = [16384, 32768, 65536, 131072, 262144]
+    for ax, (s_, title) in zip(axs[2][1:], [("ctl_e", "(h) Stop together"), ("ctl_g", "(i) Return after 120")]):
+        for sch in ("best", "vigilb", "vigil"):
+            ax.plot(cm, [ctl[(s_, sch)][m] for m in cm], **sty[sch])
+        memaxis(ax, cm, {16384: "16K", 65536: "64K", 262144: "256K"}); ax.tick_params(axis="x", labelsize=5.6)
+        ax.set_ylim(0, 1.05); ax.set_yticks([0, 0.5, 1]); lab(ax, title)
+    axs[0][0].set_ylabel("$F_1$ score"); axs[1][0].set_ylabel("$F_1$ score"); axs[2][1].set_ylabel("Recall", labelpad=1)
+    h, l = axs[0][0].get_legend_handles_labels()
+    order = [2, 1, 0]
+    fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", ncol=3, frameon=False,
+               bbox_to_anchor=(0.5, 1.01), handlelength=2.4, columnspacing=1.4)
+    fig.subplots_adjust(left=0.125, right=0.985, top=0.915, bottom=0.1, wspace=0.5, hspace=0.72)
+    fig.savefig(os.path.join(OUT, "fig_robust.pdf"))
 
 
 def fig_large():
@@ -676,11 +762,11 @@ def fig_firstrep():
             for m in (262144, 1048576):
                 v = [t[(s, m, sch)] for s in R.BASE if (s, m, sch) in t]
                 vals[(sch, met, m)] = sum(v) / len(v)
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 102 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 84 * PT))
     h, l = dotplot(axs, vals, ["recall_first", "recall_repeat"], [262144, 1048576], ["256 KB", "1 MB"],
                    ["(a) Recall, first vanishes", "(b) Recall, repeated vanishes"])
-    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.01), handletextpad=0.2)
-    fig.subplots_adjust(left=0.27, right=0.97, top=0.9, bottom=0.17, wspace=0.1)
+    fig.legend(h, l, loc="upper center", ncol=2, frameon=False, bbox_to_anchor=(0.62, 1.03), handletextpad=0.2)
+    fig.subplots_adjust(left=0.27, right=0.97, top=0.87, bottom=0.245, wspace=0.1)
     fig.savefig(os.path.join(OUT, "fig_firstrep.pdf"))
 
 
@@ -746,7 +832,7 @@ def fig_googleweek():
     fig.savefig(os.path.join(OUT, "fig_googleweek.pdf"))
 
 if __name__ == "__main__":
-    fns = {"large": fig_large, "obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "tofino": fig_tofino, "tput": fig_tput, "google": fig_google, "firstrep": fig_firstrep,
+    fns = {"large": fig_large, "obs": fig_obs, "model": fig_model, "acc": fig_acc, "abl": fig_abl, "robust": fig_robust, "robustbody": fig_robust_body, "tofino": fig_tofino, "tput": fig_tput, "google": fig_google, "firstrep": fig_firstrep,
            "perstream": fig_perstream, "mawiyears": fig_mawiyears, "googleweek": fig_googleweek}
     for f in FIGS:
         try:
