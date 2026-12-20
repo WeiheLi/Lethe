@@ -37,7 +37,7 @@ def arrow(x0, y0, x1, y1, color=INK, lw=0.7, z=6, ms=5.5, style="-|>"):
 
 def pill(x, y, w, h, text, fc=CORAL, fs=5.3, weight="bold"):
     box(x, y, w, h, fc, r=1.2, z=3)
-    ax.text(x + w / 2, y + h / 2 - 0.1, text, ha="center", va="center", color="white", weight=weight, fontsize=fs,
+    ax.text(x + w / 2, y + h / 2 - 0.1, text, ha="center", va="center_baseline", color="white", weight=weight, fontsize=fs,
             zorder=4)
 
 
@@ -54,15 +54,16 @@ arrow(83, 102, 83, 96)
 arrow(183, 102, 183, 96)
 
 # ---------------- left: key, hashing, report port A ----------------
-ax.text(24, 97, "Arrival key $f$", ha="center", va="center")
-arrow(24, 93.5, 24, 88)
-box(1, 67, 48, 21, GREYP, r=3, z=0)
-pill(3, 79, 44, 6.4, r"fold $f_{hi}\oplus f_{lo}$", fs=5.1)
-pill(3, 70.5, 44, 6.4, "hash $h_1,h_2$ (DSP)", fs=5.0)
-arrow(49, 77.5, 54, 77.5)
-pill(4, 34, 40, 8, "Report A", fc=DARK, fs=5.6)
-ax.text(24, 29, r"$(f,\tau{+}g,$" + PH + r"$)$", ha="center", va="center", fontsize=5.2)
-arrow(54, 38, 44, 38)
+ax.text(24, 103, "Arrival key $f$", ha="center", va="center")
+arrow(24, 99.5, 24, 95)
+box(1, 74, 48, 21, GREYP, r=3, z=0)
+pill(3, 86, 44, 6.4, r"fold $f_{hi}\oplus f_{lo}$", fs=5.1)
+pill(3, 77.5, 44, 6.4, "hash $h_1,h_2$ (DSP)", fs=5.0)
+arrow(49, 83.2, 57, 83.2)
+# report port A, fed by the "overdue: report" step (pill centre y = 66)
+pill(6, 61, 32, 10, "Report A", fc=DARK, fs=5.6)
+ax.text(22, 54.5, r"$(f,\tau{+}g,$" + PH + r"$)$", ha="center", va="center", fontsize=5.2)
+arrow(57, 66, 38, 66, lw=0.8, ms=6)
 
 # ---------------- arrival logic (port A side) ----------------
 box(54, 26, 52, 70, PEACH, r=4, z=0)
@@ -107,9 +108,10 @@ for k, t in enumerate(steps_b):
 box(160, 29, 46, 17.5, "white", ec=RED, lw=0.6, ls=(0, (2, 1.2)), r=1.5, z=3)
 ax.text(183, 37.8, "port A writes the\nsame bucket: retry\nin the next slot", ha="center", va="center",
         fontsize=5.0, color=RED, linespacing=1.15, zorder=4)
-pill(211, 59.4, 31, 8, "Report B", fc=DARK, fs=5.6)
-arrow(208, 63.4, 211, 63.4)
-ax.text(226.5, 54, r"$(f,\tau{+}g,$" + PH + r"$)$", ha="center", va="center", fontsize=5.2)
+# report port B, fed by the "flag, report" step (pill centre y = 57.4)
+pill(212, 52.4, 30, 10, "Report B", fc=DARK, fs=5.6)
+arrow(206, 57.4, 212, 57.4, lw=0.8, ms=6)
+ax.text(227, 45.8, r"$(f,\tau{+}g,$" + PH + r"$)$", ha="center", va="center", fontsize=5.2)
 
 # ---------------- slot timing ----------------
 TY0 = 3

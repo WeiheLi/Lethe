@@ -433,7 +433,7 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 72 * PT))
+    fig = plt.figure(figsize=(242 * PT, 98 * PT))
     ax = fig.add_axes([0.3, 0.27, 0.66, 0.71])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
@@ -606,11 +606,15 @@ def fig_robust_body():
             key = (sch if sch in ("vigil", "vigilb") else "best", k)
             best[key] = max(best.get(key, -1), st.mean(v))
         return best
+    # controlled streams: whole-stream F1, mean over seeds; the best variant of each baseline, then the best baseline
+    runs = defaultdict(list)
+    for l in open(os.path.join(RES, "controlled_f1.txt")):
+        d = dict(kv.split("=", 1) for kv in l.split() if "=" in kv)
+        runs[(d["stream"], int(d["mem"]), d["variant"])].append(float(d["f1"]))
     ctl = defaultdict(dict)
-    for l in open(os.path.join(RES, "controlled_w", "summary.txt")):
-        d = dict(kv.split("=", 1) for kv in l.split())
-        sch = d["method"].split(":")[0]; sch = sch if sch in ("vigil", "vigilb") else "best"
-        m = int(d["mem"]); ctl[(d["stream"], sch)][m] = max(float(d["recall"]), ctl[(d["stream"], sch)].get(m, -1))
+    for (s_, m, var), v in runs.items():
+        sch = var.split(":")[0]; sch = sch if sch in ("vigil", "vigilb") else "best"
+        ctl[(s_, sch)][m] = max(st.mean(v), ctl[(s_, sch)].get(m, -1))
     tb = R.scheme_table(acc)
     best_base = st.mean(max(tb[(s_, M, b)] for b in R.BASELINES) for s_ in R.BASE)
     BB = dict(color="#555555", lw=1.0, ls="--", marker="o", mfc="none", ms=2.6, label="Best baseline")
@@ -656,19 +660,21 @@ def fig_robust_body():
     ax.plot(ds, sp, **sty["vigil"])
     ax.set_xscale("log", base=2); ax.xaxis.set_major_locator(FixedLocator(ds)); ax.set_xticklabels([str(d) for d in ds])
     ax.xaxis.set_minor_locator(NullLocator()); ax.tick_params(axis="x", labelsize=5.6)
-    ax.set_ylim(0, 90); ax.set_yticks([0, 40, 80]); ax.set_ylabel("Mops", labelpad=1); lab(ax, "(g) Speed vs. $d$")
+    ax.set_ylim(0, 90); ax.set_yticks([0, 40, 80]); lab(ax, "(g) Speed vs. $d$")
     cm = [16384, 32768, 65536, 131072, 262144]
     for ax, (s_, title) in zip(axs[2][1:], [("ctl_e", "(h) Stop together"), ("ctl_g", "(i) Return after 120")]):
         for sch in ("best", "vigilb", "vigil"):
             ax.plot(cm, [ctl[(s_, sch)][m] for m in cm], **sty[sch])
         memaxis(ax, cm, {16384: "16KB", 65536: "64KB", 262144: "256KB"}); ax.tick_params(axis="x", labelsize=5.3)
         ax.set_ylim(0, 1.05); ax.set_yticks([0, 0.5, 1]); lab(ax, title)
-    axs[0][0].set_ylabel("$F_1$ score"); axs[1][0].set_ylabel("$F_1$ score"); axs[2][1].set_ylabel("Recall", labelpad=0)
+    for a in (axs[0][0], axs[0][1], axs[0][2], axs[1][0], axs[1][1], axs[1][2]):
+        a.set_ylabel("$F_1$ score", fontsize=6.3, labelpad=1)
+    axs[2][1].set_ylabel("$F_1$ score", fontsize=6.3, labelpad=1); axs[2][2].set_ylabel("$F_1$ score", fontsize=6.3, labelpad=1); axs[2][0].set_ylabel("Mops", fontsize=6.3, labelpad=1)
     h, l = axs[0][0].get_legend_handles_labels()
     order = [2, 1, 0]
     fig.legend([h[i] for i in order], [l[i] for i in order], loc="upper center", ncol=3, frameon=False,
                bbox_to_anchor=(0.5, 1.01), handlelength=2.4, columnspacing=1.4)
-    fig.subplots_adjust(left=0.125, right=0.985, top=0.915, bottom=0.1, wspace=0.48, hspace=0.8)
+    fig.subplots_adjust(left=0.125, right=0.985, top=0.915, bottom=0.1, wspace=0.62, hspace=0.8)
     finish(fig, "fig_robust.pdf")
 
 
