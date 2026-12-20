@@ -433,7 +433,7 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 98 * PT))
+    fig = plt.figure(figsize=(242 * PT, 90 * PT))
     ax = fig.add_axes([0.3, 0.27, 0.66, 0.71])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
@@ -662,7 +662,7 @@ def fig_robust_body():
     ax.xaxis.set_minor_locator(NullLocator()); ax.tick_params(axis="x", labelsize=5.6)
     ax.set_ylim(0, 90); ax.set_yticks([0, 40, 80]); lab(ax, "(g) Speed vs. $d$")
     cm = [16384, 32768, 65536, 131072, 262144]
-    for ax, (s_, title) in zip(axs[2][1:], [("ctl_e", "(h) Stop together"), ("ctl_g", "(i) Return after 120")]):
+    for ax, (s_, title) in zip(axs[2][1:], [("ctl_f", "(h) Return after 20"), ("ctl_g", "(i) Return after 120")]):
         for sch in ("best", "vigilb", "vigil"):
             ax.plot(cm, [ctl[(s_, sch)][m] for m in cm], **sty[sch])
         memaxis(ax, cm, {16384: "16KB", 65536: "64KB", 262144: "256KB"}); ax.tick_params(axis="x", labelsize=5.3)
@@ -684,7 +684,7 @@ def fig_large():
     tb = R.scheme_table(rows)
     MS = [524288, 1048576, 2097152, 4194304]
     LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 86 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 94 * PT))
     groups = [(["caida15", "caida16", "caida18", "caida19"], "(a) CAIDA, 4 traces"), (["mawi19", "mawi25"], "(b) MAWI, 2 traces")]
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter"]
     for ax, (ss, title) in zip(axs, groups):
