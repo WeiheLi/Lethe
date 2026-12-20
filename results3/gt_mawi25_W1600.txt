@@ -1,0 +1,1 @@
+arrivals=204085890 items=41846254 W=1600 L=320 g=8 established=7012 events=29094 steady=655 first=3717 returns=28227 exact_MB=627.7
