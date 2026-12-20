@@ -157,22 +157,18 @@ def fig_acc():
             ax.set_ylim(-0.05, 1.08)
         else:
             top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-    # (e) gain in F1 over the best baseline at each point (grey: each stream; points where every scheme
-    # scores below 0.01 left out)
+    # (e) F1 score, mean over all eight streams
     ax = axs[1][0]
-    tb = R.scheme_table(rows)
-    gains = defaultdict(dict)
-    for s_ in R.ALL:
+    for sch in ACC_MAIN:
+        xs, ys = [], []
         for m in MS:
-            vals = [tb[(s_, m, b_)] for b_ in R.BASELINES if (s_, m, b_) in tb]
-            allv = vals + [tb.get((s_, m, "vigil"), 0), tb.get((s_, m, "vigilb"), 0)]
-            if not vals or max(allv) < 0.01 or max(vals) <= 0:
-                continue
-            for sch in ("vigil", "vigilb"):
-                gains[sch][(s_, m)] = 100 * (tb[(s_, m, sch)] - max(vals)) / max(vals)
-    gain_bars(ax, gains, MS, LB)
-    ax.set_ylabel("Gain (%)", labelpad=1)
-    ax.annotate("(e) Gain over best baseline", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
+            v = [st.mean(float(r["f1"]) for r in ch[(s, m, sch)]) for s in R.ALL if (s, m, sch) in ch]
+            if v:
+                xs.append(m); ys.append(st.mean(v))
+        ax.plot(xs, ys, **thin(sch))
+    linaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
+    ax.set_ylabel("$F_1$ score")
+    ax.annotate("(e) $F_1$, all eight streams", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
                 textcoords="offset points", ha="center", va="top")
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper"]
@@ -644,20 +640,14 @@ def google_pr(path, mems):
 
 
 def fig_google():
-    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB: (a) F1 gain of Vigil and Vigil-B over the best
-    baseline; (b) recall (log) and (c) precision."""
+    """Sec. 7.3: the two-day cluster stream from 256 KB to 2 MB: F1 score and recall (log axes) and precision."""
     MS = [262144, 524288, 1048576, 2097152]
     b = google_pr(os.path.join(RES, "google", "summary.txt"), MS)
-    base = [k for k in SCH10 if k not in ("vigil", "vigilb")]
     LB = {262144: ".25", 524288: ".5", 1048576: "1", 2097152: "2"}
-    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 110 * PT))
-    gains = {sch: {("google", m): 100 * (b[(sch, m)]["f1"] / max(b[(k, m)]["f1"] for k in base) - 1) for m in MS}
-             for sch in ("vigil", "vigilb")}
-    gain_bars(axs[0], gains, MS, LB); axs[0].tick_params(axis="x", labelsize=5.6)
-    axs[0].annotate("(a) $F_1$ gain (%)", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     KEYS = ["vigil", "vigilb", "stable", "pandora", "timeout", "cache", "onoff"]
+    fig, axs = plt.subplots(1, 3, figsize=(242 * PT, 110 * PT))
     from matplotlib.ticker import FixedLocator as FL, NullFormatter
-    for ax, (met, lab) in zip(axs[1:], (("recall", "(b) Recall"), ("precision", "(c) Precision"))):
+    for ax, (met, lab) in zip(axs, (("f1", "(a) $F_1$ score"), ("recall", "(b) Recall"), ("precision", "(c) Precision"))):
         for sch in KEYS[::-1]:
             ys = [b[(sch, m)][met] for m in MS]
             if met != "precision":
