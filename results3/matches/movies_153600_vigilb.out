@@ -1,0 +1,1 @@
+method=vigilb mem=153600 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=768 events=1075 tp=768 precision=1.000000 recall=0.714419 f1=0.833424 aae=5.5807 recall_steady=0.903226 recall_sparse=0.696538 recall_first=0.562500 recall_repeat=0.798842 early=0.000000 buckets=13962 bucket_bytes=11 mops=16.802 secs=1.021 extra=1189964

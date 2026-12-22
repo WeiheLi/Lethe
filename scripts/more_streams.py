@@ -16,6 +16,10 @@
 
 usage: python3 more_streams.py taxi WORKDIR OUT.keys | python3 more_streams.py wikitalk IN.txt.gz OUT.keys
        python3 more_streams.py dewiki IN.tsv.bz2 OUT.keys
+       python3 more_streams.py enwiki PARTS_DIR OUT.keys   (PARTS_DIR/2024-MM.txt: "timestamp<TAB>user_text" of each
+            created revision of English Wikipedia, cut by enwiki_parts.sh from
+            https://dumps.wikimedia.org/other/mediawiki_history/2026-11/enwiki/2026-11.enwiki.2024-MM.tsv.bz2;
+            same rules as dewiki)
 """
 import datetime, gzip, os, subprocess, sys
 import numpy as np
@@ -74,6 +78,21 @@ elif kind == "dewiki":
             ts.append(int(datetime.datetime.strptime(p[4][:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp()))
     write(out, np.array(ks, dtype=np.uint64), np.array(ts, dtype=np.int64), "https://dumps.wikimedia.org/other/mediawiki_history/2026-11/dewiki/2026-11.dewiki.2024.tsv.bz2",
           "one created revision; key = BLAKE2b-64 of event_user_text (the editor); order = (event_timestamp, line)", bad)
+elif kind == "enwiki":
+    import hashlib
+    parts, out = sys.argv[2], sys.argv[3]
+    ks, ts, bad = [], [], 0
+    for mm in range(1, 13):
+        with open(os.path.join(parts, "2024-%02d.txt" % mm), encoding="utf-8", errors="replace") as fh:
+            for line in fh:
+                p = line.rstrip("\n").split("\t")
+                if len(p) < 2 or not p[1]:
+                    bad += 1; continue
+                ks.append(int.from_bytes(hashlib.blake2b(p[1].encode(), digest_size=8).digest(), "little") or 1)
+                ts.append(int(datetime.datetime.strptime(p[0][:19], "%Y-%m-%d %H:%M:%S").replace(tzinfo=datetime.timezone.utc).timestamp()))
+    write(out, np.array(ks, dtype=np.uint64), np.array(ts, dtype=np.int64),
+          "https://dumps.wikimedia.org/other/mediawiki_history/2026-11/enwiki/2026-11.enwiki.2024-MM.tsv.bz2, MM = 01..12",
+          "one created revision; key = BLAKE2b-64 of event_user_text (the editor); order = (event_timestamp, month, line)", bad)
 elif kind == "wikitalk":
     src, out = sys.argv[2], sys.argv[3]
     ks, ts, bad = [], [], 0

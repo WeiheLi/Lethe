@@ -163,13 +163,14 @@ def thin(sch):
 
 
 def fig_acc():
-    """Fig. 5: the main comparison, 50 to 300 KB. Top: F1 on WebDocs, GitHub, Amazon reviews and the mean of the
-    CAIDA and MAWI traces; bottom: F1, recall, precision and AAE, mean over all nine streams; legend in the last slot."""
+    """Fig. 5: the main comparison. (a)-(h) F1 from 50 to 300 KB on the six data-mining streams and the mean of the
+    CAIDA and MAWI traces; (i) F1, (j) F1 from 0.5 to 4 MB, (k) recall of repeated vanishes, (l) precision, mean over
+    all twelve streams; legend on top."""
     rows = R.load("acc_kb50.txt")
     MS = [51200, 102400, 153600, 204800, 256000, 307200]
     LB = {m: str(m // 1024) for m in MS}
     ch = chosen_rows(rows)
-    fig = plt.figure(figsize=(506 * PT, 200 * PT))
+    fig = plt.figure(figsize=(506 * PT, 172 * PT))
     gs = fig.add_gridspec(2, 12, left=0.05, right=0.99, top=0.86, bottom=0.13, hspace=0.62, wspace=1.6)
     axs = [[fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(6)], [fig.add_subplot(gs[1, 2 * i:2 * i + 2]) for i in range(6)]]
     LB = {51200: "50", 153600: "150", 256000: "250"}
@@ -177,10 +178,10 @@ def fig_acc():
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     def autoy(ax):
         top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-    panels = [(["webdocs"], "(a) WebDocs"), (["github"], "(b) GitHub"), (["amazon"], "(c) Amazon"),
-              (["citibike"], "(d) Citi Bike"), (["caida15", "caida16", "caida18", "caida19"], "(e) CAIDA, 4 traces"),
-              (["mawi19", "mawi25"], "(f) MAWI, 2 traces")]
-    for ax, (ss, title) in zip(axs[0], panels):
+    panels = [(["webdocs"], "(a) WebDocs"), (["github"], "(b) GitHub"), (["amazon"], "(c) Amazon Books"),
+              (["movies"], "(d) Amazon Movies"), (["citibike"], "(e) Citi Bike"), (["enwiki"], "(f) Wikipedia"),
+              (["caida15", "caida16", "caida18", "caida19"], "(g) CAIDA, 4 traces"), (["mawi19", "mawi25"], "(h) MAWI, 2 traces")]
+    for ax, (ss, title) in zip(axs[0] + axs[1][:2], panels):
         for sch in ACC_MAIN:
             xs, ys, es = [], [], []
             for m in MS:
@@ -200,18 +201,17 @@ def fig_acc():
         else:
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
         return st.mean(v) if v else None
-    mets = [("f1", "(g) $F_1$"), ("recall", "(i) Recall"),
-            ("recall_repeat", "(j) Recall, repeated"), ("precision", "(k) Precision"), ("aae", "(l) AAE (windows)")]
-    # (h): F1 at the larger budgets, 0.5 to 4 MB, mean over the ten streams
+    mets = [("f1", "(i) $F_1$, all twelve"), ("recall_repeat", "(k) Recall, repeated"), ("precision", "(l) Precision")]
+    # (j): F1 at the larger budgets, 0.5 to 4 MB, mean over the twelve streams
     big = chosen_rows(R.load("acc.txt")); MB = [524288, 1048576, 2097152, 4194304]
-    axh = axs[1][1]
+    axh = axs[1][3]
     for sch in ACC_MAIN:
         ys = [st.mean(st.mean(float(r["f1"]) for r in big[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in big) for m in MB]
         axh.plot(MB, ys, **thin(sch))
     memaxis(axh, MB, {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"})
     lo = min(y for l in axh.get_lines() for y in l.get_ydata()); axh.set_ylim(lo - 0.04, 1.01)
-    lab(axh, "(h) $F_1$, 0.5 to 4 MB")
-    for ax, (met, title) in zip([axs[1][0]] + axs[1][2:], mets):
+    lab(axh, "(j) $F_1$, 0.5 to 4 MB")
+    for ax, (met, title) in zip([axs[1][2], axs[1][4], axs[1][5]], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             pts = [(m, mean_over(met, sch, m)) for m in MS]
             pts = [p_ for p_ in pts if p_[1] is not None]
@@ -219,8 +219,6 @@ def fig_acc():
         linaxis(ax, MS, LB); lab(ax, title)
         if met == "precision":
             ax.set_ylim(-0.05, 1.08)
-        elif met == "aae":
-            top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(0, top * 1.12)
         else:
             autoy(ax)
     axs[1][0].set_ylabel("$F_1$ score")
@@ -342,7 +340,7 @@ def fig_abl():
 
 
 def fig_robust():
-    fig = plt.figure(figsize=(506 * PT, 200 * PT))
+    fig = plt.figure(figsize=(506 * PT, 172 * PT))
     gt = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.77, bottom=0.585, wspace=0.3)
     gb = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.39, bottom=0.16, wspace=0.3)
     axs = [[fig.add_subplot(gt[0, i]) for i in range(5)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
