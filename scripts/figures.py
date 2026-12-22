@@ -171,7 +171,7 @@ def fig_acc():
     ch = chosen_rows(rows)
     fig = plt.figure(figsize=(506 * PT, 142 * PT))
     gs = fig.add_gridspec(2, 12, left=0.05, right=0.99, top=0.86, bottom=0.13, hspace=0.62, wspace=1.6)
-    axs = [[fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(6)], [fig.add_subplot(gs[1, 3 * i:3 * i + 3]) for i in range(4)]]
+    axs = [[fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(6)], [fig.add_subplot(gs[1, 2 * i:2 * i + 2]) for i in range(6)]]
     LB = {51200: "50", 153600: "150", 256000: "250"}
     def lab(ax, t):
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
@@ -200,14 +200,14 @@ def fig_acc():
         else:
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
         return st.mean(v) if v else None
-    mets = [("f1", "(g) $F_1$, all ten"), ("recall", "(h) Recall, all ten"), ("precision", "(i) Precision"),
-            ("aae", "(j) AAE (windows)")]
-    for ax, (met, title) in zip(axs[1][:4], mets):
+    mets = [("f1", "(g) $F_1$, all ten"), ("recall", "(h) Recall"), ("recall_first", "(i) Recall, first"),
+            ("recall_repeat", "(j) Recall, repeated"), ("precision", "(k) Precision"), ("aae", "(l) AAE (windows)")]
+    for ax, (met, title) in zip(axs[1], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             pts = [(m, mean_over(met, sch, m)) for m in MS]
             pts = [p_ for p_ in pts if p_[1] is not None]
             ax.plot([p_[0] for p_ in pts], [p_[1] for p_ in pts], **thin(sch))
-        linaxis(ax, MS, {m: str(m // 1024) for m in MS}); lab(ax, title)
+        linaxis(ax, MS, LB); lab(ax, title)
         if met == "precision":
             ax.set_ylim(-0.05, 1.08)
         elif met == "aae":
@@ -425,7 +425,7 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 90 * PT))
+    fig = plt.figure(figsize=(242 * PT, 122 * PT))
     ax = fig.add_axes([0.3, 0.27, 0.66, 0.71])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
@@ -676,7 +676,7 @@ def fig_large():
     tb = R.scheme_table(rows)
     MS = [524288, 1048576, 2097152, 4194304]
     LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 94 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 96 * PT))
     groups = [(["caida15", "caida16", "caida18", "caida19"], "(a) CAIDA, 4 traces"), (["mawi19", "mawi25"], "(b) MAWI, 2 traces")]
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter"]
     for ax, (ss, title) in zip(axs, groups):
