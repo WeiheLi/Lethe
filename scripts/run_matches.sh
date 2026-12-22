@@ -3,7 +3,7 @@
 # into $RES/matches/ (default results3), for the per-item recall and the bootstrap over time segments (App. J).
 cd "$(dirname "$0")/.."
 OUT=${RES:-results3}/matches; mkdir -p $OUT
-for s in webdocs github caida15 caida16 caida18 caida19 mawi19 mawi25; do
+for s in webdocs github caida15 caida16 caida18 caida19 mawi19 mawi25 amazon; do
  for m in 51200 102400 153600 204800 256000 307200; do
   for meth in vigil vigilb pandora stable hyper bloom timeout:1 timeout:2 filter:1 filter:2 onoff cache:0.25 cache:0.4; do
    name=${meth%%:*}; opt=${meth#*:}; tag=${meth/:/_}

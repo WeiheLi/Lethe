@@ -8,7 +8,7 @@ from collections import defaultdict
 RES = sys.argv[1] if len(sys.argv) > 1 else "../results2"
 EV = os.environ.get("EVENTS", "/home/user/exp/events")
 D = os.path.join(RES, "matches")
-STREAMS = ["webdocs", "github", "caida15", "caida16", "caida18", "caida19", "mawi19", "mawi25"]
+STREAMS = ["webdocs", "github", "caida15", "caida16", "caida18", "caida19", "mawi19", "mawi25", "amazon"]
 MS = [51200 * i for i in range(1, 7)]
 METH = ["vigil", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout_1", "timeout_2", "filter_1", "filter_2",
         "onoff", "cache_0.25", "cache_0.4"]

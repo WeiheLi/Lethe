@@ -163,71 +163,62 @@ def thin(sch):
 
 
 def fig_acc():
-    rows = R.load("acc_kb50.txt")          # the main comparison: 50 to 300 KB
+    """Fig. 5: the main comparison, 50 to 300 KB. Top: F1 on WebDocs, GitHub, Amazon reviews and the mean of the
+    CAIDA and MAWI traces; bottom: F1, recall, precision and AAE, mean over all nine streams; legend in the last slot."""
+    rows = R.load("acc_kb50.txt")
     MS = [51200, 102400, 153600, 204800, 256000, 307200]
     LB = {m: str(m // 1024) for m in MS}
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 4, figsize=(506 * PT, 142 * PT))
-    panels = [("webdocs", ["webdocs"], "(a) $F_1$, WebDocs"), ("github", ["github"], "(b) $F_1$, GitHub"),
-              ("caida", ["caida15", "caida16", "caida18", "caida19"], "(c) $F_1$, CAIDA, 4 traces"),
-              ("mawi", ["mawi19", "mawi25"], "(d) $F_1$, MAWI, 2 traces")]
-    for ax, (_, ss, title) in zip(axs[0], panels):
+    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 132 * PT))
+    def lab(ax, t):
+        ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    def autoy(ax):
+        top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
+    panels = [(["webdocs"], "(a) $F_1$, WebDocs"), (["github"], "(b) $F_1$, GitHub"), (["amazon"], "(c) $F_1$, Amazon reviews"),
+              (["caida15", "caida16", "caida18", "caida19"], "(d) $F_1$, CAIDA, 4 traces"),
+              (["mawi19", "mawi25"], "(e) $F_1$, MAWI, 2 traces")]
+    for ax, (ss, title) in zip(axs[0], panels):
         for sch in ACC_MAIN:
             xs, ys, es = [], [], []
             for m in MS:
-                v = [float(r["f1"]) for s in ss for r in ch.get((s, m, sch), [])]
+                v = [float(r["f1"]) for s_ in ss for r in ch.get((s_, m, sch), [])]
                 if v:
                     xs.append(m); ys.append(st.mean(v)); es.append(st.pstdev(v))
             if len(ss) > 1:
                 ax.errorbar(xs, ys, yerr=es, capsize=1.2, elinewidth=0.5, **thin(sch))
             else:
                 ax.plot(xs, ys, **thin(sch))
-        linaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+        linaxis(ax, MS, LB); autoy(ax); lab(ax, title)
     axs[0][0].set_ylabel("$F_1$ score")
-    mets = [("recall", "(f) Recall"), ("precision", "(g) Precision"), ("aae", "(h) AAE (windows)")]
-    for ax, (met, title) in zip(axs[1][1:], mets):
-        for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
-            xs, ys = [], []
-            for m in MS:
-                v = [st.mean(float(r[met]) for r in ch[(s, m, sch)]) for s in R.ALL if (s, m, sch) in ch]
-                if met == "aae":
-                    v = [st.mean(float(r[met]) for r in ch[(s, m, sch)] if float(r["tp"]) > 0) for s in R.ALL
-                         if (s, m, sch) in ch and any(float(r["tp"]) > 0 for r in ch[(s, m, sch)])]
-                if v:
-                    xs.append(m); ys.append(st.mean(v))
-            ax.plot(xs, ys, **thin(sch))
-        linaxis(ax, MS, LB)
-        ax.annotate(title, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
+    def mean_over(met, sch, m):
         if met == "aae":
-            top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(0, top * 1.12)
-        elif met == "precision":
-            ax.set_ylim(-0.05, 1.08)
+            v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)] if float(r["tp"]) > 0) for s_ in R.ALL
+                 if (s_, m, sch) in ch and any(float(r["tp"]) > 0 for r in ch[(s_, m, sch)])]
         else:
-            top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-    # (e) F1 score, mean over all eight streams
-    ax = axs[1][0]
-    for sch in ACC_MAIN:
-        xs, ys = [], []
-        for m in MS:
-            v = [st.mean(float(r["f1"]) for r in ch[(s, m, sch)]) for s in R.ALL if (s, m, sch) in ch]
-            if v:
-                xs.append(m); ys.append(st.mean(v))
-        ax.plot(xs, ys, **thin(sch))
-    linaxis(ax, MS, LB); top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-    ax.set_ylabel("$F_1$ score")
-    ax.annotate("(e) $F_1$, all eight streams", xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13),
-                textcoords="offset points", ha="center", va="top")
+            v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
+        return st.mean(v) if v else None
+    mets = [("f1", "(f) $F_1$, all nine streams"), ("recall", "(g) Recall"), ("precision", "(h) Precision"),
+            ("aae", "(i) AAE (windows)")]
+    for ax, (met, title) in zip(axs[1][:4], mets):
+        for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
+            pts = [(m, mean_over(met, sch, m)) for m in MS]
+            pts = [p_ for p_ in pts if p_[1] is not None]
+            ax.plot([p_[0] for p_ in pts], [p_[1] for p_ in pts], **thin(sch))
+        linaxis(ax, MS, LB); lab(ax, title)
+        if met == "precision":
+            ax.set_ylim(-0.05, 1.08)
+        elif met == "aae":
+            top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(0, top * 1.12)
+        else:
+            autoy(ax)
+    axs[1][0].set_ylabel("$F_1$ score")
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper"]
-    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg for k in [None]][:0]
-    h = []
-    for k2 in leg:
-        kw = {k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}
-        h.append(Line2D([], [], **kw))
-    l = [STY[k2]["label"] for k2 in leg]
-    fig.legend(h, l, loc="upper center", ncol=4, frameon=False, bbox_to_anchor=(0.5, 1.01), handlelength=2.2, columnspacing=1.2, handletextpad=0.4)
-    fig.subplots_adjust(left=0.055, right=0.985, top=0.82, bottom=0.13, hspace=0.58, wspace=0.22)
+    h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
+    lg = axs[1][4]; lg.axis("off")
+    lg.legend(h, [STY[k2]["label"] for k2 in leg], loc="center", ncol=2, frameon=False, handlelength=1.9,
+              handletextpad=0.35, labelspacing=0.55, columnspacing=0.6, fontsize=5.6, borderaxespad=0)
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.97, bottom=0.13, hspace=0.62, wspace=0.26)
     finish(fig, "fig8.pdf")
 
 
