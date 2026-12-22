@@ -169,7 +169,9 @@ def fig_acc():
     MS = [51200, 102400, 153600, 204800, 256000, 307200]
     LB = {m: str(m // 1024) for m in MS}
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 6, figsize=(506 * PT, 132 * PT))
+    fig = plt.figure(figsize=(506 * PT, 142 * PT))
+    gs = fig.add_gridspec(2, 12, left=0.05, right=0.99, top=0.86, bottom=0.13, hspace=0.62, wspace=1.6)
+    axs = [[fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(6)], [fig.add_subplot(gs[1, 3 * i:3 * i + 3]) for i in range(4)]]
     LB = {51200: "50", 153600: "150", 256000: "250"}
     def lab(ax, t):
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
@@ -205,7 +207,7 @@ def fig_acc():
             pts = [(m, mean_over(met, sch, m)) for m in MS]
             pts = [p_ for p_ in pts if p_[1] is not None]
             ax.plot([p_[0] for p_ in pts], [p_[1] for p_ in pts], **thin(sch))
-        linaxis(ax, MS, LB); lab(ax, title)
+        linaxis(ax, MS, {m: str(m // 1024) for m in MS}); lab(ax, title)
         if met == "precision":
             ax.set_ylim(-0.05, 1.08)
         elif met == "aae":
@@ -216,10 +218,8 @@ def fig_acc():
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
-    axs[1][5].remove(); lg = axs[1][4]; lg.axis("off")
-    lg.legend(h, [STY[k2]["label"] for k2 in leg], loc="center left", ncol=2, frameon=False, handlelength=1.9,
-              handletextpad=0.35, labelspacing=0.55, columnspacing=0.8, fontsize=5.8, borderaxespad=0, bbox_to_anchor=(0.0, 0.5))
-    fig.subplots_adjust(left=0.05, right=0.99, top=0.97, bottom=0.13, hspace=0.62, wspace=0.3)
+    fig.legend(h, [STY[k2]["label"] for k2 in leg], loc="upper center", ncol=8, frameon=False, bbox_to_anchor=(0.5, 1.01),
+               handlelength=2.2, columnspacing=1.0, handletextpad=0.4, fontsize=6.3)
     finish(fig, "fig8.pdf")
 
 
@@ -611,7 +611,7 @@ def fig_robust_body():
     best_base = st.mean(max(tb[(s_, M, b)] for b in R.BASELINES) for s_ in R.BASE)
     BB = dict(color="#555555", lw=1.0, ls="--", marker="o", mfc="none", ms=2.6, label="Best baseline")
     sty = {"vigil": STY["vigil"], "vigilb": STY["vigilb"], "best": BB}
-    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 154 * PT))
+    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 182 * PT))
     def lab(ax, t):
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -12), textcoords="offset points", ha="center", va="top")
     sens = [(axs[0][0], sl, "L", "webdocs", "(a) $L$, WebDocs", [40, 60, 80, 100, 120]),
