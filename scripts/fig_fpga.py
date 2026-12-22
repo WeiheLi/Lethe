@@ -71,12 +71,10 @@ ax.text(80, 91, "Arrival (port A)", ha="center", va="center", weight="bold", fon
 steps_a = ["key match, 2 rows", "hit: update entry", "overdue: report", "miss: rank rows"]
 for k, t in enumerate(steps_a):
     pill(57, 80 - k * 8.6, 46, 6.4, t)
-box(55, 27, 50, 24, YELLOWP, ec=INK, lw=0.5, r=1.5, z=3)
-ax.text(80, 46.4, r"dormant: $s>2\min($" + PH + r"$,L)$", ha="center", va="center", fontsize=4.7, zorder=4)
-ax.text(80, 40.8, "empty / dormant ghost:", ha="center", va="center", fontsize=4.7, zorder=4)
-ax.text(80, 35.9, "install $(f,1,c,0)$", ha="center", va="center", fontsize=4.7, zorder=4)
-ax.text(80, 30.6, "dormant climber: " + PH + "$-1$", ha="center", va="center", fontsize=4.7, zorder=4)
-arrow(80, 54.2, 80, 51)
+box(55, 31, 50, 17, YELLOWP, ec=INK, lw=0.5, r=1.5, z=3)
+ax.text(80, 43.2, r"$s>2\min($" + PH + r"$,L)$", ha="center", va="center", fontsize=5.8, zorder=4)
+ax.text(80, 35.6, "install or drain", ha="center", va="center", fontsize=5.4, zorder=4)
+arrow(80, 54.2, 80, 48)
 
 # ---------------- the two BRAM rows ----------------
 BX, BW = 117, 30

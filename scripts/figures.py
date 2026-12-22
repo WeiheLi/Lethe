@@ -194,13 +194,16 @@ def fig_acc():
         linaxis(ax, MS, LB); autoy(ax); lab(ax, title)
     axs[0][0].set_ylabel("$F_1$ score")
     def mean_over(met, sch, m):
+        if met == "f1dm":   # the four data-mining streams
+            v = [st.mean(float(r["f1"]) for r in ch[(s_, m, sch)]) for s_ in ("webdocs", "github", "amazon", "citibike") if (s_, m, sch) in ch]
+            return st.mean(v) if v else None
         if met == "aae":
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)] if float(r["tp"]) > 0) for s_ in R.ALL
                  if (s_, m, sch) in ch and any(float(r["tp"]) > 0 for r in ch[(s_, m, sch)])]
         else:
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
         return st.mean(v) if v else None
-    mets = [("f1", "(g) $F_1$, all ten"), ("recall", "(h) Recall"), ("recall_first", "(i) Recall, first"),
+    mets = [("f1", "(g) $F_1$, all ten"), ("f1dm", "(h) $F_1$, data mining"), ("recall", "(i) Recall"),
             ("recall_repeat", "(j) Recall, repeated"), ("precision", "(k) Precision"), ("aae", "(l) AAE (windows)")]
     for ax, (met, title) in zip(axs[1], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
