@@ -267,7 +267,7 @@ def fig_obs():
 def fig_abl():
     acc = R.load("acc.txt"); abl = R.load("ablation.txt"); grace = R.load("ablation_grace.txt")
     ref = acc + abl
-    fig = plt.figure(figsize=(242 * PT, 68 * PT))
+    fig = plt.figure(figsize=(242 * PT, 74 * PT))
     ax = fig.add_axes([0.12, 0.40, 0.86, 0.42])
     vars_ = [("vigil:--no-ladder", "No\nLadder"), ("vigil:--aging", "Aging\nprotection"),
              ("best-grace", "Fixed\ngrace"), ("vigil:--decay-scan", "Random\ndecay"),
@@ -283,9 +283,9 @@ def fig_abl():
                    label=("%s" % {65536: "64 KB", 262144: "256 KB", 1048576: "1 MB"}[m]) if i == 0 else None)
     ax.axvspan(-0.5, 3.5, color="#eaf2fa", zorder=0); ax.axvspan(3.5, 5.5, color="#fdf0e2", zorder=0)
     lo = min(0, *[p.get_height() for p in ax.patches]) * 1.08
-    ax.set_ylim(min(lo, -104), 34); ax.set_yticks([-100, -50, 0])
-    ax.text(1.5, 17, "Protective Ladder", ha="center", va="center", color="#1f6fb4", fontsize=6.5)
-    ax.text(4.5, 17, "Ghost Release", ha="center", va="center", color="#c05a10", fontsize=6.5)
+    ax.set_ylim(min(lo, -104), 50); ax.set_yticks([-100, -50, 0])
+    ax.text(1.5, 26, "Protective Ladder", ha="center", va="center", color="#1f6fb4", fontsize=6.3)
+    ax.text(4.5, 26, "Ghost Release", ha="center", va="center", color="#c05a10", fontsize=6.3)
     ax.set_xticks(range(len(vars_))); ax.set_xticklabels([v[1] for v in vars_], fontsize=6)
     ax.set_xlim(-0.5, 5.5); ax.set_ylabel("Change in $F_1$ (%)"); ax.axhline(0, color="k", lw=0.5)
     ax.set_xlabel("Design choice", labelpad=1)
