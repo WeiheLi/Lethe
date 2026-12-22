@@ -104,7 +104,7 @@ def finish(fig, name, pad=1.5, gap=2.5, fit=True):
 def linaxis(ax, mems, labels):
     """linear memory axis for evenly spaced budgets"""
     step = mems[1] - mems[0]
-    ax.set_xticks(mems); ax.set_xticklabels([labels[m] for m in mems]); ax.xaxis.set_minor_locator(NullLocator())
+    ax.set_xticks(mems); ax.set_xticklabels([labels.get(m, "") for m in mems]); ax.xaxis.set_minor_locator(NullLocator())
     ax.set_xlim(mems[0] - 0.4 * step, mems[-1] + 0.4 * step)
 
 
@@ -169,14 +169,15 @@ def fig_acc():
     MS = [51200, 102400, 153600, 204800, 256000, 307200]
     LB = {m: str(m // 1024) for m in MS}
     ch = chosen_rows(rows)
-    fig, axs = plt.subplots(2, 5, figsize=(506 * PT, 132 * PT))
+    fig, axs = plt.subplots(2, 6, figsize=(506 * PT, 132 * PT))
+    LB = {51200: "50", 153600: "150", 256000: "250"}
     def lab(ax, t):
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -13), textcoords="offset points", ha="center", va="top")
     def autoy(ax):
         top = max(y for l in ax.get_lines() for y in l.get_ydata()); ax.set_ylim(-0.03 * top, top * 1.12)
-    panels = [(["webdocs"], "(a) $F_1$, WebDocs"), (["github"], "(b) $F_1$, GitHub"), (["amazon"], "(c) $F_1$, Amazon reviews"),
-              (["caida15", "caida16", "caida18", "caida19"], "(d) $F_1$, CAIDA, 4 traces"),
-              (["mawi19", "mawi25"], "(e) $F_1$, MAWI, 2 traces")]
+    panels = [(["webdocs"], "(a) WebDocs"), (["github"], "(b) GitHub"), (["amazon"], "(c) Amazon"),
+              (["citibike"], "(d) Citi Bike"), (["caida15", "caida16", "caida18", "caida19"], "(e) CAIDA, 4 traces"),
+              (["mawi19", "mawi25"], "(f) MAWI, 2 traces")]
     for ax, (ss, title) in zip(axs[0], panels):
         for sch in ACC_MAIN:
             xs, ys, es = [], [], []
@@ -197,8 +198,8 @@ def fig_acc():
         else:
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
         return st.mean(v) if v else None
-    mets = [("f1", "(f) $F_1$, all nine streams"), ("recall", "(g) Recall"), ("precision", "(h) Precision"),
-            ("aae", "(i) AAE (windows)")]
+    mets = [("f1", "(g) $F_1$, all ten"), ("recall", "(h) Recall, all ten"), ("precision", "(i) Precision"),
+            ("aae", "(j) AAE (windows)")]
     for ax, (met, title) in zip(axs[1][:4], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             pts = [(m, mean_over(met, sch, m)) for m in MS]
@@ -215,10 +216,10 @@ def fig_acc():
     from matplotlib.lines import Line2D
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter", "timeout", "hyper"]
     h = [Line2D([], [], **{k: v for k, v in thin(k2).items() if k not in ("label", "zorder")}) for k2 in leg]
-    lg = axs[1][4]; lg.axis("off")
-    lg.legend(h, [STY[k2]["label"] for k2 in leg], loc="center", ncol=2, frameon=False, handlelength=1.9,
-              handletextpad=0.35, labelspacing=0.55, columnspacing=0.6, fontsize=5.6, borderaxespad=0)
-    fig.subplots_adjust(left=0.05, right=0.99, top=0.97, bottom=0.13, hspace=0.62, wspace=0.26)
+    axs[1][5].remove(); lg = axs[1][4]; lg.axis("off")
+    lg.legend(h, [STY[k2]["label"] for k2 in leg], loc="center left", ncol=2, frameon=False, handlelength=1.9,
+              handletextpad=0.35, labelspacing=0.55, columnspacing=0.8, fontsize=5.8, borderaxespad=0, bbox_to_anchor=(0.0, 0.5))
+    fig.subplots_adjust(left=0.05, right=0.99, top=0.97, bottom=0.13, hspace=0.62, wspace=0.3)
     finish(fig, "fig8.pdf")
 
 

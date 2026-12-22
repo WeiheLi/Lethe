@@ -11,7 +11,7 @@ from collections import defaultdict
 RES = sys.argv[1] if len(sys.argv) > 1 and os.path.isdir(sys.argv[1]) else "/home/user/exp/results"
 SECTIONS = [a for a in sys.argv[1:] if not os.path.isdir(a)] or ["all"]
 BASE = ["webdocs", "github", "caida15", "caida16", "caida18", "caida19", "mawi19"]
-ALL = BASE + ["mawi25", "amazon"]
+ALL = BASE + ["mawi25", "amazon", "citibike"]
 BASELINES = ["pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"]
 # OLDBASE=1 leaves out On-Off+scan and the SLRU/TinyLFU cache (the comparison before they were added)
 if os.environ.get("OLDBASE") == "1":
