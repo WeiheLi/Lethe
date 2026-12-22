@@ -164,7 +164,7 @@ def thin(sch):
 
 def fig_acc():
     """Fig. 5: the main comparison. (a)-(h) F1 from 50 to 300 KB on the six data-mining streams and the mean of the
-    CAIDA and MAWI traces; (i) F1, (j) F1 from 0.5 to 4 MB, (k) recall of repeated vanishes, (l) precision, mean over
+    CAIDA and MAWI traces; (i) F1, (j) F1 from 0.5 to 4 MB, (k) recall, (l) precision, mean over
     all twelve streams; legend on top."""
     rows = R.load("acc_kb50.txt")
     MS = [51200, 102400, 153600, 204800, 256000, 307200]
@@ -201,7 +201,7 @@ def fig_acc():
         else:
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
         return st.mean(v) if v else None
-    mets = [("f1", "(i) $F_1$, all twelve"), ("recall_repeat", "(k) Recall, repeated"), ("precision", "(l) Precision")]
+    mets = [("f1", "(i) $F_1$, all twelve"), ("recall", "(k) Recall"), ("precision", "(l) Precision")]
     # (j): F1 at the larger budgets, 0.5 to 4 MB, mean over the twelve streams
     big = chosen_rows(R.load("acc.txt")); MB = [524288, 1048576, 2097152, 4194304]
     axh = axs[1][3]
