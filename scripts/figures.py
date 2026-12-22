@@ -425,7 +425,7 @@ def fig_tput():
         if ":" not in sch:
             per[sch].append(st.median(v))
     order = [k for k in ["vigil", "vigilsimd", "vigilb", "pandora", "stable", "hyper", "bloom", "timeout", "filter", "onoff", "cache"] if k in per]
-    fig = plt.figure(figsize=(242 * PT, 122 * PT))
+    fig = plt.figure(figsize=(242 * PT, 84 * PT))
     ax = fig.add_axes([0.3, 0.27, 0.66, 0.71])
     ys = list(range(len(order)))[::-1]
     vals = [st.mean(per[k]) for k in order]
@@ -611,7 +611,7 @@ def fig_robust_body():
     best_base = st.mean(max(tb[(s_, M, b)] for b in R.BASELINES) for s_ in R.BASE)
     BB = dict(color="#555555", lw=1.0, ls="--", marker="o", mfc="none", ms=2.6, label="Best baseline")
     sty = {"vigil": STY["vigil"], "vigilb": STY["vigilb"], "best": BB}
-    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 182 * PT))
+    fig, axs = plt.subplots(3, 3, figsize=(242 * PT, 176 * PT))
     def lab(ax, t):
         ax.annotate(t, xy=(0.5, 0), xycoords="axes fraction", xytext=(0, -12), textcoords="offset points", ha="center", va="top")
     sens = [(axs[0][0], sl, "L", "webdocs", "(a) $L$, WebDocs", [40, 60, 80, 100, 120]),
@@ -676,7 +676,7 @@ def fig_large():
     tb = R.scheme_table(rows)
     MS = [524288, 1048576, 2097152, 4194304]
     LB = {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"}
-    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 96 * PT))
+    fig, axs = plt.subplots(1, 2, figsize=(242 * PT, 88 * PT))
     groups = [(["caida15", "caida16", "caida18", "caida19"], "(a) CAIDA, 4 traces"), (["mawi19", "mawi25"], "(b) MAWI, 2 traces")]
     leg = ["vigil", "vigilb", "stable", "pandora", "cache", "filter"]
     for ax, (ss, title) in zip(axs, groups):
