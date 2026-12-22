@@ -201,7 +201,7 @@ def fig_acc():
         else:
             v = [st.mean(float(r[met]) for r in ch[(s_, m, sch)]) for s_ in R.ALL if (s_, m, sch) in ch]
         return st.mean(v) if v else None
-    mets = [("f1", "(i) $F_1$, all twelve"), ("recall", "(k) Recall"), ("precision", "(l) Precision")]
+    mets = [("f1", "(i) $F_1$, all twelve"), ("recall", "(k) Recall, all twelve"), ("precision", "(l) Precision, all twelve")]
     # (j): F1 at the larger budgets, 0.5 to 4 MB, mean over the twelve streams
     big = chosen_rows(R.load("acc.txt")); MB = [524288, 1048576, 2097152, 4194304]
     axh = axs[1][3]
@@ -210,7 +210,7 @@ def fig_acc():
         axh.plot(MB, ys, **thin(sch))
     memaxis(axh, MB, {524288: "0.5", 1048576: "1", 2097152: "2", 4194304: "4"})
     lo = min(y for l in axh.get_lines() for y in l.get_ydata()); axh.set_ylim(lo - 0.04, 1.01)
-    lab(axh, "(j) $F_1$, 0.5 to 4 MB")
+    lab(axh, "(j) $F_1$, all, 0.5 to 4 MB")
     for ax, (met, title) in zip([axs[1][2], axs[1][4], axs[1][5]], mets):
         for sch in (ACC_PREC if met == "precision" else ACC_MAIN):
             pts = [(m, mean_over(met, sch, m)) for m in MS]
