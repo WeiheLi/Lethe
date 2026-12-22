@@ -170,7 +170,7 @@ def fig_acc():
     MS = [51200, 102400, 153600, 204800, 256000, 307200]
     LB = {m: str(m // 1024) for m in MS}
     ch = chosen_rows(rows)
-    fig = plt.figure(figsize=(506 * PT, 172 * PT))
+    fig = plt.figure(figsize=(506 * PT, 162 * PT))
     gs = fig.add_gridspec(2, 12, left=0.05, right=0.99, top=0.86, bottom=0.13, hspace=0.62, wspace=1.6)
     axs = [[fig.add_subplot(gs[0, 2 * i:2 * i + 2]) for i in range(6)], [fig.add_subplot(gs[1, 2 * i:2 * i + 2]) for i in range(6)]]
     LB = {51200: "50", 153600: "150", 256000: "250"}
@@ -340,7 +340,7 @@ def fig_abl():
 
 
 def fig_robust():
-    fig = plt.figure(figsize=(506 * PT, 172 * PT))
+    fig = plt.figure(figsize=(506 * PT, 162 * PT))
     gt = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.77, bottom=0.585, wspace=0.3)
     gb = fig.add_gridspec(1, 5, left=0.06, right=0.985, top=0.39, bottom=0.16, wspace=0.3)
     axs = [[fig.add_subplot(gt[0, i]) for i in range(5)], [fig.add_subplot(gb[0, i]) for i in range(5)]]
