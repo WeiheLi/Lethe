@@ -1,0 +1,1 @@
+method=bloom mem=307200 seed=1 W=400 L=80 g=8 d=2 rho=2 reports=91 events=7958 tp=91 precision=1.000000 recall=0.011435 f1=0.022612 aae=13.0659 recall_steady=0.023519 recall_sparse=0.009398 recall_first=0.011760 recall_repeat=0.011266 early=0.000000 buckets=10970 bucket_bytes=14 mops=36.649 secs=0.795 extra=0
